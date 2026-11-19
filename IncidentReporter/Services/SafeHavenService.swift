@@ -93,8 +93,8 @@ final class SafeHavenService: Sendable {
                         cat = .convenienceStore
                     }
 
-                    let itemCoord = item.placemark.coordinate
-                    let itemLoc = CLLocation(latitude: itemCoord.latitude, longitude: itemCoord.longitude)
+                    let itemLoc = item.location
+                    let itemCoord = itemLoc.coordinate
 
                     // Avoid duplicate pins within 100m
                     let isDuplicate = results.contains { existing in
@@ -107,7 +107,7 @@ final class SafeHavenService: Sendable {
                             name: name,
                             category: cat,
                             coordinate: itemCoord,
-                            address: item.placemark.title ?? "Nearby Safe Haven",
+                            address: item.address?.fullAddress ?? "Nearby Safe Haven",
                             isOpen24Hours: true,
                             note: "Verified local spot with public lighting"
                         )

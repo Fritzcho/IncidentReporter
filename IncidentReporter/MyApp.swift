@@ -3,7 +3,7 @@ import SwiftData
 import CoreLocation
 
 @main
-struct IncidentTrackerApp: App {
+struct HavnApp: App {
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([
             Incident.self,

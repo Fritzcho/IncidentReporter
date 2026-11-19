@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import CoreLocation
+import MapKit
 
 enum LocationSourceMode: String, CaseIterable, Identifiable {
     case currentLocation = "Device Location"
@@ -164,18 +165,24 @@ struct ReportIncidentSheet: View {
         isGeocoding = true
         geocodeErrorMessage = nil
 
-        let geocoder = CLGeocoder()
-        do {
-            let placemarks = try await geocoder.geocodeAddressString(query)
-            if let first = placemarks.first, let loc = first.location {
-                geocodedCoordinate = loc.coordinate
-                
-                let street = [first.subThoroughfare, first.thoroughfare].compactMap { $0 }.joined(separator: " ")
-                let city = first.locality ?? ""
-                let state = first.administrativeArea ?? ""
-                let summary = [street, city, state].filter { !$0.isEmpty }.joined(separator: ", ")
+        guard let request = MKGeocodingRequest(addressString: query) else {
+            geocodeErrorMessage = "Could not find address. Check spelling or try again."
+            geocodedCoordinate = nil
+            geocodedAddressSummary = nil
+            isGeocoding = false
+            return
+        }
 
-                geocodedAddressSummary = summary.isEmpty ? (first.name ?? query) : summary
+        do {
+            let mapItems = try await request.mapItems
+            if let first = mapItems.first {
+                geocodedCoordinate = first.location.coordinate
+                
+                let formatted = first.addressRepresentations?.fullAddress(includingRegion: true, singleLine: true)
+                    ?? first.address?.fullAddress
+                    ?? first.name
+                    ?? query
+                geocodedAddressSummary = formatted
             } else {
                 geocodeErrorMessage = "No location found for this address."
                 geocodedCoordinate = nil
@@ -191,14 +198,15 @@ struct ReportIncidentSheet: View {
     }
 
     private func reverseGeocodeCurrentLocation(_ coord: CLLocationCoordinate2D) async {
-        let geocoder = CLGeocoder()
         let location = CLLocation(latitude: coord.latitude, longitude: coord.longitude)
-        if let placemarks = try? await geocoder.reverseGeocodeLocation(location),
-           let first = placemarks.first {
-            let street = [first.subThoroughfare, first.thoroughfare].compactMap { $0 }.joined(separator: " ")
-            let city = first.locality ?? ""
-            let summary = [street, city].filter { !$0.isEmpty }.joined(separator: ", ")
-            currentAddressSummary = summary.isEmpty ? first.name : summary
+        guard let request = MKReverseGeocodingRequest(location: location) else { return }
+        if let mapItems = try? await request.mapItems,
+           let first = mapItems.first {
+            let summary = first.addressRepresentations?.fullAddress(includingRegion: false, singleLine: true)
+                ?? first.address?.shortAddress
+                ?? first.address?.fullAddress
+                ?? first.name
+            currentAddressSummary = summary
         }
     }
 
@@ -256,6 +264,16 @@ struct ReportIncidentSheet: View {
 
         didSubmitReport = true
         modelContext.insert(newIncident)
+
+        // Asynchronously publish to Supabase in the background if configured
+        Task {
+            var remoteAudioURL: URL? = nil
+            if let audioURL = newIncident.audioFileURL, let fileName = newIncident.audioFileName {
+                remoteAudioURL = try? await SupabaseService.shared.uploadVoiceMemo(fileURL: audioURL, fileName: fileName)
+            }
+            try? await SupabaseService.shared.publishIncident(newIncident, remoteAudioURL: remoteAudioURL)
+        }
+
         dismiss()
     }
 }

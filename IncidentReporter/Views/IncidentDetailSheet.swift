@@ -8,6 +8,10 @@ struct IncidentDetailSheet: View {
     @State private var voiceMemoService = VoiceMemoService.shared
     @State private var ignoredStore = IgnoredIncidentStore.shared
 
+    // Community Verification State
+    @State private var userVote: VerificationVoteType? = nil
+    @State private var isVoting: Bool = false
+
     private var distanceText: String {
         guard let userLocation else { return "Unknown distance" }
         let incidentLoc = CLLocation(latitude: incident.latitude, longitude: incident.longitude)
@@ -60,6 +64,18 @@ struct IncidentDetailSheet: View {
                             voiceMemoService.togglePlayback(for: audioFileName)
                         }
                     }
+
+                    // Community Verification Card
+                    CommunityVerificationCard(
+                        stillThereCount: incident.stillThereCount,
+                        safeNowCount: incident.safeNowCount,
+                        hasVoted: userVote != nil,
+                        selectedVote: userVote,
+                        isSubmitting: isVoting,
+                        onVote: { vote in
+                            handleVerificationVote(vote)
+                        }
+                    )
 
                     // Description / Details
                     if !incident.details.isEmpty {
@@ -137,5 +153,25 @@ struct IncidentDetailSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+    }
+
+    private func handleVerificationVote(_ vote: VerificationVoteType) {
+        guard userVote == nil else { return }
+        userVote = vote
+        isVoting = true
+
+        // Optimistic UI update
+        if vote == .stillThere {
+            incident.stillThereCount += 1
+        } else {
+            incident.safeNowCount += 1
+        }
+
+        Task {
+            try? await SupabaseService.shared.voteVerification(incidentId: incident.id, vote: vote)
+            await MainActor.run {
+                isVoting = false
+            }
+        }
     }
 }

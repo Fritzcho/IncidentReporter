@@ -251,6 +251,7 @@ struct IncidentMapView: View {
                     await PoliceAPIService.syncWithDatabase(modelContext: modelContext, referenceLocation: reference)
                 }
                 safeHavens = await SafeHavenService.shared.fetchHavens(around: reference.coordinate)
+                await syncCrowdsourcedIncidents()
             }
             .task {
                 await refreshTransitAlerts()
@@ -260,6 +261,12 @@ struct IncidentMapView: View {
             }
             .task(id: routeDestination != nil) {
                 await watchActiveRoute()
+            }
+            .onChange(of: safetyTimerService.isSharingLiveWalk) { _, isSharing in
+                locationManager.setBackgroundTracking(routeDestination != nil || isSharing)
+                if isSharing, let loc = locationManager.userLocation {
+                    safetyTimerService.updateLiveLocationIfNeeded(loc)
+                }
             }
             .task(id: "\(proximityAlertsEnabled)-\(proximityAlertDistance)") {
                 locationManager.proximityAlertsEnabled = proximityAlertsEnabled
@@ -280,6 +287,9 @@ struct IncidentMapView: View {
             }
             .onChange(of: locationManager.userLocation) { oldLoc, newLoc in
                 locationManager.checkProximity(to: activeIncidents)
+                if let newLoc {
+                    safetyTimerService.updateLiveLocationIfNeeded(newLoc)
+                }
 
                 if let newLoc, oldLoc == nil {
                     let inSweden = newLoc.coordinate.latitude >= 55.0 &&
@@ -666,7 +676,7 @@ struct IncidentMapView: View {
     /// and fetch new police events regularly so dangers that appear mid-walk are noticed.
     private func watchActiveRoute() async {
         let isActive = routeDestination != nil
-        locationManager.setBackgroundTracking(isActive)
+        locationManager.setBackgroundTracking(isActive || safetyTimerService.isSharingLiveWalk)
         if !isActive {
             routeUpdate = nil
             plannedDangerIDs = []
@@ -767,6 +777,7 @@ struct IncidentMapView: View {
                 ActiveSafetyTimerBanner(
                     formattedTime: safetyTimerService.formattedRemainingTime,
                     destinationNote: safetyTimerService.destinationNote,
+                    shareCode: safetyTimerService.isSharingLiveWalk ? safetyTimerService.shareCode : nil,
                     isExpiringSoon: safetyTimerService.state == .expiringSoon,
                     isEscalated: safetyTimerService.state == .escalated,
                     onAddFiveMinutes: {
@@ -774,6 +785,9 @@ struct IncidentMapView: View {
                     },
                     onCheckInSafe: {
                         safetyTimerService.disarmWithBiometrics()
+                    },
+                    onShareWalk: {
+                        safetyTimerService.shareWalkViaSMS(userLocation: locationManager.userLocation)
                     },
                     onOpenDetails: {
                         isPresentingSafetyTimerSheet = true
@@ -882,7 +896,9 @@ struct IncidentMapView: View {
                     Task {
                         isSyncingPoliceEvents = true
                         let reference = locationManager.userLocation ?? CLLocation(latitude: 59.3326, longitude: 18.0649)
-                        await PoliceAPIService.syncWithDatabase(modelContext: modelContext, referenceLocation: reference, force: true)
+                        async let policeSync: () = PoliceAPIService.syncWithDatabase(modelContext: modelContext, referenceLocation: reference, force: true)
+                        async let supabaseSync: () = syncCrowdsourcedIncidents()
+                        _ = await (policeSync, supabaseSync)
                         try? await Task.sleep(nanoseconds: 600_000_000)
                         isSyncingPoliceEvents = false
                     }
@@ -916,6 +932,56 @@ struct IncidentMapView: View {
             ReportDangerButton {
                 isPresentingReportSheet = true
             }
+        }
+    }
+
+
+    private func syncCrowdsourcedIncidents() async {
+        guard SupabaseConfig.isConfigured else { return }
+        do {
+            let remoteReports = try await SupabaseService.shared.fetchIncidents(hoursAgo: 48)
+            var existingById: [UUID: Incident] = [:]
+            for item in incidents {
+                existingById[item.id] = item
+            }
+
+            for report in remoteReports {
+                let cachedAudioFileName = await VoiceMemoService.shared.cacheRemoteVoiceMemoIfNeeded(from: report.audioFileURL)
+                if let matched = existingById[report.id] {
+                    matched.stillThereCount = report.stillThereCount
+                    matched.safeNowCount = report.safeNowCount
+                    if matched.audioFileName == nil, let cachedAudioFileName {
+                        matched.audioFileName = cachedAudioFileName
+                    }
+                    if matched.audioDurationSeconds == nil, let duration = report.audioDurationSeconds {
+                        matched.audioDurationSeconds = duration
+                    }
+                } else {
+                    let cat = IncidentCategory(rawValue: report.category) ?? .harassment
+                    let sev = IncidentSeverity(rawValue: report.severity) ?? .medium
+                    let newAlert = Incident(
+                        id: report.id,
+                        externalId: report.externalId,
+                        isPoliceReport: report.isPoliceReport,
+                        title: report.title,
+                        details: report.details,
+                        latitude: report.latitude,
+                        longitude: report.longitude,
+                        category: cat,
+                        severity: sev,
+                        timestamp: report.createdAt,
+                        reportedBy: report.reportedBy,
+                        audioFileName: cachedAudioFileName,
+                        audioDurationSeconds: report.audioDurationSeconds,
+                        stillThereCount: report.stillThereCount,
+                        safeNowCount: report.safeNowCount
+                    )
+                    modelContext.insert(newAlert)
+                }
+            }
+            try? modelContext.save()
+        } catch {
+            print("Supabase crowdsourced sync error: \(error.localizedDescription)")
         }
     }
 

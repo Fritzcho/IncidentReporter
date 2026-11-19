@@ -24,7 +24,19 @@ struct TransitLineBadge: View {
             in: RoundedRectangle(cornerRadius: 6)
         )
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(mode.map { Text("\($0.title) \(line ?? "")") } ?? Text("Walk"))
+        .accessibilityLabel(accessibilityLabelText)
+    }
+
+    private var accessibilityLabelText: Text {
+        if let mode {
+            if let line, !line.isEmpty {
+                return Text("\(Text(mode.title)) \(line)")
+            } else {
+                return Text(mode.title)
+            }
+        } else {
+            return Text("Walk")
+        }
     }
 }
 

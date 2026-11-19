@@ -1,7 +1,7 @@
 import SwiftUI
 import CoreLocation
 
-/// Sheet for starting, monitoring, or disarming a Safety Walk countdown timer.
+/// Sheet for starting, monitoring, or disarming a Safety Walk countdown timer with live "Walk With Me" Guardian sharing.
 struct SafetyTimerSheet: View {
     @Bindable var timerService: SafetyTimerService = SafetyTimerService.shared
     let userLocation: CLLocation?
@@ -9,9 +9,13 @@ struct SafetyTimerSheet: View {
 
     @AppStorage("emergencyContactName") private var contactName: String = "Emma"
     @AppStorage("emergencyContactPhone") private var contactPhone: String = ""
+    @AppStorage("walkWithMeDisplayName") private var walkerDisplayName: String = ""
+    @AppStorage("walkWithMeLiveSharingEnabled") private var shareLiveWalk: Bool = true
 
+    @State private var myPlaces = MyPlacesStore.shared
     @State private var selectedMinutes: Int = 20
     @State private var destinationInput: String = ""
+    @State private var isPresentingGuardianTracker = false
 
     private let minutePresets = [10, 20, 30, 45]
 
@@ -24,7 +28,7 @@ struct SafetyTimerSheet: View {
                     setupTimerSections
                 }
             }
-            .navigationTitle("Safety Walk Timer")
+            .navigationTitle("Walk With Me & Timer")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -32,6 +36,9 @@ struct SafetyTimerSheet: View {
                         dismiss()
                     }
                 }
+            }
+            .sheet(isPresented: $isPresentingGuardianTracker) {
+                GuardianTrackSheet()
             }
         }
         .presentationDetents([.medium, .large])
@@ -61,24 +68,64 @@ struct SafetyTimerSheet: View {
         }
 
         Section(
-            header: Text("Trusted Guardian Contact"),
-            footer: Text("Used to pre-fill an emergency SMS with your live Apple Maps coordinates if the timer expires.")
+            header: Text("Walk With Me • Live Guardian Sharing"),
+            footer: Text("Generates a unique live tracking code and broadcasts your real-time GPS coordinates so trusted contacts can follow your walk.")
         ) {
-            EmergencyContactInputView(
-                contactName: $contactName,
-                contactPhone: $contactPhone
-            )
+            Toggle(isOn: $shareLiveWalk) {
+                Label("Share Live Walk with Guardians", systemImage: "dot.radiowaves.left.and.right")
+            }
+            .tint(.teal)
+
+            if shareLiveWalk {
+                HStack(spacing: 10) {
+                    Image(systemName: "person.text.rectangle")
+                        .foregroundStyle(.teal)
+                        .frame(width: 24)
+                    TextField("Your name shown to Guardians", text: $walkerDisplayName)
+                }
+            }
+        }
+
+        Section(
+            header: Text("Trusted Guardian Contact"),
+            footer: Text("Used to pre-fill a Walk With Me invitation or emergency SOS message with your live coordinates.")
+        ) {
+            if !myPlaces.contacts.isEmpty {
+                ForEach(myPlaces.contacts) { contact in
+                    TrustedContactRow(
+                        name: contact.name,
+                        phone: contact.phone,
+                        isPrimary: contact.id == myPlaces.contacts.first?.id
+                    )
+                }
+            } else {
+                EmergencyContactInputView(
+                    contactName: $contactName,
+                    contactPhone: $contactPhone
+                )
+            }
         }
 
         Section {
             Button {
-                timerService.startTimer(minutes: selectedMinutes, destination: destinationInput)
-                dismiss()
+                if !contactPhone.trimmingCharacters(in: .whitespaces).isEmpty && myPlaces.contacts.isEmpty {
+                    myPlaces.contacts = [TrustedContact(name: contactName, phone: contactPhone)]
+                }
+                timerService.startTimer(
+                    minutes: selectedMinutes,
+                    destination: destinationInput,
+                    shareLiveWalk: shareLiveWalk,
+                    displayName: walkerDisplayName,
+                    initialLocation: userLocation
+                )
+                if !shareLiveWalk {
+                    dismiss()
+                }
             } label: {
                 HStack {
                     Spacer()
-                    Image(systemName: "figure.walk.motion")
-                    Text("Start \(selectedMinutes)-Minute Safety Timer")
+                    Image(systemName: shareLiveWalk ? "dot.radiowaves.left.and.right" : "figure.walk.motion")
+                    Text(shareLiveWalk ? "Start \(selectedMinutes)-Min Live Walk" : "Start \(selectedMinutes)-Minute Safety Timer")
                     Spacer()
                 }
                 .font(.headline)
@@ -86,6 +133,15 @@ struct SafetyTimerSheet: View {
                 .padding(.vertical, 6)
             }
             .listRowBackground(Color.teal)
+        }
+
+        Section {
+            Button {
+                isPresentingGuardianTracker = true
+            } label: {
+                Label("Follow a Friend's Walk (Enter Guardian Code)", systemImage: "location.magnifyingglass")
+                    .foregroundStyle(.teal)
+            }
         }
     }
 
@@ -146,6 +202,19 @@ struct SafetyTimerSheet: View {
             .padding(.vertical, 6)
         }
 
+        if timerService.isSharingLiveWalk, let code = timerService.shareCode {
+            Section("Walk With Me • Guardian Sharing") {
+                WalkShareCard(
+                    shareCode: code,
+                    shareMessage: timerService.shareMessage(userLocation: userLocation),
+                    lastUpdatedDate: timerService.lastBroadcastDate,
+                    onSendToGuardians: {
+                        timerService.shareWalkViaSMS(userLocation: userLocation)
+                    }
+                )
+            }
+        }
+
         Section("Safety Actions") {
             Button {
                 timerService.disarmWithBiometrics { success in
@@ -171,10 +240,11 @@ struct SafetyTimerSheet: View {
             Button(role: .destructive) {
                 timerService.sendEmergencySMS(userLocation: userLocation)
             } label: {
+                let primaryName = myPlaces.contacts.first?.name ?? contactName
                 Label(
-                    contactName.isEmpty
+                    primaryName.isEmpty
                         ? "Send Emergency SOS SMS Now"
-                        : "Send SOS SMS to \(contactName)",
+                        : "Send SOS SMS to \(primaryName)",
                     systemImage: "message.badge.waveform.fill"
                 )
                 .font(.subheadline.weight(.semibold))

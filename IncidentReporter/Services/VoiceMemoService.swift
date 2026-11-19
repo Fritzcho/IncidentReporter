@@ -40,6 +40,36 @@ final class VoiceMemoService: NSObject, @unchecked Sendable, AVAudioRecorderDele
         )
     }
 
+    /// Downloads and caches a remote `.m4a` voice memo URL to the local `VoiceMemos` folder if not already cached.
+    func cacheRemoteVoiceMemoIfNeeded(from urlString: String?) async -> String? {
+        guard let urlString, !urlString.isEmpty, let remoteURL = URL(string: urlString) else {
+            return nil
+        }
+
+        let fileName = remoteURL.lastPathComponent
+        guard !fileName.isEmpty else { return nil }
+
+        ensureVoiceMemosDirectoryExists()
+        let localURL = voiceMemosDirectory.appendingPathComponent(fileName)
+
+        if FileManager.default.fileExists(atPath: localURL.path) {
+            return fileName
+        }
+
+        do {
+            let (data, response) = try await URLSession.shared.data(from: remoteURL)
+            guard let httpResponse = response as? HTTPURLResponse,
+                  (200...299).contains(httpResponse.statusCode),
+                  !data.isEmpty else {
+                return nil
+            }
+            try data.write(to: localURL, options: .atomic)
+            return fileName
+        } catch {
+            return nil
+        }
+    }
+
     // MARK: - Recording
 
     func startRecording() async -> String? {

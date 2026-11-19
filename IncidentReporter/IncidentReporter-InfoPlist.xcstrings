@@ -8,13 +8,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "IncidentTracker"
+            "value" : "Havn"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "IncidentTracker"
+            "value" : "Havn"
           }
         }
       }
@@ -26,13 +26,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "IncidentTracker"
+            "value" : "Havn"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "IncidentTracker"
+            "value" : "Havn"
           }
         }
       }

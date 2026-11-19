@@ -1,8 +1,8 @@
-# IncidentReporter: Product Strategy, Roadmap & Implementation Guide
+# Havn: Product Strategy, Roadmap & Implementation Guide
 
 ## Executive Summary & Vision
 
-**IncidentReporter** is a personal safety and incident mapping iOS application tailored for individuals—specifically women traveling alone at night—to report, view, and avoid nearby threats and safety hazards. By combining crowdsourced community reports with verified live data from the Swedish Police API (`polisen.se`), the application aims to transform passive anxiety into proactive, informed personal safety.
+**Havn** is a personal safety and incident mapping iOS application tailored for individuals—specifically women traveling alone at night—to report, view, and avoid nearby threats and safety hazards. By combining crowdsourced community reports with verified live data from the Swedish Police API (`polisen.se`), the application aims to transform passive anxiety into proactive, informed personal safety.
 
 ---
 
@@ -57,7 +57,7 @@
 | **Hardware / Gesture Triggers** | B | Medium – Hard | No | `CoreMotion`, App Shortcuts (Action Button), WidgetKit | 3 – 5 days |
 | **"Safe Havens" Layer** | B | Very Easy | No | `MapKit` (`MKLocalSearch`) or bundled GeoJSON | 1 – 2 days |
 | **Incident Expiry & Decay** | C | Very Easy | No | `SwiftData` (`#Predicate`, queries) | 2 – 4 hours |
-| **Community Verification** | C | Medium | Yes | `CloudKit` or REST API | 4 – 5 days |
+| **Community Verification** | C | Medium | Yes | `Supabase` (PostgREST + RLS) | 4 – 5 days |
 | **Voice Memos / Audio Notes** | C | Easy – Medium | No | `AVFoundation` (`AVAudioRecorder`), `FileManager` | 2 days |
 
 ---
@@ -96,7 +96,7 @@
 
 #### 7. Incident Expiry & Verification (Category C)
 * **Time Decay:** Add computed property `isExpired: Bool` or SwiftData predicate checking `timestamp >= Calendar.current.date(byAdding: .hour, value: -24, to: Date())!`.
-* **CloudKit Sync:** To allow other users to tap "Still an issue" or "All clear", sync an `upvoteCount` and `resolvedCount` via Apple CloudKit public database (`CKContainer.default().publicCloudDatabase`).
+* **Supabase Sync (Cross-Platform iOS & Android):** To allow users to tap "Still an issue" or "All clear", sync `stillThereCount` and `safeNowCount` via **Supabase** (`public.incidents` and `public.incident_verifications` tables with PostGIS spatial indexing).
 
 #### 8. Voice Memos (Category C)
 * Add `NSMicrophoneUsageDescription` to Info.plist.
@@ -166,6 +166,6 @@
   * Audio Voice Memo reporting.
   * Action Button Shortcut integrations.
 * **Sprint 3 — Cross-Device Ecosystem & Scale (2–3 weeks):**
-  * CloudKit integration for multi-user incident sync and community verification.
-  * "Walk With Me" real-time Guardian sharing web link.
+  * **Supabase** integration (PostgreSQL + PostGIS + Storage) for cross-platform (iOS & future Android) incident sync, voice memo cloud storage, and community verification ("Still an Issue" / "All Clear") — *[Completed]*.
+  * "Walk With Me" real-time Guardian sharing web link (backed by `public.active_walks` in Supabase).
   * Apple Watch companion app.

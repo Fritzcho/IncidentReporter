@@ -1,19 +1,43 @@
 import SwiftUI
 
-/// A floating top banner displayed on the map when a Safety Timer is running or escalated.
+/// A floating top banner displayed on the map when a Safety Timer or "Walk With Me" session is running or escalated.
 struct ActiveSafetyTimerBanner: View {
     let formattedTime: String
     let destinationNote: String
+    let shareCode: String?
     let isExpiringSoon: Bool
     let isEscalated: Bool
     let onAddFiveMinutes: () -> Void
     let onCheckInSafe: () -> Void
+    let onShareWalk: (() -> Void)?
     let onOpenDetails: () -> Void
+
+    init(
+        formattedTime: String,
+        destinationNote: String,
+        shareCode: String? = nil,
+        isExpiringSoon: Bool,
+        isEscalated: Bool,
+        onAddFiveMinutes: @escaping () -> Void,
+        onCheckInSafe: @escaping () -> Void,
+        onShareWalk: (() -> Void)? = nil,
+        onOpenDetails: @escaping () -> Void
+    ) {
+        self.formattedTime = formattedTime
+        self.destinationNote = destinationNote
+        self.shareCode = shareCode
+        self.isExpiringSoon = isExpiringSoon
+        self.isEscalated = isEscalated
+        self.onAddFiveMinutes = onAddFiveMinutes
+        self.onCheckInSafe = onCheckInSafe
+        self.onShareWalk = onShareWalk
+        self.onOpenDetails = onOpenDetails
+    }
 
     var body: some View {
         VStack(spacing: 10) {
             HStack(spacing: 12) {
-                Image(systemName: isEscalated ? "exclamationmark.shield.fill" : "timer")
+                Image(systemName: isEscalated ? "exclamationmark.shield.fill" : (shareCode != nil ? "dot.radiowaves.left.and.right" : "timer"))
                     .font(.title2.bold())
                     .foregroundStyle(.white)
                     .frame(width: 40, height: 40)
@@ -21,7 +45,7 @@ struct ActiveSafetyTimerBanner: View {
 
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
-                        Text(isEscalated ? "Safety Timer Expired!" : "Safety Walk Active")
+                        Text(isEscalated ? "Safety Timer Expired!" : (shareCode != nil ? "Walk With Me Live" : "Safety Walk Active"))
                             .font(.subheadline.bold())
                             .foregroundStyle(.primary)
 
@@ -37,6 +61,15 @@ struct ActiveSafetyTimerBanner: View {
                         Text("Check in immediately or alert your emergency contact.")
                             .font(.caption)
                             .foregroundStyle(.red)
+                    } else if let shareCode {
+                        HStack(spacing: 6) {
+                            Text("Guardian code: \(shareCode)")
+                                .font(.caption.monospaced().weight(.semibold))
+                                .foregroundStyle(.teal)
+                            Text("• \(formattedTime)")
+                                .font(.caption.monospacedDigit())
+                                .foregroundStyle(isExpiringSoon ? .orange : .secondary)
+                        }
                     } else {
                         Text("Check-in countdown: \(formattedTime)")
                             .font(.caption.monospacedDigit().weight(.semibold))
@@ -55,10 +88,21 @@ struct ActiveSafetyTimerBanner: View {
             .contentShape(Rectangle())
             .onTapGesture(perform: onOpenDetails)
 
-            HStack(spacing: 10) {
+            HStack(spacing: 8) {
                 if !isEscalated {
                     Button(action: onAddFiveMinutes) {
                         Label("+5 min", systemImage: "plus.circle.fill")
+                            .font(.caption.bold())
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 7)
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(.teal)
+                }
+
+                if let onShareWalk, shareCode != nil {
+                    Button(action: onShareWalk) {
+                        Label("Share", systemImage: "paperplane.fill")
                             .font(.caption.bold())
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 7)
@@ -113,10 +157,12 @@ struct ActiveSafetyTimerBanner: View {
         ActiveSafetyTimerBanner(
             formattedTime: "14:25",
             destinationNote: "Skanstull T-bana",
+            shareCode: "HAVN-4829",
             isExpiringSoon: false,
             isEscalated: false,
             onAddFiveMinutes: {},
             onCheckInSafe: {},
+            onShareWalk: {},
             onOpenDetails: {}
         )
 

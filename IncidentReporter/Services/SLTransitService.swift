@@ -193,7 +193,8 @@ actor SLTransitService {
         if let cachedSites { return cachedSites }
         var components = URLComponents(url: baseURL.appending(path: "sites"), resolvingAgainstBaseURL: false)!
         components.queryItems = [URLQueryItem(name: "expand", value: "true")]
-        async let siteData = session.data(from: components.url!)
+        guard let url = components.url else { return [] }
+        async let siteData = session.data(from: url)
         async let areaTypes = loadStopAreaTypes()
 
         let payloads = try JSONDecoder().decode([SLSitePayload].self, from: try await siteData.0)

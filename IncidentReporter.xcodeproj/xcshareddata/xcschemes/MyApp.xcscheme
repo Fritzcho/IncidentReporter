@@ -16,7 +16,7 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "000000000000000100000000"
-               BuildableName = "IncidentTracker.app"
+               BuildableName = "Havn.app"
                BlueprintName = "IncidentReporter"
                ReferencedContainer = "container:IncidentReporter.xcodeproj">
             </BuildableReference>
@@ -25,8 +25,8 @@
    </BuildAction>
    <TestAction
       buildConfiguration = "Debug"
-      selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
-      selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
+      selectedDebuggerIdentifier = ""
+      selectedLauncherIdentifier = "Xcode.IDEFoundation.Launcher.PosixSpawn"
       shouldUseLaunchSchemeArgsEnv = "YES"
       shouldAutocreateTestPlan = "YES">
    </TestAction>
@@ -46,7 +46,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "000000000000000100000000"
-            BuildableName = "IncidentTracker.app"
+            BuildableName = "Havn.app"
             BlueprintName = "IncidentReporter"
             ReferencedContainer = "container:IncidentReporter.xcodeproj">
          </BuildableReference>
@@ -63,7 +63,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "000000000000000100000000"
-            BuildableName = "IncidentTracker.app"
+            BuildableName = "Havn.app"
             BlueprintName = "IncidentReporter"
             ReferencedContainer = "container:IncidentReporter.xcodeproj">
          </BuildableReference>

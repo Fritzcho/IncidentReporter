@@ -219,7 +219,7 @@ enum PoliceAPIService {
 
         var request = URLRequest(url: apiURL)
         request.timeoutInterval = 12
-        request.setValue("IncidentTracker-iOS/1.0", forHTTPHeaderField: "User-Agent")
+        request.setValue("Havn-iOS/1.0", forHTTPHeaderField: "User-Agent")
 
         do {
             let (data, response) = try await URLSession.shared.data(for: request)

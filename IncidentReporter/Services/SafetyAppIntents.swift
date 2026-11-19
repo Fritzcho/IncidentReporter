@@ -10,6 +10,7 @@ final class QuickActionCoordinator: @unchecked Sendable {
 
     var shouldPresentReportSheet = false
     var shouldPresentSafetyTimerSheet = false
+    var pendingGuardianShareCode: String? = nil
 
     private init() {}
 }
@@ -19,7 +20,7 @@ final class QuickActionCoordinator: @unchecked Sendable {
 struct TriggerFakeCallIntent: AppIntent {
     static let title: LocalizedStringResource = "Trigger Discreet Fake Call"
     static let description = IntentDescription(
-        "Immediately triggers an incoming safety phone call screen in IncidentTracker."
+        "Immediately triggers an incoming safety phone call screen in Havn."
     )
     static let openAppWhenRun: Bool = true
 
@@ -52,7 +53,7 @@ struct StartSafetyTimerIntent: AppIntent {
 struct QuickReportDangerIntent: AppIntent {
     static let title: LocalizedStringResource = "Report Safety Incident"
     static let description = IntentDescription(
-        "Opens IncidentTracker directly to the Report Safety Alert screen with your current location."
+        "Opens Havn directly to the Report Safety Alert screen with your current location."
     )
     static let openAppWhenRun: Bool = true
 

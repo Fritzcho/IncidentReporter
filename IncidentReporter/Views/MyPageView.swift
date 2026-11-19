@@ -9,6 +9,7 @@ struct MyPageView: View {
         case temporaryHome
         case place(SavedPlace?)
         case contact(TrustedContact?)
+        case guardianTrack(String)
         case settings
 
         var id: String {
@@ -17,6 +18,7 @@ struct MyPageView: View {
             case .temporaryHome: return "temporaryHome"
             case .place(let place): return "place-\(place?.id.uuidString ?? "new")"
             case .contact(let contact): return "contact-\(contact?.id.uuidString ?? "new")"
+            case .guardianTrack(let code): return "guardianTrack-\(code)"
             case .settings: return "settings"
             }
         }
@@ -134,10 +136,15 @@ struct MyPageView: View {
             Button { activeSheet = .contact(nil) } label: {
                 Label("Add trusted contact", systemImage: "person.badge.plus")
             }
+
+            Button { activeSheet = .guardianTrack("") } label: {
+                Label("Follow a friend's live walk", systemImage: "dot.radiowaves.left.and.right")
+                    .foregroundStyle(.teal)
+            }
         } header: {
-            Text("Trusted contacts")
+            Text("Trusted contacts & Walk With Me")
         } footer: {
-            Text("The first contact is alerted if your safety timer runs out.")
+            Text("The first contact is alerted if your safety timer runs out. You can also enter a Guardian code to follow a friend's live walk.")
         }
     }
 
@@ -233,6 +240,8 @@ struct MyPageView: View {
                     store.contacts.append(contact)
                 }
             }
+        case .guardianTrack(let code):
+            GuardianTrackSheet(initialShareCode: code)
         case .settings:
             SettingsView()
         }

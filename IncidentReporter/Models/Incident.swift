@@ -17,6 +17,8 @@ final class Incident: Identifiable {
     var reportedBy: String = "Anonymous"
     var audioFileName: String? = nil
     var audioDurationSeconds: Double? = nil
+    var stillThereCount: Int = 0
+    var safeNowCount: Int = 0
 
     var hasVoiceMemo: Bool {
         guard let audioFileName, !audioFileName.isEmpty else { return false }
@@ -80,7 +82,9 @@ final class Incident: Identifiable {
         timestamp: Date = Date(),
         reportedBy: String = "Anonymous",
         audioFileName: String? = nil,
-        audioDurationSeconds: Double? = nil
+        audioDurationSeconds: Double? = nil,
+        stillThereCount: Int = 0,
+        safeNowCount: Int = 0
     ) {
         self.id = id
         self.externalId = externalId
@@ -95,5 +99,7 @@ final class Incident: Identifiable {
         self.reportedBy = reportedBy
         self.audioFileName = audioFileName
         self.audioDurationSeconds = audioDurationSeconds
+        self.stillThereCount = stillThereCount
+        self.safeNowCount = safeNowCount
     }
 }

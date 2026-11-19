@@ -141,8 +141,8 @@ struct SafeHavenDetailSheet: View {
     }
 
     private func openInAppleMaps() {
-        let placemark = MKPlacemark(coordinate: haven.coordinate)
-        let mapItem = MKMapItem(placemark: placemark)
+        let location = CLLocation(latitude: haven.coordinate.latitude, longitude: haven.coordinate.longitude)
+        let mapItem = MKMapItem(location: location, address: nil)
         mapItem.name = haven.name
         mapItem.openInMaps(launchOptions: [
             MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeWalking

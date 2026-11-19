@@ -72,8 +72,8 @@ final class NotificationService: Sendable {
         let warningContent = UNMutableNotificationContent()
         warningContent.title = "Safety Check-in Reminder"
         warningContent.body = destinationNote.isEmpty
-            ? "Your safety timer expires soon. Open IncidentTracker to confirm you are safe."
-            : "Arrived at \(destinationNote)? Open IncidentTracker to check in before your timer expires."
+            ? "Your safety timer expires soon. Open Havn to confirm you are safe."
+            : "Arrived at \(destinationNote)? Open Havn to check in before your timer expires."
         warningContent.sound = .default
 
         let warningTrigger = UNTimeIntervalNotificationTrigger(timeInterval: warningOffset, repeats: false)

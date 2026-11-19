@@ -10,6 +10,9 @@
     "· platform %@" : {
 
     },
+    "(%lld)" : {
+
+    },
     "%.1f km" : {
 
     },
@@ -281,6 +284,9 @@
         }
       }
     },
+    "1.3.0" : {
+
+    },
     "14 Test Incidents Reloaded" : {
 
     },
@@ -354,6 +360,9 @@
     "Alerts" : {
 
     },
+    "All Clear" : {
+
+    },
     "Anonymous Community Report" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -383,6 +392,9 @@
           }
         }
       }
+    },
+    "Arrived Safely" : {
+
     },
     "Assign the iPhone Action Button or Back Tap in Apple Shortcuts to 'Trigger Fake Call', 'Start Safety Timer', or 'Report Danger' for instant eyes-free access." : {
 
@@ -459,6 +471,9 @@
           }
         }
       }
+    },
+    "Broadcasting live GPS coordinates" : {
+
     },
     "Bus" : {
 
@@ -588,6 +603,9 @@
         }
       }
     },
+    "CHECK-IN DEADLINE" : {
+
+    },
     "Check-In Duration" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -623,6 +641,9 @@
       }
     },
     "Chosen place" : {
+
+    },
+    "Clear code" : {
 
     },
     "Clear destination" : {
@@ -674,6 +695,9 @@
         }
       }
     },
+    "Community Verification" : {
+
+    },
     "Commuter train" : {
 
     },
@@ -693,6 +717,12 @@
           }
         }
       }
+    },
+    "Copied" : {
+
+    },
+    "Copy" : {
+
     },
     "Copy pickup address" : {
 
@@ -1103,6 +1133,9 @@
         }
       }
     },
+    "Enter Guardian Code (e.g. HAVN-4829)" : {
+
+    },
     "Enter street address or intersection..." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1182,6 +1215,18 @@
         }
       }
     },
+    "Follow a friend's live walk" : {
+
+    },
+    "Follow a Friend's Walk (Enter Guardian Code)" : {
+
+    },
+    "Follow a Friend's Walk Live" : {
+
+    },
+    "Follow a Live Walk" : {
+
+    },
     "Follow the green line on the map." : {
 
     },
@@ -1207,6 +1252,9 @@
     "From: my location or a place" : {
 
     },
+    "Generates a unique live tracking code and broadcasts your real-time GPS coordinates so trusted contacts can follow your walk." : {
+
+    },
     "Get off at" : {
 
     },
@@ -1214,6 +1262,9 @@
 
     },
     "Get the fastest walking route there that avoids recent reported dangers." : {
+
+    },
+    "GPS broadcast %@ ago" : {
 
     },
     "GPS location not available. Defaulting to Central Stockholm." : {
@@ -1232,6 +1283,12 @@
           }
         }
       }
+    },
+    "Guardian code: %@" : {
+
+    },
+    "GUARDIAN SHARE CODE" : {
+
     },
     "Hands-Free Voice Note" : {
       "extractionState" : "manual",
@@ -1266,6 +1323,9 @@
           }
         }
       }
+    },
+    "Heading to %@" : {
+
     },
     "Hide nearest transit stops" : {
 
@@ -1345,7 +1405,7 @@
     "Immediately" : {
 
     },
-    "Immediately triggers an incoming safety phone call screen in IncidentTracker." : {
+    "Immediately triggers an incoming safety phone call screen in Havn." : {
 
     },
     "In 10 seconds" : {
@@ -1437,6 +1497,9 @@
     "Incoming call in %llds..." : {
 
     },
+    "Is this hazard or person still an active concern in this area?" : {
+
+    },
     "It's over — ignore for me" : {
 
     },
@@ -1463,7 +1526,19 @@
     "Last departure %@" : {
 
     },
+    "LAST GPS UPDATE" : {
+
+    },
+    "Live broadcast active" : {
+
+    },
     "Live departures from SL. Updated %@." : {
+
+    },
+    "Live Guardian Sharing Active" : {
+
+    },
+    "Live Guardian Tracking • %@" : {
 
     },
     "Loads 14 realistic test incidents across Central Stockholm, Södermalm, Vasastan, and nearby transit stops." : {
@@ -1513,6 +1588,9 @@
 
     },
     "Message" : {
+
+    },
+    "Message Guardians" : {
 
     },
     "My location" : {
@@ -1708,6 +1786,9 @@
     "Open app" : {
 
     },
+    "Open Location in Apple Maps" : {
+
+    },
     "Open Report Alert" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1725,7 +1806,7 @@
         }
       }
     },
-    "Opens IncidentTracker directly to the Report Safety Alert screen with your current location." : {
+    "Opens Havn directly to the Report Safety Alert screen with your current location." : {
 
     },
     "Options" : {
@@ -1925,6 +2006,9 @@
           }
         }
       }
+    },
+    "Refresh walk status" : {
+
     },
     "Reload Stockholm Test Incidents" : {
 
@@ -2310,6 +2394,12 @@
         }
       }
     },
+    "Share" : {
+
+    },
+    "Share Live Walk with Guardians" : {
+
+    },
     "Show nearest transit stops" : {
 
     },
@@ -2338,6 +2428,9 @@
     "SL traffic information" : {
 
     },
+    "SOS • Timer Expired" : {
+
+    },
     "Source" : {
 
     },
@@ -2345,6 +2438,9 @@
 
     },
     "Start %@" : {
+
+    },
+    "Start %lld-Min Live Walk" : {
 
     },
     "Start %lld-Minute Safety Timer" : {
@@ -2403,6 +2499,9 @@
 
     },
     "Steps" : {
+
+    },
+    "Still an Issue" : {
 
     },
     "Stop Recording" : {
@@ -2580,7 +2679,7 @@
     "Testing & Demo Data" : {
 
     },
-    "The first contact is alerted if your safety timer runs out." : {
+    "The first contact is alerted if your safety timer runs out. You can also enter a Guardian code to follow a friend's live walk." : {
 
     },
     "This device can't place phone calls." : {
@@ -2632,6 +2731,9 @@
     "towards %@" : {
 
     },
+    "Track" : {
+
+    },
     "Tram & light rail" : {
 
     },
@@ -2661,7 +2763,7 @@
         }
       }
     },
-    "Trusted contacts" : {
+    "Trusted contacts & Walk With Me" : {
 
     },
     "Trusted Guardian Contact" : {
@@ -2713,7 +2815,7 @@
     "Use my current location" : {
 
     },
-    "Used to pre-fill an emergency SMS with your live Apple Maps coordinates if the timer expires." : {
+    "Used to pre-fill a Walk With Me invitation or emergency SOS message with your live coordinates." : {
 
     },
     "Version" : {
@@ -2767,6 +2869,9 @@
         }
       }
     },
+    "Voted" : {
+
+    },
     "Walk" : {
 
     },
@@ -2783,7 +2888,25 @@
     "Walk Here (Apple Maps)" : {
 
     },
+    "Walk Not Found" : {
+
+    },
+    "Walk With Me & Timer" : {
+
+    },
+    "Walk With Me • Guardian Sharing" : {
+
+    },
+    "Walk With Me • Live Guardian Sharing" : {
+
+    },
+    "Walk With Me Live" : {
+
+    },
     "Walking directions" : {
+
+    },
+    "Walking Now" : {
 
     },
     "Warn me about all of them again" : {
@@ -2805,6 +2928,9 @@
 
     },
     "Your location isn't available. Check that location access is on." : {
+
+    },
+    "Your name shown to Guardians" : {
 
     },
     "Your places, contacts and ignored dangers are only stored on this phone." : {
