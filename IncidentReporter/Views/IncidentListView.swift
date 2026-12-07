@@ -12,29 +12,32 @@ enum IncidentSourceTab: String, CaseIterable, Identifiable {
 struct IncidentListView: View {
     @Query(sort: \Incident.timestamp, order: .reverse) private var incidents: [Incident]
     @Environment(\.modelContext) private var modelContext
+
+    @AppStorage("incidentTimeFilter") private var timeFilter: IncidentTimeFilter = .twelveHours
+
+    @State private var locationManager = LocationManager()
+    @State private var ignoredStore = IgnoredIncidentStore.shared
     @State private var searchText = ""
     @State private var selectedIncident: Incident?
     @State private var selectedTab: IncidentSourceTab = .community
-    @State private var isPresentingSettings = false
 
     private var tabFilteredIncidents: [Incident] {
-        switch selectedTab {
-        case .community:
-            return incidents.filter { !$0.isPoliceReport }
-        case .police:
-            return incidents.filter { $0.isPoliceReport }
+        incidents.filter { incident in
+            let matchesSource = selectedTab == .police ? incident.isPoliceReport : !incident.isPoliceReport
+            guard matchesSource else { return false }
+            if let cutoff = timeFilter.cutoffDate {
+                return incident.timestamp >= cutoff
+            }
+            return true
         }
     }
 
     private var filteredIncidents: [Incident] {
-        if searchText.isEmpty {
-            return tabFilteredIncidents
-        } else {
-            return tabFilteredIncidents.filter {
-                $0.title.localizedCaseInsensitiveContains(searchText) ||
-                $0.category.rawValue.localizedCaseInsensitiveContains(searchText) ||
-                $0.details.localizedCaseInsensitiveContains(searchText)
-            }
+        guard !searchText.isEmpty else { return tabFilteredIncidents }
+        return tabFilteredIncidents.filter {
+            $0.title.localizedCaseInsensitiveContains(searchText) ||
+            $0.category.rawValue.localizedCaseInsensitiveContains(searchText) ||
+            $0.details.localizedCaseInsensitiveContains(searchText)
         }
     }
 
@@ -47,7 +50,7 @@ struct IncidentListView: View {
                     }
                 }
                 .pickerStyle(.segmented)
-                .padding(.horizontal)
+                .padding(.horizontal, HavnTheme.screenPadding)
                 .padding(.top, 8)
                 .padding(.bottom, 6)
 
@@ -56,50 +59,132 @@ struct IncidentListView: View {
                         ContentUnavailableView(
                             selectedTab == .community ? "No Community Reports" : "No Police Alerts",
                             systemImage: selectedTab == .community ? "person.3.fill" : "shield.badge.checkmark",
-                            description: Text(
-                                searchText.isEmpty
-                                    ? (selectedTab == .community ? "No community incidents reported yet." : "No active police incidents in this area.")
-                                    : "No alerts match your search."
-                            )
+                            description: Text(emptyStateDescription)
                         )
                     } else {
                         ForEach(filteredIncidents) { incident in
                             Button {
                                 selectedIncident = incident
                             } label: {
-                                IncidentRowView(incident: incident)
+                                IncidentRowView(
+                                    incident: incident,
+                                    distanceText: formattedDistance(to: incident),
+                                    isIgnored: ignoredStore.isIgnored(incident)
+                                )
                             }
+                            .buttonStyle(.plain)
                         }
                     }
                 }
             }
             .searchable(text: $searchText, prompt: "Search alerts, categories, advice...")
             .refreshable {
-                let reference = CLLocation(latitude: 59.3326, longitude: 18.0649)
-                await PoliceAPIService.syncWithDatabase(modelContext: modelContext, referenceLocation: reference, force: true)
+                await refreshAlerts()
             }
             .navigationTitle("Safety Alerts")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        isPresentingSettings = true
+                    Menu {
+                        Picker("Time Window", selection: $timeFilter) {
+                            ForEach(IncidentTimeFilter.allCases) { filter in
+                                Text(filter.displayName).tag(filter)
+                            }
+                        }
                     } label: {
-                        Image(systemName: "gearshape")
+                        Label(timeFilter.rawValue, systemImage: "line.3.horizontal.decrease.circle")
+                            .labelStyle(.titleAndIcon)
+                            .font(.subheadline.weight(.medium))
                     }
-                    .accessibilityLabel("Settings")
+                    .accessibilityLabel("Filter by time window")
                 }
             }
-            .onAppear {
-                if selectedIncident == nil && !isPresentingSettings {
-                    selectedTab = .community
-                }
+            .task {
+                locationManager.requestLocationAuthorization()
             }
             .sheet(item: $selectedIncident) { incident in
-                IncidentDetailSheet(incident: incident, userLocation: nil)
+                IncidentDetailSheet(
+                    incident: incident,
+                    userLocation: locationManager.userLocation
+                )
             }
-            .sheet(isPresented: $isPresentingSettings) {
-                SettingsView()
+        }
+    }
+
+    private var emptyStateDescription: LocalizedStringKey {
+        if !searchText.isEmpty {
+            return "No alerts match your search."
+        }
+        return selectedTab == .community
+            ? "No community incidents reported in the selected time window."
+            : "No active police incidents in this area for the selected time window."
+    }
+
+    private func formattedDistance(to incident: Incident) -> String? {
+        guard let userLocation = locationManager.userLocation else { return nil }
+        let target = CLLocation(latitude: incident.latitude, longitude: incident.longitude)
+        let meters = userLocation.distance(from: target)
+        if meters < 1000 {
+            return "\(Int(meters)) m"
+        }
+        return String(format: "%.1f km", meters / 1000)
+    }
+
+    private func refreshAlerts() async {
+        let reference = locationManager.userLocation ?? CLLocation(latitude: 59.3326, longitude: 18.0649)
+        await PoliceAPIService.syncWithDatabase(
+            modelContext: modelContext,
+            referenceLocation: reference,
+            force: true
+        )
+        await syncCrowdsourcedIncidents()
+    }
+
+    private func syncCrowdsourcedIncidents() async {
+        guard SupabaseConfig.isConfigured else { return }
+        do {
+            let remoteReports = try await SupabaseService.shared.fetchIncidents(hoursAgo: 48)
+            var existingById: [UUID: Incident] = [:]
+            for item in incidents {
+                existingById[item.id] = item
             }
+
+            for report in remoteReports {
+                let cachedAudioFileName = await VoiceMemoService.shared.cacheRemoteVoiceMemoIfNeeded(from: report.audioFileURL)
+                if let matched = existingById[report.id] {
+                    matched.stillThereCount = report.stillThereCount
+                    matched.safeNowCount = report.safeNowCount
+                    if matched.audioFileName == nil, let cachedAudioFileName {
+                        matched.audioFileName = cachedAudioFileName
+                    }
+                    if matched.audioDurationSeconds == nil, let duration = report.audioDurationSeconds {
+                        matched.audioDurationSeconds = duration
+                    }
+                } else {
+                    let cat = IncidentCategory(rawValue: report.category) ?? .harassment
+                    let sev = IncidentSeverity(rawValue: report.severity) ?? .medium
+                    let newAlert = Incident(
+                        id: report.id,
+                        externalId: report.externalId,
+                        isPoliceReport: report.isPoliceReport,
+                        title: report.title,
+                        details: report.details,
+                        latitude: report.latitude,
+                        longitude: report.longitude,
+                        category: cat,
+                        severity: sev,
+                        timestamp: report.createdAt,
+                        reportedBy: report.reportedBy,
+                        audioFileName: cachedAudioFileName,
+                        audioDurationSeconds: report.audioDurationSeconds,
+                        stillThereCount: report.stillThereCount,
+                        safeNowCount: report.safeNowCount
+                    )
+                    modelContext.insert(newAlert)
+                }
+            }
+            try? modelContext.save()
+        } catch {
+            print("[IncidentListView] Crowdsourced sync failed: \(error.localizedDescription)")
         }
     }
 }

@@ -121,14 +121,9 @@ struct ActiveSafetyTimerBanner: View {
                 .tint(isEscalated ? .red : .green)
             }
         }
-        .padding(14)
-        .background(.ultraThickMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .stroke(borderColor, lineWidth: isEscalated ? 2 : 1)
-        )
-        .shadow(color: .black.opacity(0.14), radius: 10, y: 4)
-        .padding(.horizontal, 14)
+        .padding(HavnTheme.cardPadding)
+        .havnFloatingCard(borderColor: borderColor, borderWidth: isEscalated ? 2 : 1)
+        .padding(.horizontal, HavnTheme.screenPadding)
     }
 
     private var badgeBackground: Color {

@@ -35,19 +35,19 @@ struct GuardianTrackSheet: View {
             .navigationTitle("Follow a Live Walk")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Close") {
-                        dismiss()
-                    }
-                }
                 if activeWalk != nil {
-                    ToolbarItem(placement: .primaryAction) {
+                    ToolbarItem(placement: .topBarLeading) {
                         Button {
                             Task { await fetchWalk(isInitial: false) }
                         } label: {
                             Image(systemName: "arrow.clockwise")
                         }
                         .accessibilityLabel("Refresh walk status")
+                    }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") {
+                        dismiss()
                     }
                 }
             }
@@ -61,6 +61,7 @@ struct GuardianTrackSheet: View {
                 }
             }
         }
+        .presentationDragIndicator(.visible)
     }
 
     // MARK: - Code Input Bar
@@ -239,13 +240,11 @@ struct GuardianTrackSheet: View {
                 .tint(statusColor(for: walk.status))
             }
         }
-        .padding(16)
-        .background(.ultraThickMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .stroke(statusColor(for: walk.status).opacity(0.4), lineWidth: walk.status == "alarm_escalated" ? 2 : 1)
+        .padding(HavnTheme.cardPadding)
+        .havnFloatingCard(
+            borderColor: statusColor(for: walk.status).opacity(0.4),
+            borderWidth: walk.status == "alarm_escalated" ? 2 : 1
         )
-        .shadow(color: .black.opacity(0.15), radius: 10, y: 4)
     }
 
     // MARK: - Empty / Error View

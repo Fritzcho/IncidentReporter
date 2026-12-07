@@ -10,7 +10,7 @@ enum IncidentSeverity: String, Codable, CaseIterable, Identifiable, Sendable {
     var color: Color {
         switch self {
         case .low:
-            return .yellow
+            return HavnTheme.caution
         case .medium:
             return .orange
         case .high:

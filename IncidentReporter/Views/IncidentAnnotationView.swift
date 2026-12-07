@@ -10,11 +10,15 @@ struct IncidentAnnotationView: View {
         isSelected ? 48 : 38
     }
 
+    private var shouldPulse: Bool {
+        incident.decayStatus == .recent && incident.severity == .high
+    }
+
     var body: some View {
         VStack(spacing: 4) {
             ZStack(alignment: .center) {
-                // Animated concentric pulse ring for recent active threats (< 4h)
-                if incident.decayStatus == .recent {
+                // Animated concentric pulse ring reserved for recent high-danger threats (< 4h)
+                if shouldPulse {
                     Circle()
                         .stroke(incident.category.color.opacity(isPulsing ? 0.0 : 0.6), lineWidth: 2)
                         .background(
@@ -72,7 +76,7 @@ struct IncidentAnnotationView: View {
         .saturation(incident.decayStatus == .expired ? 0.35 : 1.0)
         .animation(.spring(response: 0.3, dampingFraction: 0.6), value: isSelected)
         .onAppear {
-            if incident.decayStatus == .recent {
+            if shouldPulse {
                 withAnimation(
                     .easeInOut(duration: 1.8)
                     .repeatForever(autoreverses: false)

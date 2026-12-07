@@ -38,10 +38,9 @@ struct RouteUpdateBanner: View {
             }
             .accessibilityLabel("Dismiss")
         }
-        .padding(14)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18))
-        .shadow(color: .black.opacity(0.15), radius: 8, y: 3)
-        .padding(.horizontal, 14)
+        .padding(HavnTheme.cardPadding)
+        .havnFloatingCard()
+        .padding(.horizontal, HavnTheme.screenPadding)
         .accessibilityElement(children: .combine)
     }
 }

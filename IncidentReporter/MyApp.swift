@@ -45,6 +45,10 @@ struct HavnApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .task {
+                    await AuthService.shared.restoreAndEnsureSession()
+                    await SubscriptionService.shared.start()
+                }
         }
         .modelContainer(sharedModelContainer)
     }

@@ -11,9 +11,9 @@ struct PlacePickerSheet: View {
 
         var title: LocalizedStringKey {
             switch self {
-            case .home: return "Set home"
-            case .temporaryHome: return "Temporary home"
-            case .place: return "Save a place"
+            case .home: return "Set Home"
+            case .temporaryHome: return "Temporary Home"
+            case .place: return "Save a Place"
             }
         }
 
@@ -77,15 +77,10 @@ struct PlacePickerSheet: View {
                 Section("Address") {
                     if let chosen {
                         Label {
-                            VStack(alignment: .leading) {
-                                Text(chosen.address)
-                                Text(String(format: "%.4f, %.4f", chosen.latitude, chosen.longitude))
-                                    .font(.caption.monospaced())
-                                    .foregroundStyle(.secondary)
-                            }
+                            Text(chosen.address)
                         } icon: {
                             Image(systemName: "checkmark.circle.fill")
-                                .foregroundStyle(.green)
+                                .foregroundStyle(HavnTheme.safe)
                         }
                     }
 
@@ -143,6 +138,7 @@ struct PlacePickerSheet: View {
                 await search()
             }
         }
+        .presentationDragIndicator(.visible)
     }
 
     private func choose(_ item: MKMapItem) {

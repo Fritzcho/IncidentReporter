@@ -79,15 +79,16 @@ struct TransitAlertDetailSheet: View {
                 }
                 .padding()
             }
-            .navigationTitle("SL safety alert")
+            .navigationTitle("SL Safety Alert")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Close") { dismiss() }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
                 }
             }
         }
         .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
     }
 }
 

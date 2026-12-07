@@ -5,6 +5,7 @@ import MapKit
 /// Sheet showing whether each transit mode is still running at a stop and its next departures.
 struct TransitStopDetailSheet: View {
     let userLocation: CLLocation?
+    var onStartSafeRoute: ((MKMapItem) -> Void)? = nil
     @State private var stop: TransitStop
     @State private var isRefreshing = false
     @State private var isPresentingTaxiLauncher = false
@@ -13,9 +14,10 @@ struct TransitStopDetailSheet: View {
     /// Number of upcoming departures listed per mode.
     private let departureLimit = 6
 
-    init(stop: TransitStop, userLocation: CLLocation?) {
+    init(stop: TransitStop, userLocation: CLLocation?, onStartSafeRoute: ((MKMapItem) -> Void)? = nil) {
         _stop = State(initialValue: stop)
         self.userLocation = userLocation
+        self.onStartSafeRoute = onStartSafeRoute
     }
 
     var body: some View {
@@ -44,9 +46,22 @@ struct TransitStopDetailSheet: View {
 
                     Section {
                         Button {
-                            openWalkingDirections()
+                            if let onStartSafeRoute {
+                                let location = CLLocation(latitude: stop.coordinate.latitude, longitude: stop.coordinate.longitude)
+                                let item = MKMapItem(location: location, address: nil)
+                                item.name = stop.name
+                                onStartSafeRoute(item)
+                                dismiss()
+                            } else {
+                                openWalkingDirections()
+                            }
                         } label: {
-                            Label("Walking directions", systemImage: "figure.walk")
+                            Label(
+                                onStartSafeRoute != nil ? "Safe route to stop" : "Walking directions",
+                                systemImage: onStartSafeRoute != nil
+                                    ? "point.bottomleft.forward.to.point.topright.scurvepath.fill"
+                                    : "figure.walk"
+                            )
                         }
                         Button {
                             isPresentingTaxiLauncher = true
@@ -65,7 +80,7 @@ struct TransitStopDetailSheet: View {
                 TaxiLauncherSheet(userLocation: userLocation)
             }
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
                 }
             }

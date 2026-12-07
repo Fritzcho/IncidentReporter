@@ -287,7 +287,7 @@
     "1.3.0" : {
 
     },
-    "14 Test Incidents Reloaded" : {
+    "6-digit verification code" : {
 
     },
     "200 m" : {
@@ -299,13 +299,25 @@
     "A few minutes extra to avoid most recent dangers." : {
 
     },
+    "About Havn" : {
+
+    },
     "Accept" : {
 
     },
-    "Accessibility" : {
+    "Access code (e.g. UPPSALA2026)" : {
 
     },
-    "Active Stored Incidents" : {
+    "Account" : {
+
+    },
+    "Account & Membership" : {
+
+    },
+    "Active" : {
+
+    },
+    "Active risk" : {
 
     },
     "Add 5 Extra Minutes" : {
@@ -363,6 +375,9 @@
     "All Clear" : {
 
     },
+    "Already have an account? Sign In" : {
+
+    },
     "Anonymous Community Report" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -380,7 +395,10 @@
         }
       }
     },
-    "Appearance & Info" : {
+    "App Settings" : {
+
+    },
+    "Area" : {
 
     },
     "Arrive %@ at %@" : {
@@ -479,9 +497,6 @@
 
     },
     "Call %@" : {
-
-    },
-    "Call a taxi" : {
 
     },
     "Call a Taxi" : {
@@ -678,6 +693,9 @@
     "Closed until %@" : {
 
     },
+    "Cloud Voice Memo Backup" : {
+
+    },
     "Community" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -727,6 +745,12 @@
     "Copy pickup address" : {
 
     },
+    "Core personal safety — live incident map, Swedish Police feed, reporting & local timer — is always free." : {
+
+    },
+    "Core safety map, Polisen feed & local alerts" : {
+
+    },
     "Could not find address. Check spelling or try again." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -751,6 +775,12 @@
 
     },
     "Couldn't search for places. Check your connection and try again." : {
+
+    },
+    "Covered by %@" : {
+
+    },
+    "Create Account" : {
 
     },
     "Current device GPS location" : {
@@ -786,6 +816,9 @@
           }
         }
       }
+    },
+    "Customize realistic incoming call callers, timers, and languages." : {
+
     },
     "Dangers you've ignored" : {
 
@@ -879,6 +912,9 @@
         }
       }
     },
+    "Details & Voice Note (Optional)" : {
+
+    },
     "Device Location" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -956,9 +992,6 @@
     "Discreet Call" : {
 
     },
-    "Discreet fake call" : {
-
-    },
     "Discreet Fake Call" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -980,6 +1013,12 @@
 
     },
     "Dismiss" : {
+
+    },
+    "Display name" : {
+
+    },
+    "Display name (optional)" : {
 
     },
     "Done" : {
@@ -1056,7 +1095,7 @@
     "e.g. Work" : {
 
     },
-    "Edit contact" : {
+    "Edit Contact" : {
 
     },
     "Elevated Risk" : {
@@ -1075,6 +1114,12 @@
           }
         }
       }
+    },
+    "Email (Personal, University or Work)" : {
+
+    },
+    "Email address" : {
+
     },
     "Emergency Phone (+46 70 123 45 67)" : {
       "extractionState" : "manual",
@@ -1179,7 +1224,7 @@
     "Fastest option" : {
 
     },
-    "Filter by time range: %@" : {
+    "Filter by time window" : {
 
     },
     "Find" : {
@@ -1215,10 +1260,7 @@
         }
       }
     },
-    "Follow a friend's live walk" : {
-
-    },
-    "Follow a Friend's Walk (Enter Guardian Code)" : {
+    "Follow a Friend's Live Walk" : {
 
     },
     "Follow a Friend's Walk Live" : {
@@ -1228,6 +1270,9 @@
 
     },
     "Follow the green line on the map." : {
+
+    },
+    "Free" : {
 
     },
     "Freshness" : {
@@ -1250,6 +1295,9 @@
 
     },
     "From: my location or a place" : {
+
+    },
+    "Full Guardian companion & cloud backup" : {
 
     },
     "Generates a unique live tracking code and broadcasts your real-time GPS coordinates so trusted contacts can follow your walk." : {
@@ -1284,10 +1332,16 @@
         }
       }
     },
+    "Guardian" : {
+
+    },
     "Guardian code: %@" : {
 
     },
     "GUARDIAN SHARE CODE" : {
+
+    },
+    "Guest Mode" : {
 
     },
     "Hands-Free Voice Note" : {
@@ -1327,12 +1381,6 @@
     "Heading to %@" : {
 
     },
-    "Hide nearest transit stops" : {
-
-    },
-    "Hide safe havens" : {
-
-    },
     "Hide stops" : {
 
     },
@@ -1360,6 +1408,9 @@
 
     },
     "Home, temporary home, saved places and trusted contacts are deleted from this phone." : {
+
+    },
+    "Hours" : {
 
     },
     "How careful" : {
@@ -1402,6 +1453,9 @@
     "If you don't confirm you are safe before the timer expires, an audible alarm sounds and an SOS message with your GPS coordinates can be sent to your trusted contact." : {
 
     },
+    "Ignored" : {
+
+    },
     "Immediately" : {
 
     },
@@ -1415,6 +1469,9 @@
 
     },
     "In an emergency, call 112." : {
+
+    },
+    "In an immediate emergency, always call 112." : {
 
     },
     "Incident Information" : {
@@ -1488,6 +1545,9 @@
         }
       }
     },
+    "Included with Trygghet Plus & Partner Licenses" : {
+
+    },
     "Includes voice memo" : {
 
     },
@@ -1501,6 +1561,9 @@
 
     },
     "It's over — ignore for me" : {
+
+    },
+    "Keep your membership and verified status across iPhone and future devices." : {
 
     },
     "Language" : {
@@ -1520,13 +1583,16 @@
         }
       }
     },
-    "Language, shake action & app settings" : {
+    "Language, shake phone trigger, default time window, and storage." : {
 
     },
     "Last departure %@" : {
 
     },
     "LAST GPS UPDATE" : {
+
+    },
+    "Live \"Walk With Me\" Guardian Sharing" : {
 
     },
     "Live broadcast active" : {
@@ -1541,7 +1607,10 @@
     "Live Guardian Tracking • %@" : {
 
     },
-    "Loads 14 realistic test incidents across Central Stockholm, Södermalm, Vasastan, and nearby transit stops." : {
+    "Locating street…" : {
+
+    },
+    "Location" : {
 
     },
     "Location Source" : {
@@ -1564,7 +1633,10 @@
     "Longer detours to keep well away from any reported danger." : {
 
     },
-    "Manage active safety timer" : {
+    "Manage Membership" : {
+
+    },
+    "Managed in My Page. Used to pre-fill a Walk With Me invitation or emergency SOS message with your live coordinates." : {
 
     },
     "Map" : {
@@ -1587,19 +1659,37 @@
     "Map Alerts & Freshness" : {
 
     },
+    "Map Layers & Filters" : {
+
+    },
+    "Map Layers and Filters" : {
+
+    },
+    "Map Style" : {
+
+    },
+    "Membership & Access" : {
+
+    },
     "Message" : {
 
     },
     "Message Guardians" : {
 
     },
+    "Method" : {
+
+    },
     "My location" : {
 
     },
-    "My page" : {
+    "My Page" : {
 
     },
     "My places" : {
+
+    },
+    "My Places" : {
 
     },
     "Name" : {
@@ -1622,13 +1712,19 @@
         }
       }
     },
-    "New contact" : {
+    "New Contact" : {
 
     },
     "New danger on your route" : {
 
     },
+    "New to Havn? Create an Account" : {
+
+    },
     "Next departure %@" : {
+
+    },
+    "No active police incidents in this area for the selected time window." : {
 
     },
     "No active police incidents in this area." : {
@@ -1666,6 +1762,9 @@
       }
     },
     "No changes" : {
+
+    },
+    "No community incidents reported in the selected time window." : {
 
     },
     "No community incidents reported yet." : {
@@ -1768,10 +1867,16 @@
     "Now" : {
 
     },
+    "Official Polisen.se incidents nearby" : {
+
+    },
     "OK" : {
 
     },
-    "Older incidents fade automatically to keep danger signals prominent." : {
+    "Older incidents fade automatically to keep active danger signals prominent." : {
+
+    },
+    "Older than 24h" : {
 
     },
     "Only hides the warning for you. Everyone else still sees it." : {
@@ -1784,6 +1889,9 @@
 
     },
     "Open app" : {
+
+    },
+    "Open in Apple Maps" : {
 
     },
     "Open Location in Apple Maps" : {
@@ -1809,6 +1917,9 @@
     "Opens Havn directly to the Report Safety Alert screen with your current location." : {
 
     },
+    "Optional Account — Always Free Core Safety" : {
+
+    },
     "Options" : {
 
     },
@@ -1832,7 +1943,19 @@
         }
       }
     },
+    "Partner License" : {
+
+    },
     "Passes %lld reported danger(s), no faster safe way found" : {
+
+    },
+    "Password (min 6 characters)" : {
+
+    },
+    "Personal Plans (App Store)" : {
+
+    },
+    "Personal Safety" : {
 
     },
     "Physical Assault / Fight" : {
@@ -1852,6 +1975,9 @@
         }
       }
     },
+    "Pick a category and tap Submit Alert below. Adding extra details is optional." : {
+
+    },
     "Pick a start point from the list, or choose My location." : {
 
     },
@@ -1859,6 +1985,9 @@
 
     },
     "Place" : {
+
+    },
+    "Plan a walking or transit route that avoids recent reported dangers" : {
 
     },
     "Platform %@" : {
@@ -1886,6 +2015,12 @@
           }
         }
       }
+    },
+    "Police Report" : {
+
+    },
+    "Police Report Details" : {
+
     },
     "POLISEN" : {
 
@@ -1944,6 +2079,9 @@
     "Privacy" : {
 
     },
+    "Public Transit Stops" : {
+
+    },
     "Public transport" : {
 
     },
@@ -1951,6 +2089,12 @@
 
     },
     "Purge Expired Incidents?" : {
+
+    },
+    "Quick Sign In" : {
+
+    },
+    "Quick Triggers" : {
 
     },
     "Recent" : {
@@ -2007,10 +2151,13 @@
         }
       }
     },
-    "Refresh walk status" : {
+    "Redeem" : {
 
     },
-    "Reload Stockholm Test Incidents" : {
+    "Refresh Alerts Now" : {
+
+    },
+    "Refresh walk status" : {
 
     },
     "Remaining" : {
@@ -2043,6 +2190,18 @@
 
     },
     "Remove all your places and contacts?" : {
+
+    },
+    "Remove Organization License" : {
+
+    },
+    "Renews or expires %@." : {
+
+    },
+    "Report Anonymously" : {
+
+    },
+    "Report as Verified Member (%@)" : {
 
     },
     "Report danger" : {
@@ -2102,13 +2261,16 @@
         }
       }
     },
+    "Reporter Identity" : {
+
+    },
     "Rerouted around a new danger" : {
 
     },
-    "Ride apps" : {
+    "Restore Purchases" : {
 
     },
-    "Route active" : {
+    "Ride apps" : {
 
     },
     "Route alerts tell you when a new danger appears on the way and the route changes." : {
@@ -2117,16 +2279,34 @@
     "Running" : {
 
     },
+    "Safe Haven" : {
+
+    },
+    "Safe Havens" : {
+
+    },
     "Safe route" : {
 
     },
     "Safe Route" : {
 
     },
+    "Safe Route Here" : {
+
+    },
     "Safe route to" : {
 
     },
-    "Safe routes" : {
+    "Safe route to stop" : {
+
+    },
+    "Safe route…" : {
+
+    },
+    "Safe Routes" : {
+
+    },
+    "Safe routes always avoid active dangers from the last 24 hours regardless of map filters." : {
 
     },
     "Safest fast" : {
@@ -2257,6 +2437,12 @@
         }
       }
     },
+    "Safety Tools" : {
+
+    },
+    "Safety Tools (Timer Active)" : {
+
+    },
     "Safety Walk Active" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2291,13 +2477,19 @@
         }
       }
     },
+    "Satellite" : {
+
+    },
     "Save" : {
 
     },
-    "Save a place" : {
+    "Save a Place" : {
 
     },
     "Save another place" : {
+
+    },
+    "Saved" : {
 
     },
     "Schedule Call (%llds)" : {
@@ -2323,6 +2515,12 @@
         }
       }
     },
+    "Securely back up incident voice recordings in the cloud." : {
+
+    },
+    "Send a new code" : {
+
+    },
     "Send Emergency SOS SMS Now" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2339,6 +2537,9 @@
           }
         }
       }
+    },
+    "Send One-Time Code" : {
+
     },
     "Send SOS SMS to %@" : {
       "extractionState" : "manual",
@@ -2358,6 +2559,9 @@
       }
     },
     "Set home" : {
+
+    },
+    "Set Home" : {
 
     },
     "Settings" : {
@@ -2400,13 +2604,34 @@
     "Share Live Walk with Guardians" : {
 
     },
-    "Show nearest transit stops" : {
+    "Short summary (optional)" : {
 
     },
-    "Show safe havens" : {
+    "Show Incidents From" : {
 
     },
     "Shows departures" : {
+
+    },
+    "Sign In" : {
+
+    },
+    "Sign in is optional. Unlock Trygghet Plus or activate a university/employer license while keeping your saved places strictly on this phone." : {
+
+    },
+    "Sign In or Create Account" : {
+
+    },
+    "Sign In to Havn" : {
+
+    },
+    "Sign in to sync Trygghet Plus across devices, unlock a university or workplace license automatically, and earn a Verified Reporter badge." : {
+
+    },
+    "Sign Out" : {
+
+    },
+    "Signed in as" : {
 
     },
     "SL alert at %@: %@" : {
@@ -2422,7 +2647,7 @@
     "SL has no upcoming departures listed for this stop." : {
 
     },
-    "SL safety alert" : {
+    "SL Safety Alert" : {
 
     },
     "SL traffic information" : {
@@ -2434,6 +2659,15 @@
     "Source" : {
 
     },
+    "Sponsored by your university or employer" : {
+
+    },
+    "Staffed 24/7 spots & shelters" : {
+
+    },
+    "Standard" : {
+
+    },
     "Start" : {
 
     },
@@ -2441,6 +2675,9 @@
 
     },
     "Start %lld-Min Live Walk" : {
+
+    },
+    "Start %lld-Min Safety Timer" : {
 
     },
     "Start %lld-Minute Safety Timer" : {
@@ -2483,9 +2720,6 @@
     "Start from my location" : {
 
     },
-    "Start safety timer" : {
-
-    },
     "Start Safety Timer" : {
 
     },
@@ -2495,13 +2729,16 @@
     "Starts a 20-minute Safety Walk countdown timer with check-in reminders." : {
 
     },
-    "Staying at a friend's? Add a temporary home and \"Take me home\" goes there until it ends." : {
+    "Staying at a friend's? Add a temporary home and \"Home\" on the map routes there until it ends." : {
 
     },
     "Steps" : {
 
     },
     "Still an Issue" : {
+
+    },
+    "Stockholm area" : {
 
     },
     "Stop Recording" : {
@@ -2530,6 +2767,12 @@
     "Stops & changes" : {
 
     },
+    "Stored Incidents" : {
+
+    },
+    "Stream real-time GPS walks to trusted contacts with check-in deadlines." : {
+
+    },
     "Streets appear clear or no alerts match your search." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2547,10 +2790,16 @@
         }
       }
     },
-    "Submit Alert" : {
+    "Submit Safety Alert" : {
+
+    },
+    "Subscriptions are billed via Apple ID and can be cancelled anytime in iOS Settings." : {
 
     },
     "Subway" : {
+
+    },
+    "Subway & commuter train departures" : {
 
     },
     "Subway & Transit Danger" : {
@@ -2603,6 +2852,12 @@
           }
         }
       }
+    },
+    "Swedish Police (Official)" : {
+
+    },
+    "Swedish Police Reports" : {
+
     },
     "Switch to satellite map" : {
       "extractionState" : "manual",
@@ -2673,10 +2928,10 @@
     "Temporary home" : {
 
     },
-    "Temporary home until %@" : {
+    "Temporary Home" : {
 
     },
-    "Testing & Demo Data" : {
+    "Temporary home until %@" : {
 
     },
     "The first contact is alerted if your safety timer runs out. You can also enter a Guardian code to follow a friend's live walk." : {
@@ -2722,6 +2977,9 @@
         }
       }
     },
+    "Time Window" : {
+
+    },
     "Timing Delay" : {
 
     },
@@ -2763,7 +3021,7 @@
         }
       }
     },
-    "Trusted contacts & Walk With Me" : {
+    "Trusted Contacts & Walk With Me" : {
 
     },
     "Trusted Guardian Contact" : {
@@ -2783,10 +3041,19 @@
         }
       }
     },
-    "Trygg plats • Safe Haven" : {
+    "Trygghet Plus" : {
+
+    },
+    "Trygghet Plus & Campus" : {
+
+    },
+    "Trygghet Plus is Active" : {
 
     },
     "Type to start from another place" : {
+
+    },
+    "University & Employer Access (B2B)" : {
 
     },
     "Unknown distance" : {
@@ -2806,16 +3073,34 @@
         }
       }
     },
+    "Unlimited Discreet Fake Call Scenarios" : {
+
+    },
     "Unnamed contact" : {
 
     },
     "Until" : {
 
     },
+    "Upgrade to Trygghet Plus" : {
+
+    },
     "Use my current location" : {
 
     },
-    "Used to pre-fill a Walk With Me invitation or emergency SOS message with your live coordinates." : {
+    "Using a partner university or employer email (e.g. @student.uu.se or @ki.se) automatically unlocks your organization's license." : {
+
+    },
+    "Using Havn anonymously — core safety is always free" : {
+
+    },
+    "Verified Reporter" : {
+
+    },
+    "Verified Reporter Badge & Cross-Device Sync" : {
+
+    },
+    "Verify & Sign In" : {
 
     },
     "Version" : {
@@ -2834,6 +3119,9 @@
           }
         }
       }
+    },
+    "Visible Layers" : {
+
     },
     "Voice" : {
       "extractionState" : "manual",
@@ -2921,16 +3209,31 @@
     "Warning distance" : {
 
     },
+    "What happened, descriptions, or safer detours..." : {
+
+    },
+    "What Happened?" : {
+
+    },
     "Where are you going?" : {
 
     },
+    "You can always report anonymously, or attach your Verified Member badge to boost alert credibility." : {
+
+    },
     "You marked this danger as over. It doesn't trigger alerts or affect your safe routes." : {
+
+    },
+    "Your Home address, saved places, and emergency contacts remain strictly on your device and are never uploaded." : {
 
     },
     "Your location isn't available. Check that location access is on." : {
 
     },
     "Your name shown to Guardians" : {
+
+    },
+    "Your organization sponsors full Trygghet Plus access at no personal cost." : {
 
     },
     "Your places, contacts and ignored dangers are only stored on this phone." : {

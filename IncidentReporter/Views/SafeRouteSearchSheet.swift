@@ -170,10 +170,10 @@ struct SafeRouteSearchSheet: View {
                     }
                 }
             }
-            .navigationTitle("Safe route")
+            .navigationTitle("Safe Route")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                 }
             }

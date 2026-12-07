@@ -13,12 +13,12 @@ struct ContentView: View {
 
             IncidentListView()
                 .tabItem {
-                    Label("Incidents", systemImage: "list.bullet.rectangle.portrait")
+                    Label("Alerts", systemImage: "list.bullet.rectangle.portrait")
                 }
 
             MyPageView()
                 .tabItem {
-                    Label("My page", systemImage: "person.crop.circle")
+                    Label("My Page", systemImage: "person.crop.circle")
                 }
         }
         .environment(\.locale, Locale(identifier: appLanguage))

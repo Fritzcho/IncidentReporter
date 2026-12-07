@@ -155,7 +155,7 @@ final class SupabaseService: @unchecked Sendable {
         queryItems: [URLQueryItem]? = nil,
         body: Data? = nil,
         extraHeaders: [String: String] = [:]
-    ) throws -> URLRequest {
+    ) async throws -> URLRequest {
         guard SupabaseConfig.isConfigured, let baseURL = SupabaseConfig.projectURL else {
             throw SupabaseError.notConfigured
         }
@@ -169,10 +169,13 @@ final class SupabaseService: @unchecked Sendable {
             throw SupabaseError.invalidURL
         }
 
+        // Prefer the active Supabase Auth JWT (anonymous or signed-in) so RLS policies recognize auth.uid()
+        let bearerToken = await AuthService.shared.validAccessToken() ?? SupabaseConfig.anonKey
+
         var request = URLRequest(url: finalURL)
         request.httpMethod = method
         request.setValue(SupabaseConfig.anonKey, forHTTPHeaderField: "apikey")
-        request.setValue("Bearer \(SupabaseConfig.anonKey)", forHTTPHeaderField: "Authorization")
+        request.setValue("Bearer \(bearerToken)", forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
 
         for (k, v) in extraHeaders {
@@ -189,7 +192,7 @@ final class SupabaseService: @unchecked Sendable {
     func publishIncident(_ incident: Incident, remoteAudioURL: URL? = nil) async throws {
         guard SupabaseConfig.isConfigured else { return }
 
-        let payload: [String: Any] = [
+        var payload: [String: Any] = [
             "id": incident.id.uuidString,
             "external_id": incident.externalId as Any,
             "is_police_report": incident.isPoliceReport,
@@ -205,8 +208,15 @@ final class SupabaseService: @unchecked Sendable {
             "created_at": ISO8601DateFormatter().string(from: incident.timestamp)
         ]
 
+        if let ownerId = AuthService.shared.currentUserId {
+            payload["owner_id"] = ownerId
+        }
+        if AuthService.shared.isVerifiedReporter && incident.reportedBy != "Anonymous" {
+            payload["is_verified_report"] = true
+        }
+
         let body = try JSONSerialization.data(withJSONObject: payload.compactMapValues { $0 })
-        let request = try makeRequest(
+        let request = try await makeRequest(
             path: "rest/v1/incidents",
             method: "POST",
             body: body,
@@ -238,7 +248,7 @@ final class SupabaseService: @unchecked Sendable {
             URLQueryItem(name: "limit", value: "100")
         ]
 
-        let request = try makeRequest(path: "rest/v1/incidents", queryItems: queryItems)
+        let request = try await makeRequest(path: "rest/v1/incidents", queryItems: queryItems)
         let (data, response) = try await session.data(for: request)
 
         guard let httpResponse = response as? HTTPURLResponse else {
@@ -270,7 +280,7 @@ final class SupabaseService: @unchecked Sendable {
         ]
 
         let body = try JSONSerialization.data(withJSONObject: payload)
-        let request = try makeRequest(
+        let request = try await makeRequest(
             path: "rest/v1/incident_verifications",
             method: "POST",
             body: body,
@@ -299,7 +309,7 @@ final class SupabaseService: @unchecked Sendable {
         let audioData = try Data(contentsOf: fileURL)
         let storagePath = "storage/v1/object/voice-memos/\(fileName)"
 
-        var request = try makeRequest(
+        var request = try await makeRequest(
             path: storagePath,
             method: "POST",
             body: audioData,
@@ -349,9 +359,12 @@ final class SupabaseService: @unchecked Sendable {
         if let targetEndTime {
             payload["target_end_time"] = ISO8601DateFormatter().string(from: targetEndTime)
         }
+        if let ownerId = AuthService.shared.currentUserId {
+            payload["owner_id"] = ownerId
+        }
 
         let body = try JSONSerialization.data(withJSONObject: payload)
-        let request = try makeRequest(
+        let request = try await makeRequest(
             path: "rest/v1/active_walks",
             method: "POST",
             body: body,
@@ -376,7 +389,7 @@ final class SupabaseService: @unchecked Sendable {
 
         let body = try JSONSerialization.data(withJSONObject: payload)
         let queryItems = [URLQueryItem(name: "share_code", value: "eq.\(shareCode)")]
-        let request = try makeRequest(
+        let request = try await makeRequest(
             path: "rest/v1/active_walks",
             method: "PATCH",
             queryItems: queryItems,
@@ -397,7 +410,7 @@ final class SupabaseService: @unchecked Sendable {
 
         let body = try JSONSerialization.data(withJSONObject: payload)
         let queryItems = [URLQueryItem(name: "share_code", value: "eq.\(shareCode)")]
-        let request = try makeRequest(
+        let request = try await makeRequest(
             path: "rest/v1/active_walks",
             method: "PATCH",
             queryItems: queryItems,
@@ -418,7 +431,7 @@ final class SupabaseService: @unchecked Sendable {
 
         let body = try JSONSerialization.data(withJSONObject: payload)
         let queryItems = [URLQueryItem(name: "share_code", value: "eq.\(shareCode)")]
-        let request = try makeRequest(
+        let request = try await makeRequest(
             path: "rest/v1/active_walks",
             method: "PATCH",
             queryItems: queryItems,
@@ -442,7 +455,7 @@ final class SupabaseService: @unchecked Sendable {
             URLQueryItem(name: "limit", value: "1")
         ]
 
-        let request = try makeRequest(path: "rest/v1/active_walks", queryItems: queryItems)
+        let request = try await makeRequest(path: "rest/v1/active_walks", queryItems: queryItems)
         let (data, response) = try await session.data(for: request)
 
         guard let httpResponse = response as? HTTPURLResponse else {

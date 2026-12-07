@@ -7,12 +7,12 @@ struct SafetyTimerSheet: View {
     let userLocation: CLLocation?
     @Environment(\.dismiss) private var dismiss
 
-    @AppStorage("emergencyContactName") private var contactName: String = "Emma"
-    @AppStorage("emergencyContactPhone") private var contactPhone: String = ""
     @AppStorage("walkWithMeDisplayName") private var walkerDisplayName: String = ""
     @AppStorage("walkWithMeLiveSharingEnabled") private var shareLiveWalk: Bool = true
 
     @State private var myPlaces = MyPlacesStore.shared
+    @State private var draftContactName: String = ""
+    @State private var draftContactPhone: String = ""
     @State private var selectedMinutes: Int = 20
     @State private var destinationInput: String = ""
     @State private var isPresentingGuardianTracker = false
@@ -31,8 +31,8 @@ struct SafetyTimerSheet: View {
             .navigationTitle("Walk With Me & Timer")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Close") {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") {
                         dismiss()
                     }
                 }
@@ -40,8 +40,15 @@ struct SafetyTimerSheet: View {
             .sheet(isPresented: $isPresentingGuardianTracker) {
                 GuardianTrackSheet()
             }
+            .onAppear {
+                if walkerDisplayName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                   AuthService.shared.isSignedIn {
+                    walkerDisplayName = AuthService.shared.displayName
+                }
+            }
         }
         .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
     }
 
     // MARK: - Setup Sections (Idle)
@@ -61,7 +68,7 @@ struct SafetyTimerSheet: View {
 
             HStack(spacing: 10) {
                 Image(systemName: "mappin.and.ellipse")
-                    .foregroundStyle(.teal)
+                    .foregroundStyle(HavnTheme.brand)
                     .frame(width: 24)
                 TextField("Destination note (e.g. Home, Odenplan)", text: $destinationInput)
             }
@@ -74,12 +81,12 @@ struct SafetyTimerSheet: View {
             Toggle(isOn: $shareLiveWalk) {
                 Label("Share Live Walk with Guardians", systemImage: "dot.radiowaves.left.and.right")
             }
-            .tint(.teal)
+            .tint(HavnTheme.brand)
 
             if shareLiveWalk {
                 HStack(spacing: 10) {
                     Image(systemName: "person.text.rectangle")
-                        .foregroundStyle(.teal)
+                        .foregroundStyle(HavnTheme.brand)
                         .frame(width: 24)
                     TextField("Your name shown to Guardians", text: $walkerDisplayName)
                 }
@@ -88,7 +95,7 @@ struct SafetyTimerSheet: View {
 
         Section(
             header: Text("Trusted Guardian Contact"),
-            footer: Text("Used to pre-fill a Walk With Me invitation or emergency SOS message with your live coordinates.")
+            footer: Text("Managed in My Page. Used to pre-fill a Walk With Me invitation or emergency SOS message with your live coordinates.")
         ) {
             if !myPlaces.contacts.isEmpty {
                 ForEach(myPlaces.contacts) { contact in
@@ -100,16 +107,18 @@ struct SafetyTimerSheet: View {
                 }
             } else {
                 EmergencyContactInputView(
-                    contactName: $contactName,
-                    contactPhone: $contactPhone
+                    contactName: $draftContactName,
+                    contactPhone: $draftContactPhone
                 )
             }
         }
 
         Section {
             Button {
-                if !contactPhone.trimmingCharacters(in: .whitespaces).isEmpty && myPlaces.contacts.isEmpty {
-                    myPlaces.contacts = [TrustedContact(name: contactName, phone: contactPhone)]
+                let trimmedPhone = draftContactPhone.trimmingCharacters(in: .whitespaces)
+                if !trimmedPhone.isEmpty && myPlaces.contacts.isEmpty {
+                    let trimmedName = draftContactName.trimmingCharacters(in: .whitespaces)
+                    myPlaces.contacts = [TrustedContact(name: trimmedName, phone: trimmedPhone)]
                 }
                 timerService.startTimer(
                     minutes: selectedMinutes,
@@ -122,25 +131,22 @@ struct SafetyTimerSheet: View {
                     dismiss()
                 }
             } label: {
-                HStack {
-                    Spacer()
-                    Image(systemName: shareLiveWalk ? "dot.radiowaves.left.and.right" : "figure.walk.motion")
-                    Text(shareLiveWalk ? "Start \(selectedMinutes)-Min Live Walk" : "Start \(selectedMinutes)-Minute Safety Timer")
-                    Spacer()
-                }
-                .font(.headline)
-                .foregroundStyle(.white)
-                .padding(.vertical, 6)
+                Label(
+                    shareLiveWalk ? "Start \(selectedMinutes)-Min Live Walk" : "Start \(selectedMinutes)-Min Safety Timer",
+                    systemImage: shareLiveWalk ? "dot.radiowaves.left.and.right" : "figure.walk.motion"
+                )
             }
-            .listRowBackground(Color.teal)
+            .buttonStyle(.havnPrimary)
+            .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
+            .listRowBackground(Color.clear)
         }
 
         Section {
             Button {
                 isPresentingGuardianTracker = true
             } label: {
-                Label("Follow a Friend's Walk (Enter Guardian Code)", systemImage: "location.magnifyingglass")
-                    .foregroundStyle(.teal)
+                Label("Follow a Friend's Live Walk", systemImage: "dot.radiowaves.left.and.right")
+                    .foregroundStyle(HavnTheme.brand)
             }
         }
     }
@@ -159,7 +165,7 @@ struct SafetyTimerSheet: View {
                     Circle()
                         .trim(from: 0, to: 1.0 - timerService.progress)
                         .stroke(
-                            timerService.state == .escalated ? Color.red : (timerService.state == .expiringSoon ? Color.orange : Color.teal),
+                            timerService.state == .escalated ? HavnTheme.danger : (timerService.state == .expiringSoon ? HavnTheme.warning : HavnTheme.brand),
                             style: StrokeStyle(lineWidth: 10, lineCap: .round)
                         )
                         .rotationEffect(.degrees(-90))
@@ -170,10 +176,10 @@ struct SafetyTimerSheet: View {
                         if timerService.state == .escalated {
                             Image(systemName: "bell.and.waves.left.and.right.fill")
                                 .font(.title)
-                                .foregroundStyle(.red)
+                                .foregroundStyle(HavnTheme.danger)
                             Text("EXPIRED")
                                 .font(.caption.bold())
-                                .foregroundStyle(.red)
+                                .foregroundStyle(HavnTheme.danger)
                         } else {
                             Text(timerService.formattedRemainingTime)
                                 .font(.system(size: 30, weight: .bold, design: .rounded).monospacedDigit())
@@ -194,7 +200,7 @@ struct SafetyTimerSheet: View {
                 if let authError = timerService.authErrorMessage {
                     Text(authError)
                         .font(.caption)
-                        .foregroundStyle(.red)
+                        .foregroundStyle(HavnTheme.danger)
                         .multilineTextAlignment(.center)
                 }
             }
@@ -225,7 +231,7 @@ struct SafetyTimerSheet: View {
             } label: {
                 Label("I'm Safe — Disarm with Face ID", systemImage: "faceid")
                     .font(.headline)
-                    .foregroundStyle(.green)
+                    .foregroundStyle(HavnTheme.safe)
             }
 
             if timerService.state != .escalated {
@@ -233,14 +239,14 @@ struct SafetyTimerSheet: View {
                     timerService.addFiveMinutes()
                 } label: {
                     Label("Add 5 Extra Minutes", systemImage: "plus.circle.fill")
-                        .foregroundStyle(.teal)
+                        .foregroundStyle(HavnTheme.brand)
                 }
             }
 
             Button(role: .destructive) {
                 timerService.sendEmergencySMS(userLocation: userLocation)
             } label: {
-                let primaryName = myPlaces.contacts.first?.name ?? contactName
+                let primaryName = myPlaces.contacts.first?.name ?? ""
                 Label(
                     primaryName.isEmpty
                         ? "Send Emergency SOS SMS Now"

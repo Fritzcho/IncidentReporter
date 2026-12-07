@@ -89,7 +89,7 @@ struct SafeRouteSummaryCard: View {
             if onOpenDetails != nil && !isLoading && errorMessage == nil {
                 Label(trip == nil ? "Directions & public transport" : "Stops & changes", systemImage: "list.bullet")
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(.blue)
+                    .foregroundStyle(HavnTheme.brand)
             }
         }
         .contentShape(Rectangle())
@@ -97,9 +97,8 @@ struct SafeRouteSummaryCard: View {
             onOpenDetails?()
         }
         .accessibilityAddTraits(onOpenDetails == nil ? [] : .isButton)
-        .padding(14)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18))
-        .shadow(color: .black.opacity(0.15), radius: 8, y: 3)
+        .padding(HavnTheme.cardPadding)
+        .havnFloatingCard()
     }
 
     private func tripSummary(_ trip: TransitTrip) -> some View {

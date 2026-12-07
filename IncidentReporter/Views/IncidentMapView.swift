@@ -31,7 +31,9 @@ struct IncidentMapView: View {
     @State private var isPresentingFakeCallLauncher = false
     @State private var isPresentingSafetyTimerSheet = false
     @State private var isPresentingTaxiLauncher = false
-    @State private var isSatelliteStyle = false
+    @State private var isPresentingLayersSheet = false
+    @State private var isPresentingSafetyToolkit = false
+    @State private var isPresentingGuardianTrack = false
     @State private var isSyncingPoliceEvents = false
     @State private var safeHavens: [SafeHaven] = SafeHavenService.shared.curatedHavens
     @State private var callService = FakeCallService.shared
@@ -54,8 +56,10 @@ struct IncidentMapView: View {
     @State private var isPlanningRoute = false
     @State private var routeErrorMessage: String?
 
+    @AppStorage("isSatelliteStyle") private var isSatelliteStyle = false
     @AppStorage("showPoliceReports") private var showPoliceReports = true
     @AppStorage("showSafeHavens") private var showSafeHavens = true
+    @AppStorage("showTransitStops") private var showTransit = true
     @AppStorage("incidentTimeFilter") private var timeFilter: IncidentTimeFilter = .twelveHours
     @AppStorage("shakeTriggerAction") private var shakeTriggerActionRaw: String = ShakeTriggerAction.fakeCall.rawValue
     @AppStorage("proximityAlertsEnabled") private var proximityAlertsEnabled = true
@@ -66,7 +70,14 @@ struct IncidentMapView: View {
 
     /// Subway and commuter train stations are shown by default; bus stops and other modes are excluded
     private let visibleTransitModes: Set<TransitMode> = [.metro, .train]
-    private let showTransit: Bool = true
+
+    private var hasCustomMapFilters: Bool {
+        isSatelliteStyle || !showPoliceReports || !showSafeHavens || !showTransit || timeFilter != .twelveHours
+    }
+
+    private var shouldShowSafeHavensAtZoom: Bool {
+        showSafeHavens && (visibleRegion?.span.latitudeDelta ?? 0.05) <= 0.08
+    }
 
     /// Incidents filtered according to user's police report preferences and time decay window
     private var displayedIncidents: [Incident] {
@@ -163,13 +174,21 @@ struct IncidentMapView: View {
                 SafeHavenDetailSheet(
                     haven: haven,
                     userLocation: locationManager.userLocation
-                )
+                ) { destination in
+                    routePlan = nil
+                    routeOrigin = nil
+                    routeDestination = destination
+                }
             }
             .sheet(item: $selectedTransitStop) { stop in
                 TransitStopDetailSheet(
                     stop: stop,
                     userLocation: locationManager.userLocation
-                )
+                ) { destination in
+                    routePlan = nil
+                    routeOrigin = nil
+                    routeDestination = destination
+                }
             }
             .sheet(item: $selectedTransitAlert) { alert in
                 TransitAlertDetailSheet(
@@ -215,6 +234,31 @@ struct IncidentMapView: View {
                 SafetyTimerSheet(
                     userLocation: locationManager.userLocation
                 )
+            }
+            .sheet(isPresented: $isPresentingLayersSheet) {
+                MapLayersSheet(
+                    isSatelliteStyle: $isSatelliteStyle,
+                    showPoliceReports: $showPoliceReports,
+                    showSafeHavens: $showSafeHavens,
+                    showTransitStops: $showTransit,
+                    timeFilter: $timeFilter,
+                    isSyncing: isSyncingPoliceEvents,
+                    onSyncNow: syncAllAlertsManually
+                )
+            }
+            .sheet(isPresented: $isPresentingSafetyToolkit) {
+                SafetyToolkitSheet(
+                    isTimerActive: safetyTimerService.isActive,
+                    isTimerEscalated: safetyTimerService.state == .escalated,
+                    formattedRemainingTime: safetyTimerService.formattedRemainingTime,
+                    onOpenSafetyTimer: { isPresentingSafetyTimerSheet = true },
+                    onOpenFakeCall: { isPresentingFakeCallLauncher = true },
+                    onOpenTaxi: { isPresentingTaxiLauncher = true },
+                    onOpenGuardianTrack: { isPresentingGuardianTrack = true }
+                )
+            }
+            .sheet(isPresented: $isPresentingGuardianTrack) {
+                GuardianTrackSheet()
             }
             .fullScreenCover(isPresented: Binding(
                 get: { callService.isIncomingRinging || callService.isCallActive },
@@ -772,94 +816,136 @@ struct IncidentMapView: View {
     }
 
     private var overlayControls: some View {
-        VStack {
-            if safetyTimerService.isActive {
-                ActiveSafetyTimerBanner(
-                    formattedTime: safetyTimerService.formattedRemainingTime,
-                    destinationNote: safetyTimerService.destinationNote,
-                    shareCode: safetyTimerService.isSharingLiveWalk ? safetyTimerService.shareCode : nil,
-                    isExpiringSoon: safetyTimerService.state == .expiringSoon,
-                    isEscalated: safetyTimerService.state == .escalated,
-                    onAddFiveMinutes: {
-                        safetyTimerService.addFiveMinutes()
-                    },
-                    onCheckInSafe: {
-                        safetyTimerService.disarmWithBiometrics()
-                    },
-                    onShareWalk: {
-                        safetyTimerService.shareWalkViaSMS(userLocation: locationManager.userLocation)
-                    },
-                    onOpenDetails: {
-                        isPresentingSafetyTimerSheet = true
+        ZStack {
+            // Single prioritized top banner + unified bottom dock
+            VStack(spacing: 0) {
+                prioritizedTopBanner
+
+                Spacer(minLength: 0)
+
+                bottomControls
+            }
+
+            // Compact top-right Map Layers & Filters button positioned below Apple's user-location button
+            VStack {
+                HStack {
+                    Spacer()
+                    MapLayersButton(
+                        hasCustomFilters: hasCustomMapFilters,
+                        isSyncing: isSyncingPoliceEvents
+                    ) {
+                        isPresentingLayersSheet = true
                     }
-                )
-                .transition(.move(edge: .top).combined(with: .opacity))
-                .padding(.top, 8)
-            }
-
-            if let approaching = locationManager.approachingIncident {
-                ApproachingIncidentBanner(
-                    incident: approaching,
-                    userLocation: locationManager.userLocation
-                ) {
-                    withAnimation {
-                        locationManager.dismissApproachingIncident()
-                    }
+                    .padding(.top, 56)
+                    .padding(.trailing, 8)
                 }
-                .transition(.move(edge: .top).combined(with: .opacity))
-                .padding(.top, 8)
+                Spacer()
             }
-
-            if let update = routeUpdate {
-                RouteUpdateBanner(
-                    title: update.title,
-                    message: update.message,
-                    isRerouted: update.isRerouted
-                ) {
-                    withAnimation { routeUpdate = nil }
-                }
-                .transition(.move(edge: .top).combined(with: .opacity))
-                .padding(.top, 8)
-            }
-
-            Spacer()
-
-            bottomControls
         }
+    }
+
+    /// Displays only the single highest-priority active alert banner so banners never stack across the map.
+    /// Priority: Escalated SOS > Approaching Danger > Route Rerouted > Active Safety Timer.
+    @ViewBuilder
+    private var prioritizedTopBanner: some View {
+        if safetyTimerService.isActive && safetyTimerService.state == .escalated {
+            activeSafetyTimerBanner
+        } else if let approaching = locationManager.approachingIncident {
+            ApproachingIncidentBanner(
+                incident: approaching,
+                userLocation: locationManager.userLocation
+            ) {
+                withAnimation {
+                    locationManager.dismissApproachingIncident()
+                }
+            }
+            .transition(.move(edge: .top).combined(with: .opacity))
+            .padding(.top, 8)
+        } else if let update = routeUpdate {
+            RouteUpdateBanner(
+                title: update.title,
+                message: update.message,
+                isRerouted: update.isRerouted
+            ) {
+                withAnimation { routeUpdate = nil }
+            }
+            .transition(.move(edge: .top).combined(with: .opacity))
+            .padding(.top, 8)
+        } else if safetyTimerService.isActive {
+            activeSafetyTimerBanner
+        }
+    }
+
+    private var activeSafetyTimerBanner: some View {
+        ActiveSafetyTimerBanner(
+            formattedTime: safetyTimerService.formattedRemainingTime,
+            destinationNote: safetyTimerService.destinationNote,
+            shareCode: safetyTimerService.isSharingLiveWalk ? safetyTimerService.shareCode : nil,
+            isExpiringSoon: safetyTimerService.state == .expiringSoon,
+            isEscalated: safetyTimerService.state == .escalated,
+            onAddFiveMinutes: {
+                safetyTimerService.addFiveMinutes()
+            },
+            onCheckInSafe: {
+                safetyTimerService.disarmWithBiometrics()
+            },
+            onShareWalk: {
+                safetyTimerService.shareWalkViaSMS(userLocation: locationManager.userLocation)
+            },
+            onOpenDetails: {
+                isPresentingSafetyTimerSheet = true
+            }
+        )
+        .transition(.move(edge: .top).combined(with: .opacity))
+        .padding(.top, 8)
     }
 
     @ViewBuilder
     private var bottomControls: some View {
-        ZStack(alignment: .bottom) {
-            HStack(alignment: .bottom, spacing: 12) {
-                if let destination = routeDestination {
-                    safeRouteSummaryCard(destination: destination)
-                } else if let home = myPlaces.effectiveHome {
-                    TakeMeHomeButton(temporaryHomeLabel: myPlaces.activeTemporaryHome?.place.label) {
+        VStack(alignment: .trailing, spacing: 10) {
+            if let destination = routeDestination {
+                // Keep Safety Tools + Report cleanly tucked above the full-width route card
+                HStack(spacing: 10) {
+                    SafetyToolsDockButton(
+                        isTimerActive: safetyTimerService.isActive,
+                        isTimerEscalated: safetyTimerService.state == .escalated
+                    ) {
+                        isPresentingSafetyToolkit = true
+                    }
+
+                    ReportDangerButton {
+                        isPresentingReportSheet = true
+                    }
+                }
+
+                safeRouteSummaryCard(destination: destination)
+            } else {
+                MapActionDockBar(
+                    hasHome: myPlaces.effectiveHome != nil,
+                    temporaryHomeLabel: myPlaces.activeTemporaryHome?.place.label,
+                    isTimerActive: safetyTimerService.isActive,
+                    isTimerEscalated: safetyTimerService.state == .escalated,
+                    onOpenRouteSearch: {
+                        isPresentingRouteSearch = true
+                    },
+                    onTakeMeHome: {
+                        guard let home = myPlaces.effectiveHome else { return }
                         routePlan = nil
                         routeOrigin = nil
                         routeDestination = home.mapItem
+                    },
+                    onOpenSafetyTools: {
+                        isPresentingSafetyToolkit = true
+                    },
+                    onReportDanger: {
+                        isPresentingReportSheet = true
                     }
-                    .padding(.bottom, 56)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
-                }
-
-                Spacer(minLength: 0)
-
-                trailingButtonsColumn
-            }
-            .frame(maxWidth: .infinity, alignment: .trailing)
-
-            // Big green Safe Route button centered right above the bottom menu bar
-            if routeDestination == nil {
-                SafeRouteButton {
-                    isPresentingRouteSearch = true
-                }
+                )
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
-        .padding(.horizontal, 14)
-        .padding(.bottom, 20)
+        .padding(.horizontal, HavnTheme.screenPadding)
+        .padding(.bottom, 16)
     }
 
     @ViewBuilder
@@ -888,50 +974,18 @@ struct IncidentMapView: View {
         .transition(.move(edge: .bottom).combined(with: .opacity))
     }
 
-    @ViewBuilder
-    private var trailingButtonsColumn: some View {
-        VStack(alignment: .trailing, spacing: 12) {
-            if showPoliceReports {
-                PoliceSyncButton(isSyncing: isSyncingPoliceEvents) {
-                    Task {
-                        isSyncingPoliceEvents = true
-                        let reference = locationManager.userLocation ?? CLLocation(latitude: 59.3326, longitude: 18.0649)
-                        async let policeSync: () = PoliceAPIService.syncWithDatabase(modelContext: modelContext, referenceLocation: reference, force: true)
-                        async let supabaseSync: () = syncCrowdsourcedIncidents()
-                        _ = await (policeSync, supabaseSync)
-                        try? await Task.sleep(nanoseconds: 600_000_000)
-                        isSyncingPoliceEvents = false
-                    }
-                }
-                .transition(.scale.combined(with: .opacity))
-            }
-
-            // Toggle Swedish Police API reports button
-            PoliceFilterButton(showPoliceReports: $showPoliceReports)
-
-            // Toggle Trygga platser (Safe Havens) button
-            SafeHavensFilterButton(showSafeHavens: $showSafeHavens)
-
-            // Safety Walk Timer button
-            SafetyTimerButton(
-                isActive: safetyTimerService.isActive,
-                isEscalated: safetyTimerService.state == .escalated
-            ) {
-                isPresentingSafetyTimerSheet = true
-            }
-
-            // Discreet Fake Call button
-            DiscreetCallButton {
-                isPresentingFakeCallLauncher = true
-            }
-
-            // Filter incidents by recency / time decay
-            TimeFilterMenuButton(timeFilter: $timeFilter)
-
-            // Report danger button
-            ReportDangerButton {
-                isPresentingReportSheet = true
-            }
+    private func syncAllAlertsManually() {
+        Task {
+            isSyncingPoliceEvents = true
+            let reference = locationManager.userLocation ?? CLLocation(latitude: 59.3326, longitude: 18.0649)
+            await PoliceAPIService.syncWithDatabase(
+                modelContext: modelContext,
+                referenceLocation: reference,
+                force: true
+            )
+            await syncCrowdsourcedIncidents()
+            try? await Task.sleep(nanoseconds: 400_000_000)
+            isSyncingPoliceEvents = false
         }
     }
 

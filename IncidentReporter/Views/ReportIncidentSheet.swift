@@ -16,7 +16,7 @@ struct ReportIncidentSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var title: String = ""
-    @State private var category: IncidentCategory = .stalking
+    @State private var category: IncidentCategory = .harassment
     @State private var severity: IncidentSeverity = .medium
     @State private var details: String = ""
 
@@ -35,6 +35,15 @@ struct ReportIncidentSheet: View {
     @State private var geocodeErrorMessage: String? = nil
     @State private var currentAddressSummary: String? = nil
 
+    // Reporter identity preference
+    @State private var authService = AuthService.shared
+    @State private var reportAnonymously: Bool = true
+
+    private let categoryColumns = [
+        GridItem(.flexible(), spacing: 8),
+        GridItem(.flexible(), spacing: 8)
+    ]
+
     private var activeCoordinate: CLLocationCoordinate2D? {
         switch locationMode {
         case .currentLocation:
@@ -44,24 +53,51 @@ struct ReportIncidentSheet: View {
         }
     }
 
+    /// Users under stress can submit immediately with just a category & location (title auto-fills).
     private var canSubmit: Bool {
-        let hasTitleOrVoice = !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || recordedAudioFileName != nil
-        let hasLocation = activeCoordinate != nil
-        return hasTitleOrVoice && hasLocation && !isGeocoding && !voiceMemoService.isRecording
+        activeCoordinate != nil && !isGeocoding && !voiceMemoService.isRecording
     }
 
     var body: some View {
         NavigationStack {
             Form {
-                Section("Incident Information") {
-                    TextField("Brief Summary (e.g. Followed near T-Centralen)", text: $title)
-
-                    Picker("Category", selection: $category) {
+                // Step 1: Fast visual category grid + severity selector
+                Section {
+                    LazyVGrid(columns: categoryColumns, spacing: 8) {
                         ForEach(IncidentCategory.allCases) { item in
-                            Label(LocalizedStringKey(item.rawValue), systemImage: item.systemImage)
-                                .tag(item)
+                            let isSelected = category == item
+                            Button {
+                                withAnimation(.snappy(duration: 0.2)) {
+                                    category = item
+                                }
+                            } label: {
+                                HStack(spacing: 8) {
+                                    Image(systemName: item.systemImage)
+                                        .font(.subheadline.weight(.semibold))
+                                        .foregroundStyle(isSelected ? .white : item.color)
+                                        .frame(width: 24, height: 24)
+
+                                    Text(LocalizedStringKey(item.rawValue))
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundStyle(isSelected ? .white : .primary)
+                                        .lineLimit(2)
+                                        .multilineTextAlignment(.leading)
+
+                                    Spacer(minLength: 0)
+                                }
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 10)
+                                .background(
+                                    isSelected
+                                        ? AnyShapeStyle(item.color.gradient)
+                                        : AnyShapeStyle(Color(.tertiarySystemFill)),
+                                    in: RoundedRectangle(cornerRadius: HavnTheme.inputRadius, style: .continuous)
+                                )
+                            }
+                            .buttonStyle(.plain)
                         }
                     }
+                    .listRowInsets(EdgeInsets(top: 10, leading: 12, bottom: 10, trailing: 12))
 
                     Picker("Threat Level", selection: $severity) {
                         ForEach(IncidentSeverity.allCases) { item in
@@ -69,11 +105,18 @@ struct ReportIncidentSheet: View {
                         }
                     }
                     .pickerStyle(.segmented)
+                } header: {
+                    Text("What Happened?")
+                } footer: {
+                    Text("Pick a category and tap Submit Alert below. Adding extra details is optional.")
                 }
 
-                Section("Details & Advice for Others") {
-                    TextField("Describe what happened, descriptions of individuals, or safer detours...", text: $details, axis: .vertical)
-                        .lineLimit(3...6)
+                // Step 2: Optional voice memo & written details
+                Section("Details & Voice Note (Optional)") {
+                    TextField("Short summary (optional)", text: $title)
+
+                    TextField("What happened, descriptions, or safer detours...", text: $details, axis: .vertical)
+                        .lineLimit(2...5)
 
                     VoiceMemoRecorderInputView(
                         isRecording: voiceMemoService.isRecording,
@@ -100,7 +143,8 @@ struct ReportIncidentSheet: View {
                     )
                 }
 
-                Section("Incident Location") {
+                // Step 3: Location
+                Section("Location") {
                     Picker("Location Source", selection: $locationMode) {
                         ForEach(LocationSourceMode.allCases) { mode in
                             Text(LocalizedStringKey(mode.rawValue)).tag(mode)
@@ -126,8 +170,39 @@ struct ReportIncidentSheet: View {
                         )
                     }
                 }
+
+                // Optional reporter identity for signed-in users
+                if authService.isSignedIn {
+                    Section(
+                        header: Text("Reporter Identity"),
+                        footer: Text("You can always report anonymously, or attach your Verified Member badge to boost alert credibility.")
+                    ) {
+                        Toggle(isOn: $reportAnonymously) {
+                            Label(
+                                reportAnonymously ? "Report Anonymously" : "Report as Verified Member (\(authService.displayName))",
+                                systemImage: reportAnonymously ? "eye.slash" : "checkmark.seal.fill"
+                            )
+                        }
+                        .tint(HavnTheme.brand)
+                    }
+                }
             }
-            .navigationTitle("Report Safety Alert")
+            .safeAreaInset(edge: .bottom) {
+                VStack(spacing: 0) {
+                    Button {
+                        submitReport()
+                    } label: {
+                        Label("Submit Safety Alert", systemImage: "exclamationmark.triangle.fill")
+                    }
+                    .buttonStyle(.havnPrimary(color: HavnTheme.danger))
+                    .disabled(!canSubmit)
+                }
+                .padding(.horizontal, HavnTheme.screenPadding)
+                .padding(.top, 10)
+                .padding(.bottom, 12)
+                .background(.bar)
+            }
+            .navigationTitle("Report Danger")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -135,13 +210,6 @@ struct ReportIncidentSheet: View {
                         cleanupUnsavedVoiceMemo()
                         dismiss()
                     }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Submit Alert") {
-                        submitReport()
-                    }
-                    .fontWeight(.bold)
-                    .disabled(!canSubmit)
                 }
             }
             .task {
@@ -155,6 +223,7 @@ struct ReportIncidentSheet: View {
                 }
             }
         }
+        .presentationDragIndicator(.visible)
     }
 
     // MARK: - Actions & Geocoding
@@ -177,7 +246,7 @@ struct ReportIncidentSheet: View {
             let mapItems = try await request.mapItems
             if let first = mapItems.first {
                 geocodedCoordinate = first.location.coordinate
-                
+
                 let formatted = first.addressRepresentations?.fullAddress(includingRegion: true, singleLine: true)
                     ?? first.address?.fullAddress
                     ?? first.name
@@ -248,7 +317,20 @@ struct ReportIncidentSheet: View {
         }
 
         let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        let finalTitle = trimmedTitle.isEmpty ? "Voice Alert — \(category.rawValue)" : trimmedTitle
+        let finalTitle: String
+        if !trimmedTitle.isEmpty {
+            finalTitle = trimmedTitle
+        } else if recordedAudioFileName != nil {
+            finalTitle = "Voice Alert — \(category.rawValue)"
+        } else if let area = (locationMode == .currentLocation ? currentAddressSummary : geocodedAddressSummary), !area.isEmpty {
+            finalTitle = "\(category.rawValue) near \(area)"
+        } else {
+            finalTitle = category.rawValue
+        }
+
+        let reporterLabel = (authService.isSignedIn && !reportAnonymously)
+            ? "\(authService.displayName) ✓"
+            : "Anonymous"
 
         let newIncident = Incident(
             title: finalTitle,
@@ -257,7 +339,7 @@ struct ReportIncidentSheet: View {
             longitude: coordinate.longitude,
             category: category,
             severity: severity,
-            reportedBy: "Anonymous",
+            reportedBy: reporterLabel,
             audioFileName: recordedAudioFileName,
             audioDurationSeconds: recordedAudioFileName != nil ? recordedAudioDuration : nil
         )

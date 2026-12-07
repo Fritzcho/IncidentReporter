@@ -42,7 +42,7 @@ enum IncidentCategory: String, Codable, CaseIterable, Identifiable, Sendable {
         case .harassment:
             return .orange
         case .transitHazard:
-            return .yellow
+            return HavnTheme.caution
         case .poorLighting:
             return Color(red: 0.35, green: 0.35, blue: 0.45)
         case .drinkSpiking:

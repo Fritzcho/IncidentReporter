@@ -59,13 +59,8 @@ struct ApproachingIncidentBanner: View {
             }
             .buttonStyle(.plain)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(.ultraThickMaterial)
-                .shadow(color: .black.opacity(0.15), radius: 10, x: 0, y: 4)
-        )
-        .padding(.horizontal, 16)
+        .padding(HavnTheme.cardPadding)
+        .havnFloatingCard(borderColor: incident.severity.color.opacity(0.45), borderWidth: 1.5)
+        .padding(.horizontal, HavnTheme.screenPadding)
     }
 }

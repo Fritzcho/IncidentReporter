@@ -5,25 +5,29 @@ import SwiftData
 /// alerts behave, privacy, and the app settings. Everything here stays on this device.
 struct MyPageView: View {
     private enum ActiveSheet: Identifiable {
+        case auth
+        case membership
         case home
         case temporaryHome
         case place(SavedPlace?)
         case contact(TrustedContact?)
         case guardianTrack(String)
-        case settings
 
         var id: String {
             switch self {
+            case .auth: return "auth"
+            case .membership: return "membership"
             case .home: return "home"
             case .temporaryHome: return "temporaryHome"
             case .place(let place): return "place-\(place?.id.uuidString ?? "new")"
             case .contact(let contact): return "contact-\(contact?.id.uuidString ?? "new")"
             case .guardianTrack(let code): return "guardianTrack-\(code)"
-            case .settings: return "settings"
             }
         }
     }
 
+    @State private var authService = AuthService.shared
+    @State private var subscriptionService = SubscriptionService.shared
     @State private var store = MyPlacesStore.shared
     @State private var ignoredStore = IgnoredIncidentStore.shared
     @State private var activeSheet: ActiveSheet?
@@ -38,6 +42,7 @@ struct MyPageView: View {
     var body: some View {
         NavigationStack {
             Form {
+                accountSection
                 placesSection
                 contactsSection
                 routesSection
@@ -45,14 +50,16 @@ struct MyPageView: View {
                 privacySection
 
                 Section {
-                    Button {
-                        activeSheet = .settings
+                    NavigationLink {
+                        SettingsView()
                     } label: {
-                        Label("Language, shake action & app settings", systemImage: "gearshape")
+                        Label("App Settings", systemImage: "gearshape")
                     }
+                } footer: {
+                    Text("Language, shake phone trigger, default time window, and storage.")
                 }
             }
-            .navigationTitle("My page")
+            .navigationTitle("My Page")
             .sheet(item: $activeSheet) { sheet in
                 sheetContent(sheet)
             }
@@ -67,6 +74,25 @@ struct MyPageView: View {
     }
 
     // MARK: - Sections
+
+    private var accountSection: some View {
+        Section {
+            AccountMembershipCard(
+                isSignedIn: authService.isSignedIn,
+                displayName: authService.displayName,
+                email: authService.session?.email ?? authService.profile?.email,
+                tier: subscriptionService.effectiveTier,
+                organizationName: authService.activeOrganizationName,
+                isVerifiedReporter: authService.isVerifiedReporter,
+                onSignIn: { activeSheet = .auth },
+                onOpenMembership: { activeSheet = .membership }
+            )
+        } header: {
+            Text("Account & Membership")
+        } footer: {
+            Text("Sign in is optional. Unlock Trygghet Plus or activate a university/employer license while keeping your saved places strictly on this phone.")
+        }
+    }
 
     private var placesSection: some View {
         Section {
@@ -116,9 +142,9 @@ struct MyPageView: View {
                 Label("Save another place", systemImage: "plus.circle")
             }
         } header: {
-            Text("My places")
+            Text("My Places")
         } footer: {
-            Text("Staying at a friend's? Add a temporary home and \"Take me home\" goes there until it ends.")
+            Text("Staying at a friend's? Add a temporary home and \"Home\" on the map routes there until it ends.")
         }
     }
 
@@ -138,11 +164,11 @@ struct MyPageView: View {
             }
 
             Button { activeSheet = .guardianTrack("") } label: {
-                Label("Follow a friend's live walk", systemImage: "dot.radiowaves.left.and.right")
-                    .foregroundStyle(.teal)
+                Label("Follow a Friend's Live Walk", systemImage: "dot.radiowaves.left.and.right")
+                    .foregroundStyle(HavnTheme.brand)
             }
         } header: {
-            Text("Trusted contacts & Walk With Me")
+            Text("Trusted Contacts & Walk With Me")
         } footer: {
             Text("The first contact is alerted if your safety timer runs out. You can also enter a Guardian code to follow a friend's live walk.")
         }
@@ -163,7 +189,7 @@ struct MyPageView: View {
                 }
             }
         } header: {
-            Text("Safe routes")
+            Text("Safe Routes")
         } footer: {
             Text(routeCaution.explanation)
         }
@@ -215,6 +241,10 @@ struct MyPageView: View {
     @ViewBuilder
     private func sheetContent(_ sheet: ActiveSheet) -> some View {
         switch sheet {
+        case .auth:
+            AuthSheet()
+        case .membership:
+            MembershipSheet()
         case .home:
             PlacePickerSheet(purpose: .home, existing: store.home) { place, _ in
                 store.home = place
@@ -242,8 +272,6 @@ struct MyPageView: View {
             }
         case .guardianTrack(let code):
             GuardianTrackSheet(initialShareCode: code)
-        case .settings:
-            SettingsView()
         }
     }
 }
@@ -268,7 +296,7 @@ private struct TrustedContactSheet: View {
             Form {
                 EmergencyContactInputView(contactName: $name, contactPhone: $phone)
             }
-            .navigationTitle(contact == nil ? "New contact" : "Edit contact")
+            .navigationTitle(contact == nil ? "New Contact" : "Edit Contact")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -287,6 +315,7 @@ private struct TrustedContactSheet: View {
             }
         }
         .presentationDetents([.medium])
+        .presentationDragIndicator(.visible)
     }
 }
 

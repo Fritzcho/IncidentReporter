@@ -39,14 +39,15 @@ struct FakeCallLauncherSheet: View {
 
                 Section {
                     if isCountdownActive {
-                        VStack(spacing: 8) {
+                        VStack(spacing: 10) {
                             Text("Incoming call in \(remainingSeconds)s...")
                                 .font(.headline)
-                                .foregroundStyle(.purple)
+                                .foregroundStyle(HavnTheme.brand)
 
                             Button("Cancel Scheduled Call", role: .destructive) {
                                 cancelCountdown()
                             }
+                            .buttonStyle(.havnSecondary(color: HavnTheme.danger))
                         }
                         .frame(maxWidth: .infinity, alignment: .center)
                         .padding(.vertical, 4)
@@ -54,17 +55,14 @@ struct FakeCallLauncherSheet: View {
                         Button {
                             startCallSequence()
                         } label: {
-                            HStack {
-                                Spacer()
-                                Image(systemName: "phone.fill")
-                                Text(selectedDelay == 0 ? "Call Me Now" : "Schedule Call (\(selectedDelay)s)")
-                                Spacer()
-                            }
-                            .font(.headline)
-                            .foregroundStyle(.white)
-                            .padding(.vertical, 6)
+                            Label(
+                                selectedDelay == 0 ? "Call Me Now" : "Schedule Call (\(selectedDelay)s)",
+                                systemImage: "phone.fill"
+                            )
                         }
-                        .listRowBackground(Color.purple)
+                        .buttonStyle(.havnPrimary)
+                        .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
+                        .listRowBackground(Color.clear)
                     }
                 }
             }
@@ -79,7 +77,8 @@ struct FakeCallLauncherSheet: View {
                 }
             }
         }
-        .presentationDetents([.medium, .fraction(0.55)])
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
     }
 
     private func startCallSequence() {

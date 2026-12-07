@@ -26,141 +26,113 @@ enum AppLanguage: String, CaseIterable, Identifiable {
     }
 }
 
+/// Pushed settings screen inside My Page for language, quick triggers, data freshness, and app info.
 struct SettingsView: View {
-    @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @AppStorage("appLanguage") private var appLanguage: String = "en"
     @AppStorage("incidentTimeFilter") private var timeFilter: IncidentTimeFilter = .twelveHours
-    @AppStorage("emergencyContactName") private var emergencyContactName: String = "Emma"
-    @AppStorage("emergencyContactPhone") private var emergencyContactPhone: String = ""
     @AppStorage("shakeTriggerAction") private var shakeTriggerAction: ShakeTriggerAction = .fakeCall
 
     @Query private var incidents: [Incident]
     @State private var showingClearConfirmation = false
-    @State private var clearedCount = 0
     @State private var testIncidentsLoaded = false
 
+    private var appVersion: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.3.0"
+    }
+
     var body: some View {
-        NavigationStack {
-            Form {
-                Section(
-                    header: Text("Language"),
-                    footer: Text("Choose your preferred language for the interface.")
-                ) {
-                    ForEach(AppLanguage.allCases) { language in
-                        LanguageSelectionRow(
-                            language: language,
-                            isSelected: appLanguage == language.rawValue
-                        ) {
-                            appLanguage = language.rawValue
-                        }
-                    }
-                }
-
-                Section(
-                    header: Text("Safety & Quick Triggers"),
-                    footer: Text("Assign the iPhone Action Button or Back Tap in Apple Shortcuts to 'Trigger Fake Call', 'Start Safety Timer', or 'Report Danger' for instant eyes-free access.")
-                ) {
-                    EmergencyContactInputView(
-                        contactName: $emergencyContactName,
-                        contactPhone: $emergencyContactPhone
-                    )
-
-                    Picker("Shake Phone Action", selection: $shakeTriggerAction) {
-                        ForEach(ShakeTriggerAction.allCases) { action in
-                            Label(LocalizedStringKey(action.rawValue), systemImage: action.icon)
-                                .tag(action)
-                        }
-                    }
-                }
-
-                Section(
-                    header: Text("Map Alerts & Freshness"),
-                    footer: Text("Older incidents fade automatically to keep danger signals prominent.")
-                ) {
-                    Picker("Default Time Window", selection: $timeFilter) {
-                        ForEach(IncidentTimeFilter.allCases) { filter in
-                            Text(filter.displayName).tag(filter)
-                        }
-                    }
-
-                    Button(role: .destructive) {
-                        showingClearConfirmation = true
-                    } label: {
-                        HStack {
-                            Image(systemName: "trash")
-                            Text("Clear Expired Alerts (> 48h)")
-                        }
-                    }
-                }
-
-                Section(
-                    header: Text("Testing & Demo Data"),
-                    footer: Text("Loads 14 realistic test incidents across Central Stockholm, Södermalm, Vasastan, and nearby transit stops.")
-                ) {
-                    Button {
-                        loadTestIncidents()
-                    } label: {
-                        HStack {
-                            Image(systemName: testIncidentsLoaded ? "checkmark.circle.fill" : "arrow.triangle.2.circlepath")
-                                .foregroundStyle(testIncidentsLoaded ? Color.green : Color.accentColor)
-                            Text(testIncidentsLoaded ? "14 Test Incidents Reloaded" : "Reload Stockholm Test Incidents")
-                                .foregroundStyle(testIncidentsLoaded ? Color.green : Color.primary)
-                        }
-                    }
-                }
-
-                Section(header: Text("Appearance & Info")) {
-                    HStack {
-                        Text("Active Stored Incidents")
-                        Spacer()
-                        Text("\(incidents.count)")
-                            .foregroundStyle(.secondary)
-                    }
-
-                    HStack {
-                        Text("Version")
-                        Spacer()
-                        Text("1.3.0")
-                            .foregroundStyle(.secondary)
+        Form {
+            Section(
+                header: Text("Language"),
+                footer: Text("Choose your preferred language for the interface.")
+            ) {
+                ForEach(AppLanguage.allCases) { language in
+                    LanguageSelectionRow(
+                        language: language,
+                        isSelected: appLanguage == language.rawValue
+                    ) {
+                        appLanguage = language.rawValue
                     }
                 }
             }
-            .navigationTitle("Settings")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") {
-                        dismiss()
+
+            Section(
+                header: Text("Quick Triggers"),
+                footer: Text("Assign the iPhone Action Button or Back Tap in Apple Shortcuts to 'Trigger Fake Call', 'Start Safety Timer', or 'Report Danger' for instant eyes-free access.")
+            ) {
+                Picker("Shake Phone Action", selection: $shakeTriggerAction) {
+                    ForEach(ShakeTriggerAction.allCases) { action in
+                        Label(LocalizedStringKey(action.rawValue), systemImage: action.icon)
+                            .tag(action)
                     }
                 }
             }
-            .alert("Purge Expired Incidents?", isPresented: $showingClearConfirmation) {
-                Button("Cancel", role: .cancel) {}
-                Button("Delete", role: .destructive) {
-                    purgeExpiredIncidents()
+
+            Section(
+                header: Text("Map Alerts & Freshness"),
+                footer: Text("Older incidents fade automatically to keep active danger signals prominent.")
+            ) {
+                Picker("Default Time Window", selection: $timeFilter) {
+                    ForEach(IncidentTimeFilter.allCases) { filter in
+                        Text(filter.displayName).tag(filter)
+                    }
                 }
-            } message: {
-                Text("This will remove all reports older than 48 hours from your local storage.")
+
+                Button(role: .destructive) {
+                    showingClearConfirmation = true
+                } label: {
+                    Label("Clear Expired Alerts (> 48h)", systemImage: "trash")
+                }
+            }
+
+            #if DEBUG
+            Section(
+                header: Text("Developer & Demo Data"),
+                footer: Text("Loads 14 realistic test incidents across Central Stockholm, Södermalm, Vasastan, and nearby transit stops.")
+            ) {
+                Button {
+                    loadTestIncidents()
+                } label: {
+                    HStack {
+                        Image(systemName: testIncidentsLoaded ? "checkmark.circle.fill" : "arrow.triangle.2.circlepath")
+                            .foregroundStyle(testIncidentsLoaded ? HavnTheme.safe : HavnTheme.brand)
+                        Text(testIncidentsLoaded ? "14 Test Incidents Reloaded" : "Reload Stockholm Test Incidents")
+                            .foregroundStyle(testIncidentsLoaded ? HavnTheme.safe : .primary)
+                    }
+                }
+            }
+            #endif
+
+            Section(header: Text("About Havn")) {
+                LabeledContent("Stored Incidents", value: "\(incidents.count)")
+                LabeledContent("Version", value: appVersion)
             }
         }
-        .environment(\.locale, Locale(identifier: appLanguage))
+        .navigationTitle("App Settings")
+        .navigationBarTitleDisplayMode(.inline)
+        .alert("Purge Expired Incidents?", isPresented: $showingClearConfirmation) {
+            Button("Cancel", role: .cancel) {}
+            Button("Delete", role: .destructive) {
+                purgeExpiredIncidents()
+            }
+        } message: {
+            Text("This will remove all reports older than 48 hours from your local storage.")
+        }
     }
 
     private func purgeExpiredIncidents() {
         let cutoff = Calendar.current.date(byAdding: .hour, value: -48, to: Date()) ?? Date()
-        var count = 0
         for incident in incidents where incident.timestamp < cutoff {
             if let audioFile = incident.audioFileName {
                 VoiceMemoService.shared.deleteVoiceMemo(fileName: audioFile)
             }
             modelContext.delete(incident)
-            count += 1
         }
         try? modelContext.save()
-        clearedCount = count
     }
 
+    #if DEBUG
     private func loadTestIncidents() {
         var existingByExtId: [String: Incident] = [:]
         var existingByTitle: [String: Incident] = [:]
@@ -193,4 +165,5 @@ struct SettingsView: View {
             testIncidentsLoaded = true
         }
     }
+    #endif
 }
