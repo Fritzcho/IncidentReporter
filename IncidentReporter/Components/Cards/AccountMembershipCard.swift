@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// Card shown in `MyPageView` summarizing the user's account state, verified reporter badge,
-/// active subscription / B2B organization license, and quick actions.
+/// Compact profile header shown at the top of `MyPageView`.
+/// Displays avatar/initials, display name (or Guest Mode), verified seal, active tier pill,
+/// and a trailing chevron so it reads cleanly as a tappable account row without cluttering the page.
 struct AccountMembershipCard: View {
     let isSignedIn: Bool
     let displayName: String
@@ -9,32 +10,53 @@ struct AccountMembershipCard: View {
     let tier: SubscriptionTier
     let organizationName: String?
     let isVerifiedReporter: Bool
-    let onSignIn: () -> Void
-    let onOpenMembership: () -> Void
+    let onTap: () -> Void
+
+    private var accentColor: Color {
+        tier == .free ? HavnTheme.brand : tier.tintColor
+    }
+
+    private var initials: String? {
+        guard isSignedIn else { return nil }
+        let parts = displayName
+            .split(separator: " ")
+            .prefix(2)
+            .compactMap { $0.first }
+        guard !parts.isEmpty else { return nil }
+        return String(parts).uppercased()
+    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .center, spacing: 12) {
+        Button(action: onTap) {
+            HStack(spacing: 12) {
                 ZStack {
                     Circle()
-                        .fill(tier.tintColor.opacity(0.16))
-                        .frame(width: 46, height: 46)
-                    Image(systemName: isSignedIn ? "person.crop.circle.fill" : "person.crop.circle.badge.questionmark")
-                        .font(.title2)
-                        .foregroundStyle(tier == .free ? Color.teal : tier.tintColor)
+                        .fill(accentColor.opacity(0.16))
+                        .frame(width: 48, height: 48)
+
+                    if let initials {
+                        Text(initials)
+                            .font(.headline.weight(.bold))
+                            .foregroundStyle(accentColor)
+                    } else {
+                        Image(systemName: "person.fill")
+                            .font(.title3.weight(.semibold))
+                            .foregroundStyle(accentColor)
+                    }
                 }
                 .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: 3) {
-                    HStack(spacing: 6) {
+                    HStack(spacing: 5) {
                         Text(isSignedIn ? displayName : String(localized: "Guest Mode"))
                             .font(.headline)
+                            .foregroundStyle(.primary)
                             .lineLimit(1)
 
                         if isVerifiedReporter {
                             Image(systemName: "checkmark.seal.fill")
                                 .font(.caption)
-                                .foregroundStyle(.teal)
+                                .foregroundStyle(HavnTheme.brand)
                                 .accessibilityLabel("Verified Reporter")
                         }
                     }
@@ -42,7 +64,7 @@ struct AccountMembershipCard: View {
                     if let organizationName, !organizationName.isEmpty {
                         Label(organizationName, systemImage: "building.2.fill")
                             .font(.caption)
-                            .foregroundStyle(.indigo)
+                            .foregroundStyle(HavnTheme.partner)
                             .lineLimit(1)
                     } else if let email, !email.isEmpty, isSignedIn {
                         Text(email)
@@ -50,44 +72,26 @@ struct AccountMembershipCard: View {
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                     } else {
-                        Text("Using Havn anonymously — core safety is always free")
+                        Text("Sign in to sync membership & verify reports")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .lineLimit(2)
                     }
                 }
 
-                Spacer(minLength: 4)
+                Spacer(minLength: 6)
 
                 MembershipBadge(tier: tier, compact: true)
-            }
 
-            HStack(spacing: 10) {
-                if !isSignedIn {
-                    Button(action: onSignIn) {
-                        Label("Sign In", systemImage: "person.badge.key.fill")
-                            .font(.subheadline.weight(.semibold))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 6)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(.teal)
-                }
-
-                Button(action: onOpenMembership) {
-                    Label(
-                        tier.isPremium ? "Manage Membership" : "Trygghet Plus & Campus",
-                        systemImage: tier.isPremium ? "sparkles" : "crown.fill"
-                    )
-                    .font(.subheadline.weight(.semibold))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 6)
-                }
-                .buttonStyle(.bordered)
-                .tint(tier == .b2bOrg ? .indigo : .teal)
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
             }
+            .padding(.vertical, 4)
+            .contentShape(Rectangle())
         }
-        .padding(.vertical, 4)
+        .buttonStyle(.plain)
     }
 }
 
@@ -101,8 +105,7 @@ struct AccountMembershipCard: View {
                 tier: .free,
                 organizationName: nil,
                 isVerifiedReporter: false,
-                onSignIn: {},
-                onOpenMembership: {}
+                onTap: {}
             )
         }
         Section("B2B Partner") {
@@ -113,8 +116,7 @@ struct AccountMembershipCard: View {
                 tier: .b2bOrg,
                 organizationName: "Uppsala Studentkår",
                 isVerifiedReporter: true,
-                onSignIn: {},
-                onOpenMembership: {}
+                onTap: {}
             )
         }
     }

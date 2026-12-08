@@ -6,6 +6,7 @@ struct IncidentMapView: View {
     @Query(sort: \Incident.timestamp, order: .reverse) private var incidents: [Incident]
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
+    @Namespace private var mapScope
 
     @State private var locationManager = LocationManager()
     @State private var cameraPosition: MapCameraPosition = .camera(
@@ -73,6 +74,10 @@ struct IncidentMapView: View {
 
     private var hasCustomMapFilters: Bool {
         isSatelliteStyle || !showPoliceReports || !showSafeHavens || !showTransit || timeFilter != .twelveHours
+    }
+
+    private var hasVisibleTopBanner: Bool {
+        safetyTimerService.isActive || locationManager.approachingIncident != nil || routeUpdate != nil
     }
 
     private var shouldShowSafeHavensAtZoom: Bool {
@@ -156,6 +161,7 @@ struct IncidentMapView: View {
 
                     overlayControls
                 }
+                .mapScope(mapScope)
             )
         )
     }
@@ -479,10 +485,7 @@ struct IncidentMapView: View {
                 visibleRegion = context.region
             }
             .mapControls {
-                MapUserLocationButton()
-                MapCompass()
                 MapScaleView()
-                MapPitchToggle()
             }
         }
     }
@@ -816,31 +819,53 @@ struct IncidentMapView: View {
     }
 
     private var overlayControls: some View {
-        ZStack {
-            // Single prioritized top banner + unified bottom dock
-            VStack(spacing: 0) {
-                prioritizedTopBanner
+        VStack(spacing: 0) {
+            prioritizedTopBanner
 
-                Spacer(minLength: 0)
-
-                bottomControls
-            }
-
-            // Compact top-right Map Layers & Filters button positioned below Apple's user-location button
-            VStack {
-                HStack {
-                    Spacer()
-                    MapLayersButton(
-                        hasCustomFilters: hasCustomMapFilters,
-                        isSyncing: isSyncingPoliceEvents
-                    ) {
-                        isPresentingLayersSheet = true
-                    }
-                    .padding(.top, 56)
-                    .padding(.trailing, 8)
-                }
+            // Unified Apple Maps-style top-right control stack positioned right below any active banner
+            HStack {
                 Spacer()
+
+                VStack(spacing: 10) {
+                    MapControlCapsule(
+                        hasCustomFilters: hasCustomMapFilters,
+                        isSyncing: isSyncingPoliceEvents,
+                        isFollowingUserLocation: cameraPosition.followsUserLocation,
+                        isFollowingUserHeading: cameraPosition.followsUserHeading,
+                        onOpenLayers: {
+                            isPresentingLayersSheet = true
+                        },
+                        onRecenterLocation: recenterOnUserLocation
+                    )
+
+                    MapCompass(scope: mapScope)
+                }
+                .padding(.top, 10)
+                .padding(.trailing, HavnTheme.screenPadding)
             }
+
+            Spacer(minLength: 0)
+
+            bottomControls
+        }
+        .animation(.snappy(duration: 0.25), value: hasVisibleTopBanner)
+    }
+
+    /// Recenters the map on the user's current location, or toggles heading-follow mode when already centered.
+    private func recenterOnUserLocation() {
+        locationManager.requestLocationAuthorization()
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+
+        let fallbackCoordinate = locationManager.userLocation?.coordinate
+            ?? CLLocationCoordinate2D(latitude: 59.3326, longitude: 18.0649)
+        let fallbackCamera = MapCamera(centerCoordinate: fallbackCoordinate, distance: 1500)
+        let nextFollowsHeading = cameraPosition.followsUserLocation && !cameraPosition.followsUserHeading
+
+        withAnimation(.easeInOut(duration: 0.35)) {
+            cameraPosition = .userLocation(
+                followsHeading: nextFollowsHeading,
+                fallback: .camera(fallbackCamera)
+            )
         }
     }
 

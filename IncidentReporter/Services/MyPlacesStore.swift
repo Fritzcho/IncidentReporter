@@ -58,6 +58,18 @@ final class MyPlacesStore {
         places
     }
 
+    /// Promotes the given contact to index 0 so the Safety Timer alerts them first.
+    func setPrimaryContact(_ contact: TrustedContact) {
+        guard let index = contacts.firstIndex(where: { $0.id == contact.id }), index != 0 else { return }
+        let promoted = contacts.remove(at: index)
+        contacts.insert(promoted, at: 0)
+    }
+
+    /// Removes a specific trusted contact by ID.
+    func deleteContact(_ contact: TrustedContact) {
+        contacts.removeAll { $0.id == contact.id }
+    }
+
     func removeAll() {
         home = nil
         temporaryHome = nil

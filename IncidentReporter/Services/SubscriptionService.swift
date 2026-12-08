@@ -14,8 +14,8 @@ final class SubscriptionService: @unchecked Sendable {
 
         var fallbackTitle: String {
             switch self {
-            case .monthly: return "Trygghet Plus Monthly"
-            case .annual: return "Trygghet Plus Annual"
+            case .monthly: return "Havn Plus Monthly"
+            case .annual: return "Havn Plus Annual"
             }
         }
 
@@ -116,7 +116,7 @@ final class SubscriptionService: @unchecked Sendable {
             switch result {
             case .success(let verification):
                 await handleVerifiedTransactionResult(verification)
-                statusMessage = "Welcome to Trygghet Plus!"
+                statusMessage = "Welcome to Havn Plus!"
             case .userCancelled:
                 break
             case .pending:
@@ -139,7 +139,7 @@ final class SubscriptionService: @unchecked Sendable {
             try await AppStore.sync()
             await refreshEntitlements()
             statusMessage = hasProAccess
-                ? "Your Trygghet Plus membership has been restored."
+                ? "Your Havn Plus membership has been restored."
                 : "No active App Store subscriptions were found."
         } catch {
             statusMessage = error.localizedDescription

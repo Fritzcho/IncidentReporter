@@ -9,7 +9,7 @@ struct EmergencyContactInputView: View {
         VStack(spacing: 12) {
             HStack(spacing: 10) {
                 Image(systemName: "person.badge.shield.checkmark.fill")
-                    .foregroundStyle(.teal)
+                    .foregroundStyle(HavnTheme.brand)
                     .frame(width: 24)
 
                 TextField("Trusted Contact Name (e.g. Emma)", text: $contactName)
@@ -20,7 +20,7 @@ struct EmergencyContactInputView: View {
 
             HStack(spacing: 10) {
                 Image(systemName: "phone.arrow.up.right.fill")
-                    .foregroundStyle(.teal)
+                    .foregroundStyle(HavnTheme.brand)
                     .frame(width: 24)
 
                 TextField("Emergency Phone (+46 70 123 45 67)", text: $contactPhone)

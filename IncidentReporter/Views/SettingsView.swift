@@ -26,7 +26,7 @@ enum AppLanguage: String, CaseIterable, Identifiable {
     }
 }
 
-/// Pushed settings screen inside My Page for language, quick triggers, data freshness, and app info.
+/// Pushed settings screen inside My Page for language, quick triggers, data freshness, privacy, and app info.
 struct SettingsView: View {
     @Environment(\.modelContext) private var modelContext
     @AppStorage("appLanguage") private var appLanguage: String = "en"
@@ -34,11 +34,18 @@ struct SettingsView: View {
     @AppStorage("shakeTriggerAction") private var shakeTriggerAction: ShakeTriggerAction = .fakeCall
 
     @Query private var incidents: [Incident]
-    @State private var showingClearConfirmation = false
+    @State private var store = MyPlacesStore.shared
+    @State private var ignoredStore = IgnoredIncidentStore.shared
+    @State private var showingClearExpiredConfirmation = false
+    @State private var showingRemoveAllPlacesConfirmation = false
     @State private var testIncidentsLoaded = false
 
     private var appVersion: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.3.0"
+    }
+
+    private var hasSavedPlacesOrContacts: Bool {
+        store.home != nil || store.temporaryHome != nil || !store.places.isEmpty || !store.contacts.isEmpty
     }
 
     var body: some View {
@@ -80,9 +87,38 @@ struct SettingsView: View {
                 }
 
                 Button(role: .destructive) {
-                    showingClearConfirmation = true
+                    showingClearExpiredConfirmation = true
                 } label: {
                     Label("Clear Expired Alerts (> 48h)", systemImage: "trash")
+                }
+            }
+
+            Section(
+                header: Text("Privacy & Device Data"),
+                footer: Text("Your saved places, trusted contacts, and ignored dangers stay strictly on this phone.")
+            ) {
+                HStack {
+                    Label("Ignored Dangers", systemImage: "eye.slash")
+                    Spacer()
+                    Text("\(ignoredStore.keys.count)")
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                }
+
+                if !ignoredStore.keys.isEmpty {
+                    Button {
+                        ignoredStore.restoreAll()
+                    } label: {
+                        Label("Restore All Ignored Dangers", systemImage: "arrow.uturn.backward.circle")
+                    }
+                }
+
+                if hasSavedPlacesOrContacts {
+                    Button(role: .destructive) {
+                        showingRemoveAllPlacesConfirmation = true
+                    } label: {
+                        Label("Remove All Places & Contacts", systemImage: "trash.slash")
+                    }
                 }
             }
 
@@ -111,13 +147,24 @@ struct SettingsView: View {
         }
         .navigationTitle("App Settings")
         .navigationBarTitleDisplayMode(.inline)
-        .alert("Purge Expired Incidents?", isPresented: $showingClearConfirmation) {
+        .alert("Purge Expired Incidents?", isPresented: $showingClearExpiredConfirmation) {
             Button("Cancel", role: .cancel) {}
             Button("Delete", role: .destructive) {
                 purgeExpiredIncidents()
             }
         } message: {
             Text("This will remove all reports older than 48 hours from your local storage.")
+        }
+        .confirmationDialog(
+            "Remove all your places and contacts?",
+            isPresented: $showingRemoveAllPlacesConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button("Remove All", role: .destructive) {
+                store.removeAll()
+            }
+        } message: {
+            Text("Home, temporary home, saved places, and trusted contacts will be deleted from this phone.")
         }
     }
 

@@ -61,7 +61,7 @@ struct AuthSheet: View {
                         .font(.headline)
                 }
 
-                Text("Sign in to sync Trygghet Plus across devices, unlock a university or workplace license automatically, and earn a Verified Reporter badge.")
+                Text("Sign in to sync Havn Plus across devices, unlock a university or workplace license automatically, and earn a Verified Reporter badge.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

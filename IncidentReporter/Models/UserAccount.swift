@@ -18,7 +18,7 @@ enum SubscriptionTier: String, Codable, CaseIterable, Identifiable, Sendable {
         case .free:
             return "Free"
         case .pro:
-            return "Trygghet Plus"
+            return "Havn Plus"
         case .b2bOrg:
             return "Partner License"
         }
@@ -51,9 +51,9 @@ enum SubscriptionTier: String, Codable, CaseIterable, Identifiable, Sendable {
         case .free:
             return .secondary
         case .pro:
-            return .teal
+            return HavnTheme.brand
         case .b2bOrg:
-            return .indigo
+            return HavnTheme.partner
         }
     }
 }

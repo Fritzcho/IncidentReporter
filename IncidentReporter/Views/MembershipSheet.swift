@@ -71,11 +71,11 @@ struct MembershipSheet: View {
                 if let orgName = authService.activeOrganizationName, effectiveTier == .b2bOrg {
                     Text("Covered by \(orgName)")
                         .font(.headline)
-                    Text("Your organization sponsors full Trygghet Plus access at no personal cost.")
+                    Text("Your organization sponsors full Havn Plus access at no personal cost.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 } else if effectiveTier == .pro {
-                    Text("Trygghet Plus is Active")
+                    Text("Havn Plus is Active")
                         .font(.headline)
                     if let expires = subscriptionService.storeKitExpirationDate ?? authService.profile?.subscriptionExpiresAt {
                         Text("Renews or expires \(expires, style: .date).")
@@ -83,7 +83,7 @@ struct MembershipSheet: View {
                             .foregroundStyle(.secondary)
                     }
                 } else {
-                    Text("Upgrade to Trygghet Plus")
+                    Text("Upgrade to Havn Plus")
                         .font(.headline)
                     Text("Core personal safety — live incident map, Swedish Police feed, reporting & local timer — is always free.")
                         .font(.caption)
@@ -95,7 +95,7 @@ struct MembershipSheet: View {
     }
 
     private var benefitsSection: some View {
-        Section("Included with Trygghet Plus & Partner Licenses") {
+        Section("Included with Havn Plus & Partner Licenses") {
             ForEach(PremiumFeature.allCases) { feature in
                 PremiumBenefitRow(
                     feature: feature,

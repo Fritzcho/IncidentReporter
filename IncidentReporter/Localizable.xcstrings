@@ -225,6 +225,9 @@
         }
       }
     },
+    "%lld of 2 ready" : {
+
+    },
     "%lld stops · %lld min" : {
       "localizations" : {
         "en" : {
@@ -311,9 +314,6 @@
     "Account" : {
 
     },
-    "Account & Membership" : {
-
-    },
     "Active" : {
 
     },
@@ -337,10 +337,16 @@
         }
       }
     },
-    "Add temporary home" : {
+    "Add a Trusted Contact" : {
 
     },
-    "Add trusted contact" : {
+    "Add Saved Place" : {
+
+    },
+    "Add Temporary Home" : {
+
+    },
+    "Add Trusted Contact" : {
 
     },
     "Address" : {
@@ -369,7 +375,16 @@
         }
       }
     },
+    "Alerted automatically if your Safety Timer expires" : {
+
+    },
+    "Alerted automatically if your Safety Timer runs out without a check-in." : {
+
+    },
     "Alerts" : {
+
+    },
+    "Alerts off" : {
 
     },
     "All Clear" : {
@@ -396,6 +411,9 @@
       }
     },
     "App Settings" : {
+
+    },
+    "App Settings & Privacy" : {
 
     },
     "Area" : {
@@ -568,6 +586,9 @@
         }
       }
     },
+    "Center on my location" : {
+
+    },
     "Change to" : {
 
     },
@@ -581,7 +602,7 @@
         }
       }
     },
-    "Changes on my route" : {
+    "Changes on My Route" : {
 
     },
     "Check in immediately or alert your emergency contact." : {
@@ -719,6 +740,9 @@
     "Commuter train" : {
 
     },
+    "Contact Info" : {
+
+    },
     "Coordinates" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -817,10 +841,13 @@
         }
       }
     },
+    "Custom filters active" : {
+
+    },
     "Customize realistic incoming call callers, timers, and languages." : {
 
     },
-    "Dangers you've ignored" : {
+    "Danger Alerts" : {
 
     },
     "Dark / Broken Lighting" : {
@@ -841,6 +868,9 @@
       }
     },
     "Decline" : {
+
+    },
+    "Default" : {
 
     },
     "Default Time Window" : {
@@ -1155,7 +1185,10 @@
         }
       }
     },
-    "End now" : {
+    "Enables 1-tap safe routing home from the map" : {
+
+    },
+    "End Now" : {
 
     },
     "End route" : {
@@ -1178,6 +1211,9 @@
         }
       }
     },
+    "Enter a Guardian code to track someone home" : {
+
+    },
     "Enter Guardian Code (e.g. HAVN-4829)" : {
 
     },
@@ -1199,6 +1235,9 @@
       }
     },
     "Evening hours" : {
+
+    },
+    "Everything you add here stays privately on this iPhone." : {
 
     },
     "EXPIRED" : {
@@ -1270,6 +1309,12 @@
 
     },
     "Follow the green line on the map." : {
+
+    },
+    "Following heading" : {
+
+    },
+    "Following location" : {
 
     },
     "Free" : {
@@ -1378,6 +1423,15 @@
         }
       }
     },
+    "Havn Plus" : {
+
+    },
+    "Havn Plus & Campus Access" : {
+
+    },
+    "Havn Plus is Active" : {
+
+    },
     "Heading to %@" : {
 
     },
@@ -1407,13 +1461,13 @@
     "Home" : {
 
     },
-    "Home, temporary home, saved places and trusted contacts are deleted from this phone." : {
+    "Home, temporary home, saved places, and trusted contacts will be deleted from this phone." : {
 
     },
     "Hours" : {
 
     },
-    "How careful" : {
+    "How Careful" : {
 
     },
     "I'm Safe" : {
@@ -1454,6 +1508,9 @@
 
     },
     "Ignored" : {
+
+    },
+    "Ignored Dangers" : {
 
     },
     "Immediately" : {
@@ -1545,7 +1602,7 @@
         }
       }
     },
-    "Included with Trygghet Plus & Partner Licenses" : {
+    "Included with Havn Plus & Partner Licenses" : {
 
     },
     "Includes voice memo" : {
@@ -1583,7 +1640,7 @@
         }
       }
     },
-    "Language, shake phone trigger, default time window, and storage." : {
+    "Language, shake trigger, ignored dangers & data" : {
 
     },
     "Last departure %@" : {
@@ -1631,6 +1688,9 @@
       }
     },
     "Longer detours to keep well away from any reported danger." : {
+
+    },
+    "Make Primary for Safety Timer" : {
 
     },
     "Manage Membership" : {
@@ -1864,6 +1924,9 @@
     "No upcoming departures found" : {
 
     },
+    "Not centered" : {
+
+    },
     "Now" : {
 
     },
@@ -2076,7 +2139,13 @@
         }
       }
     },
-    "Privacy" : {
+    "Primary" : {
+
+    },
+    "Primary Safety Timer Contact" : {
+
+    },
+    "Privacy & Device Data" : {
 
     },
     "Public Transit Stops" : {
@@ -2183,13 +2252,16 @@
     "Remove" : {
 
     },
-    "Remove all" : {
+    "Remove All" : {
 
     },
-    "Remove all places and contacts" : {
+    "Remove All Places & Contacts" : {
 
     },
     "Remove all your places and contacts?" : {
+
+    },
+    "Remove Contact" : {
 
     },
     "Remove Organization License" : {
@@ -2267,13 +2339,16 @@
     "Rerouted around a new danger" : {
 
     },
+    "Restore All Ignored Dangers" : {
+
+    },
     "Restore Purchases" : {
 
     },
     "Ride apps" : {
 
     },
-    "Route alerts tell you when a new danger appears on the way and the route changes." : {
+    "Route alerts notify you when a new danger appears along your path and Havn finds a safer detour." : {
 
     },
     "Running" : {
@@ -2306,6 +2381,9 @@
     "Safe Routes" : {
 
     },
+    "Safe Routes & Alerts" : {
+
+    },
     "Safe routes always avoid active dangers from the last 24 hours regardless of map filters." : {
 
     },
@@ -2328,6 +2406,9 @@
           }
         }
       }
+    },
+    "Safety & Settings" : {
+
     },
     "Safety Actions" : {
       "extractionState" : "manual",
@@ -2417,7 +2498,7 @@
         }
       }
     },
-    "Safety timer" : {
+    "Safety Setup" : {
 
     },
     "Safety Timer Expired!" : {
@@ -2484,9 +2565,6 @@
 
     },
     "Save a Place" : {
-
-    },
-    "Save another place" : {
 
     },
     "Saved" : {
@@ -2558,10 +2636,10 @@
         }
       }
     },
-    "Set home" : {
+    "Set Home" : {
 
     },
-    "Set Home" : {
+    "Set Your Home Address" : {
 
     },
     "Settings" : {
@@ -2616,16 +2694,16 @@
     "Sign In" : {
 
     },
-    "Sign in is optional. Unlock Trygghet Plus or activate a university/employer license while keeping your saved places strictly on this phone." : {
-
-    },
     "Sign In or Create Account" : {
 
     },
     "Sign In to Havn" : {
 
     },
-    "Sign in to sync Trygghet Plus across devices, unlock a university or workplace license automatically, and earn a Verified Reporter badge." : {
+    "Sign in to sync Havn Plus across devices, unlock a university or workplace license automatically, and earn a Verified Reporter badge." : {
+
+    },
+    "Sign in to sync membership & verify reports" : {
 
     },
     "Sign Out" : {
@@ -2723,13 +2801,13 @@
     "Start Safety Timer" : {
 
     },
-    "Start with" : {
+    "Start With" : {
 
     },
     "Starts a 20-minute Safety Walk countdown timer with check-in reminders." : {
 
     },
-    "Staying at a friend's? Add a temporary home and \"Home\" on the map routes there until it ends." : {
+    "Staying somewhere else tonight? Add a temporary home and \"Home\" on the map routes there until it ends." : {
 
     },
     "Steps" : {
@@ -2931,12 +3009,6 @@
     "Temporary Home" : {
 
     },
-    "Temporary home until %@" : {
-
-    },
-    "The first contact is alerted if your safety timer runs out. You can also enter a Guardian code to follow a friend's live walk." : {
-
-    },
     "This device can't place phone calls." : {
 
     },
@@ -3021,7 +3093,7 @@
         }
       }
     },
-    "Trusted Contacts & Walk With Me" : {
+    "Trusted Contacts" : {
 
     },
     "Trusted Guardian Contact" : {
@@ -3040,15 +3112,6 @@
           }
         }
       }
-    },
-    "Trygghet Plus" : {
-
-    },
-    "Trygghet Plus & Campus" : {
-
-    },
-    "Trygghet Plus is Active" : {
-
     },
     "Type to start from another place" : {
 
@@ -3076,22 +3139,22 @@
     "Unlimited Discreet Fake Call Scenarios" : {
 
     },
-    "Unnamed contact" : {
+    "Unnamed Contact" : {
 
     },
     "Until" : {
 
     },
-    "Upgrade to Trygghet Plus" : {
+    "Until %@" : {
+
+    },
+    "Upgrade to Havn Plus" : {
 
     },
     "Use my current location" : {
 
     },
     "Using a partner university or employer email (e.g. @student.uu.se or @ki.se) automatically unlocks your organization's license." : {
-
-    },
-    "Using Havn anonymously — core safety is always free" : {
 
     },
     "Verified Reporter" : {
@@ -3197,16 +3260,13 @@
     "Walking Now" : {
 
     },
-    "Warn me about all of them again" : {
-
-    },
     "Warn me about this again" : {
 
     },
-    "Warn me near dangers" : {
+    "Warn Me Near Dangers" : {
 
     },
-    "Warning distance" : {
+    "Warning Distance" : {
 
     },
     "What happened, descriptions, or safer detours..." : {
@@ -3233,10 +3293,16 @@
     "Your name shown to Guardians" : {
 
     },
-    "Your organization sponsors full Trygghet Plus access at no personal cost." : {
+    "Your organization sponsors full Havn Plus access at no personal cost." : {
 
     },
-    "Your places, contacts and ignored dangers are only stored on this phone." : {
+    "Your Primary contact is alerted first if your Safety Timer expires. Swipe right on any contact or tap to change who is Primary." : {
+
+    },
+    "Your Primary contact is alerted if your Safety Timer expires without a check-in." : {
+
+    },
+    "Your saved places, trusted contacts, and ignored dangers stay strictly on this phone." : {
 
     }
   },
