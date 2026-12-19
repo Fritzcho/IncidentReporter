@@ -1,5 +1,12 @@
 package app.havn.incidentreporter.ui.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -26,8 +33,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -52,16 +61,34 @@ fun ActiveSafetyTimerBanner(
     val isEscalated = state.phase == SafetyTimerPhase.ESCALATED
     val isExpiring = state.phase == SafetyTimerPhase.EXPIRING_SOON
 
-    val containerColor = when {
-        isEscalated -> semantic.dangerContainer
-        isExpiring -> semantic.warningContainer
-        else -> MaterialTheme.colorScheme.primaryContainer
-    }
-    val contentColor = when {
-        isEscalated -> semantic.onDangerContainer
-        isExpiring -> semantic.onWarningContainer
-        else -> MaterialTheme.colorScheme.onPrimaryContainer
-    }
+    val containerColor by animateColorAsState(
+        targetValue = when {
+            isEscalated -> semantic.dangerContainer
+            isExpiring -> semantic.warningContainer
+            else -> MaterialTheme.colorScheme.primaryContainer
+        },
+        animationSpec = tween(300),
+        label = "timerBannerBg"
+    )
+    val contentColor by animateColorAsState(
+        targetValue = when {
+            isEscalated -> semantic.onDangerContainer
+            isExpiring -> semantic.onWarningContainer
+            else -> MaterialTheme.colorScheme.onPrimaryContainer
+        },
+        animationSpec = tween(300),
+        label = "timerBannerFg"
+    )
+    val pulseTransition = rememberInfiniteTransition(label = "sosPulse")
+    val iconScale by pulseTransition.animateFloat(
+        initialValue = 1f,
+        targetValue = if (isEscalated) 1.18f else 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(650, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "sosIconScale"
+    )
 
     ElevatedCard(
         onClick = onOpenSheet,
@@ -76,7 +103,9 @@ fun ActiveSafetyTimerBanner(
                 Icon(
                     imageVector = if (isEscalated) Icons.Rounded.NotificationsActive else Icons.Rounded.Shield,
                     contentDescription = null,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier
+                        .size(22.dp)
+                        .scale(iconScale)
                 )
                 Spacer(Modifier.width(10.dp))
                 Column(modifier = Modifier.weight(1f)) {

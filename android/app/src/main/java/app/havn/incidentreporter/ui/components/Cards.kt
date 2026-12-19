@@ -1,5 +1,18 @@
 package app.havn.incidentreporter.ui.components
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -39,10 +52,12 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -218,6 +233,26 @@ fun CommunityVerificationCard(
     modifier: Modifier = Modifier
 ) {
     val semantic = HavnThemeTokens.semantic
+    val stillBg by animateColorAsState(
+        targetValue = if (userVote == "still_there") semantic.warningContainer else MaterialTheme.colorScheme.surfaceContainerHighest,
+        animationSpec = tween(220),
+        label = "stillThereBg"
+    )
+    val stillFg by animateColorAsState(
+        targetValue = if (userVote == "still_there") semantic.onWarningContainer else MaterialTheme.colorScheme.onSurface,
+        animationSpec = tween(220),
+        label = "stillThereFg"
+    )
+    val safeBg by animateColorAsState(
+        targetValue = if (userVote == "safe_now") semantic.safeContainer else MaterialTheme.colorScheme.surfaceContainerHighest,
+        animationSpec = tween(220),
+        label = "safeNowBg"
+    )
+    val safeFg by animateColorAsState(
+        targetValue = if (userVote == "safe_now") semantic.onSafeContainer else MaterialTheme.colorScheme.onSurface,
+        animationSpec = tween(220),
+        label = "safeNowFg"
+    )
     OutlinedCard(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
@@ -230,8 +265,8 @@ fun CommunityVerificationCard(
                     onClick = onVoteStillThere,
                     modifier = Modifier.weight(1f),
                     colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = if (userVote == "still_there") semantic.warningContainer else MaterialTheme.colorScheme.surfaceContainerHighest,
-                        contentColor = if (userVote == "still_there") semantic.onWarningContainer else MaterialTheme.colorScheme.onSurface
+                        containerColor = stillBg,
+                        contentColor = stillFg
                     )
                 ) {
                     Icon(Icons.Rounded.Warning, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -242,8 +277,8 @@ fun CommunityVerificationCard(
                     onClick = onVoteSafeNow,
                     modifier = Modifier.weight(1f),
                     colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = if (userVote == "safe_now") semantic.safeContainer else MaterialTheme.colorScheme.surfaceContainerHighest,
-                        contentColor = if (userVote == "safe_now") semantic.onSafeContainer else MaterialTheme.colorScheme.onSurface
+                        containerColor = safeBg,
+                        contentColor = safeFg
                     )
                 ) {
                     Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -262,6 +297,16 @@ fun VoiceMemoPlayerCard(
     onTogglePlay: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val eqTransition = rememberInfiniteTransition(label = "voiceMemoEq")
+    val eqScale by eqTransition.animateFloat(
+        initialValue = 1f,
+        targetValue = if (isPlaying) 1.2f else 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(550, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "voiceMemoEqScale"
+    )
     OutlinedCard(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.padding(12.dp),
@@ -275,10 +320,19 @@ fun VoiceMemoPlayerCard(
                 modifier = Modifier.size(44.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                        contentDescription = stringResource(if (isPlaying) R.string.pause_memo else R.string.play_memo)
-                    )
+                    AnimatedContent(
+                        targetState = isPlaying,
+                        transitionSpec = {
+                            (fadeIn(tween(150)) + scaleIn(initialScale = 0.8f)) togetherWith
+                                (fadeOut(tween(120)) + scaleOut(targetScale = 0.8f))
+                        },
+                        label = "voiceMemoPlayIcon"
+                    ) { playing ->
+                        Icon(
+                            imageVector = if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                            contentDescription = stringResource(if (playing) R.string.pause_memo else R.string.play_memo)
+                        )
+                    }
                 }
             }
             Spacer(Modifier.width(12.dp))
@@ -293,7 +347,8 @@ fun VoiceMemoPlayerCard(
             Icon(
                 imageVector = Icons.Rounded.GraphicEq,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.scale(eqScale)
             )
         }
     }

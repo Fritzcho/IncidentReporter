@@ -2,6 +2,15 @@ package app.havn.incidentreporter.ui.sheets
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -150,110 +159,127 @@ fun SafetyTimerSheet(
         ) {
             Text(stringResource(R.string.safety_timer_title), style = MaterialTheme.typography.titleLarge)
 
-            if (state.phase == SafetyTimerPhase.IDLE) {
-                Text(stringResource(R.string.duration_label), style = MaterialTheme.typography.labelLarge)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    durations.forEach { mins ->
-                        FilterChip(
-                            selected = selectedDuration == mins,
-                            onClick = { selectedDuration = mins },
-                            label = { Text("$mins min") }
-                        )
-                    }
-                }
-                OutlinedTextField(
-                    value = destination,
-                    onValueChange = { destination = it },
-                    label = { Text(stringResource(R.string.destination_note_hint)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                ListItem(
-                    headlineContent = { Text(stringResource(R.string.share_live_walk)) },
-                    supportingContent = { Text("Generate a HAVN-XXXX guardian code") },
-                    trailingContent = { Switch(checked = shareLive, onCheckedChange = { shareLive = it }) }
-                )
-                if (shareLive) {
-                    OutlinedTextField(
-                        value = displayName,
-                        onValueChange = { displayName = it },
-                        label = { Text(stringResource(R.string.your_display_name)) },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-                primaryContact?.let {
-                    Text(
-                        text = "Primary emergency contact: ${it.name} (${it.phone})",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Button(
-                    onClick = { onStartTimer(selectedDuration, destination, shareLive, displayName) },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(stringResource(R.string.start_walk_timer))
-                }
-                OutlinedButton(onClick = onOpenGuardianTrack, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.guardian_track_title))
-                }
-            } else {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 12.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator(
-                        progress = { state.progress },
-                        modifier = Modifier.size(160.dp),
-                        strokeWidth = 10.dp,
-                        color = if (state.phase == SafetyTimerPhase.ESCALATED) semantic.danger else MaterialTheme.colorScheme.primary
-                    )
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            text = if (state.phase == SafetyTimerPhase.ESCALATED) "SOS" else state.formattedRemaining,
-                            style = MaterialTheme.typography.displaySmall,
-                            fontWeight = FontWeight.Bold
-                        )
-                        if (state.destinationNote.isNotBlank()) {
-                            Text(state.destinationNote, style = MaterialTheme.typography.bodySmall)
+            AnimatedContent(
+                targetState = state.phase == SafetyTimerPhase.IDLE,
+                transitionSpec = { fadeIn(tween(240)) togetherWith fadeOut(tween(180)) },
+                label = "safetyTimerPhase"
+            ) { isIdle ->
+                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    if (isIdle) {
+                        Text(stringResource(R.string.duration_label), style = MaterialTheme.typography.labelLarge)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            durations.forEach { mins ->
+                                FilterChip(
+                                    selected = selectedDuration == mins,
+                                    onClick = { selectedDuration = mins },
+                                    label = { Text("$mins min") }
+                                )
+                            }
                         }
-                    }
-                }
-
-                state.shareCode?.let { code ->
-                    WalkShareCard(
-                        shareCode = code,
-                        onCopyCode = { clipboard.setText(AnnotatedString(code)) },
-                        onShareSms = onShareWalkSms
-                    )
-                }
-
-                Button(
-                    onClick = onDisarmWithBiometrics,
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = semantic.safe, contentColor = semantic.onSafe)
-                ) {
-                    Text(stringResource(R.string.im_safe_disarm))
-                }
-
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                    FilledTonalButton(onClick = onAddFiveMinutes, modifier = Modifier.weight(1f)) {
-                        Text(stringResource(R.string.add_five_minutes))
-                    }
-                    FilledTonalButton(
-                        onClick = onSendSosSms,
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = semantic.dangerContainer,
-                            contentColor = semantic.onDangerContainer
+                        OutlinedTextField(
+                            value = destination,
+                            onValueChange = { destination = it },
+                            label = { Text(stringResource(R.string.destination_note_hint)) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
                         )
-                    ) {
-                        Icon(Icons.Rounded.Sos, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("SOS SMS")
+                        ListItem(
+                            headlineContent = { Text(stringResource(R.string.share_live_walk)) },
+                            supportingContent = { Text("Generate a HAVN-XXXX guardian code") },
+                            trailingContent = { Switch(checked = shareLive, onCheckedChange = { shareLive = it }) }
+                        )
+                        AnimatedVisibility(
+                            visible = shareLive,
+                            enter = expandVertically(tween(220)) + fadeIn(tween(180)),
+                            exit = shrinkVertically(tween(180)) + fadeOut(tween(140))
+                        ) {
+                            OutlinedTextField(
+                                value = displayName,
+                                onValueChange = { displayName = it },
+                                label = { Text(stringResource(R.string.your_display_name)) },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                        primaryContact?.let {
+                            Text(
+                                text = "Primary emergency contact: ${it.name} (${it.phone})",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Button(
+                            onClick = { onStartTimer(selectedDuration, destination, shareLive, displayName) },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(stringResource(R.string.start_walk_timer))
+                        }
+                        OutlinedButton(onClick = onOpenGuardianTrack, modifier = Modifier.fillMaxWidth()) {
+                            Text(stringResource(R.string.guardian_track_title))
+                        }
+                    } else {
+                        val animatedProgress by animateFloatAsState(
+                            targetValue = state.progress,
+                            animationSpec = tween(450),
+                            label = "timerRingProgress"
+                        )
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 12.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator(
+                                progress = { animatedProgress },
+                                modifier = Modifier.size(160.dp),
+                                strokeWidth = 10.dp,
+                                color = if (state.phase == SafetyTimerPhase.ESCALATED) semantic.danger else MaterialTheme.colorScheme.primary
+                            )
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(
+                                    text = if (state.phase == SafetyTimerPhase.ESCALATED) "SOS" else state.formattedRemaining,
+                                    style = MaterialTheme.typography.displaySmall,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                if (state.destinationNote.isNotBlank()) {
+                                    Text(state.destinationNote, style = MaterialTheme.typography.bodySmall)
+                                }
+                            }
+                        }
+
+                        state.shareCode?.let { code ->
+                            WalkShareCard(
+                                shareCode = code,
+                                onCopyCode = { clipboard.setText(AnnotatedString(code)) },
+                                onShareSms = onShareWalkSms
+                            )
+                        }
+
+                        Button(
+                            onClick = onDisarmWithBiometrics,
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.buttonColors(containerColor = semantic.safe, contentColor = semantic.onSafe)
+                        ) {
+                            Text(stringResource(R.string.im_safe_disarm))
+                        }
+
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                            FilledTonalButton(onClick = onAddFiveMinutes, modifier = Modifier.weight(1f)) {
+                                Text(stringResource(R.string.add_five_minutes))
+                            }
+                            FilledTonalButton(
+                                onClick = onSendSosSms,
+                                modifier = Modifier.weight(1f),
+                                colors = ButtonDefaults.filledTonalButtonColors(
+                                    containerColor = semantic.dangerContainer,
+                                    contentColor = semantic.onDangerContainer
+                                )
+                            ) {
+                                Icon(Icons.Rounded.Sos, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text("SOS SMS")
+                            }
+                        }
                     }
                 }
             }

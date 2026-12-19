@@ -1,5 +1,13 @@
 package app.havn.incidentreporter.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -148,7 +156,11 @@ fun MyPageScreen(
             // Safety Setup Checklist (Android 16 Expressive Grouped Cards)
             val hasHome = settings.myPlaces.home != null
             val hasContact = settings.myPlaces.contacts.isNotEmpty()
-            if (!hasHome || !hasContact) {
+            AnimatedVisibility(
+                visible = !hasHome || !hasContact,
+                enter = expandVertically(tween(240)) + fadeIn(tween(200)),
+                exit = shrinkVertically(tween(220)) + fadeOut(tween(160))
+            ) {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     ExpressiveSectionHeader(stringResource(R.string.safety_setup_checklist))
                     ExpressiveGroupRow(
@@ -417,15 +429,21 @@ fun SafetyPreferencesScreen(
                 )
             }
 
-            if (settings.proximityAlertsEnabled) {
-                ExpressiveSectionHeader(stringResource(R.string.proximity_distance_label))
-                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                    distances.forEachIndexed { idx, (meters, label) ->
-                        SegmentedButton(
-                            selected = settings.proximityDistanceMeters == meters,
-                            onClick = { viewModel.setProximityDistance(meters) },
-                            shape = SegmentedButtonDefaults.itemShape(idx, distances.size)
-                        ) { Text(label) }
+            AnimatedVisibility(
+                visible = settings.proximityAlertsEnabled,
+                enter = expandVertically(tween(240)) + fadeIn(tween(200)),
+                exit = shrinkVertically(tween(200)) + fadeOut(tween(160))
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ExpressiveSectionHeader(stringResource(R.string.proximity_distance_label))
+                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                        distances.forEachIndexed { idx, (meters, label) ->
+                            SegmentedButton(
+                                selected = settings.proximityDistanceMeters == meters,
+                                onClick = { viewModel.setProximityDistance(meters) },
+                                shape = SegmentedButtonDefaults.itemShape(idx, distances.size)
+                            ) { Text(label) }
+                        }
                     }
                 }
             }
@@ -485,7 +503,11 @@ fun SettingsScreen(
                         shape = expressiveGroupShape(idx, actions.size),
                         onClick = { viewModel.setShakeAction(action) },
                         trailing = {
-                            if (settings.shakeAction == action) {
+                            AnimatedVisibility(
+                                visible = settings.shakeAction == action,
+                                enter = scaleIn(tween(180)) + fadeIn(tween(160)),
+                                exit = scaleOut(tween(140)) + fadeOut(tween(120))
+                            ) {
                                 Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                             }
                         }
@@ -512,7 +534,11 @@ fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) { Text(stringResource(R.string.clear_expired_alerts)) }
 
-                if (settings.ignoredIncidentKeys.isNotEmpty()) {
+                AnimatedVisibility(
+                    visible = settings.ignoredIncidentKeys.isNotEmpty(),
+                    enter = expandVertically(tween(220)) + fadeIn(tween(180)),
+                    exit = shrinkVertically(tween(200)) + fadeOut(tween(150))
+                ) {
                     FilledTonalButton(
                         onClick = viewModel::clearAllIgnoredDangers,
                         shape = CircleShape,

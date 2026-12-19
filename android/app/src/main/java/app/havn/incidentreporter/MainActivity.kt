@@ -10,8 +10,20 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -136,7 +148,15 @@ class MainActivity : AppCompatActivity() {
                         onReplayOnboarding = { isReplayingOnboarding = true }
                     )
 
-                    if (hasCompletedOnboarding == false || isReplayingOnboarding) {
+                    AnimatedVisibility(
+                        visible = hasCompletedOnboarding == false || isReplayingOnboarding,
+                        enter = fadeIn(tween(260)) + slideInVertically(
+                            animationSpec = spring(stiffness = Spring.StiffnessMediumLow)
+                        ) { it / 10 },
+                        exit = fadeOut(tween(220)) + slideOutVertically(
+                            animationSpec = tween(220)
+                        ) { it / 8 }
+                    ) {
                         OnboardingScreen(
                             viewModel = viewModel,
                             isReplay = isReplayingOnboarding,
@@ -153,7 +173,15 @@ class MainActivity : AppCompatActivity() {
                         )
                     }
 
-                    if (fakeCall.phase == FakeCallPhase.RINGING || fakeCall.phase == FakeCallPhase.ACTIVE) {
+                    AnimatedVisibility(
+                        visible = fakeCall.phase == FakeCallPhase.RINGING || fakeCall.phase == FakeCallPhase.ACTIVE,
+                        enter = fadeIn(tween(240)) + slideInVertically(
+                            animationSpec = spring(stiffness = Spring.StiffnessMediumLow)
+                        ) { it / 6 },
+                        exit = fadeOut(tween(220)) + slideOutVertically(
+                            animationSpec = tween(220)
+                        ) { it / 6 }
+                    ) {
                         FakeCallOverlay(
                             state = fakeCall,
                             onAccept = { viewModel.container.fakeCallService.acceptCall() },
@@ -279,7 +307,9 @@ private fun HavnRootNavigation(
         NavHost(
             navController = navController,
             startDestination = "map",
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
+            enterTransition = { fadeIn(tween(200)) },
+            exitTransition = { fadeOut(tween(160)) }
         ) {
             composable("map") {
                 MapScreen(
@@ -298,14 +328,38 @@ private fun HavnRootNavigation(
                     onOpenSafetyPreferences = { navController.navigate("safety_prefs") }
                 )
             }
-            composable("settings") {
+            composable(
+                route = "settings",
+                enterTransition = {
+                    slideInHorizontally(spring(stiffness = Spring.StiffnessMediumLow)) { it / 4 } + fadeIn(tween(200))
+                },
+                exitTransition = {
+                    slideOutHorizontally(tween(180)) { it / 4 } + fadeOut(tween(160))
+                },
+                popEnterTransition = { fadeIn(tween(180)) },
+                popExitTransition = {
+                    slideOutHorizontally(tween(200)) { it / 4 } + fadeOut(tween(180))
+                }
+            ) {
                 SettingsScreen(
                     viewModel = viewModel,
                     onBack = { navController.popBackStack() },
                     onReplayOnboarding = onReplayOnboarding
                 )
             }
-            composable("safety_prefs") {
+            composable(
+                route = "safety_prefs",
+                enterTransition = {
+                    slideInHorizontally(spring(stiffness = Spring.StiffnessMediumLow)) { it / 4 } + fadeIn(tween(200))
+                },
+                exitTransition = {
+                    slideOutHorizontally(tween(180)) { it / 4 } + fadeOut(tween(160))
+                },
+                popEnterTransition = { fadeIn(tween(180)) },
+                popExitTransition = {
+                    slideOutHorizontally(tween(200)) { it / 4 } + fadeOut(tween(180))
+                }
+            ) {
                 SafetyPreferencesScreen(
                     viewModel = viewModel,
                     onBack = { navController.popBackStack() }
@@ -314,18 +368,27 @@ private fun HavnRootNavigation(
         }
 
         // Material 3 Expressive Floating Navigation Dock (lets map & lists flow edge-to-edge behind it)
-        if (showBottomBar) {
+        AnimatedVisibility(
+            visible = showBottomBar,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(bottom = 14.dp, start = 20.dp, end = 20.dp),
+            enter = slideInVertically(spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow)) { it } + fadeIn(tween(200)),
+            exit = slideOutVertically(tween(180)) { it } + fadeOut(tween(150))
+        ) {
             HavnFloatingSurface(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .navigationBarsPadding()
-                    .padding(bottom = 14.dp, start = 20.dp, end = 20.dp),
                 shape = CircleShape,
                 shadowElevation = 10.dp
             ) {
                 Row(
                     modifier = Modifier
-                        .animateContentSize()
+                        .animateContentSize(
+                            animationSpec = spring(
+                                dampingRatio = Spring.DampingRatioNoBouncy,
+                                stiffness = Spring.StiffnessMedium
+                            )
+                        )
                         .padding(horizontal = 8.dp, vertical = 6.dp),
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -334,10 +397,12 @@ private fun HavnRootNavigation(
                         val selected = currentDestination?.hierarchy?.any { it.route == dest.route } == true
                         val pillBg by animateColorAsState(
                             targetValue = if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
+                            animationSpec = tween(220),
                             label = "navPillBg"
                         )
                         val contentColor by animateColorAsState(
                             targetValue = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                            animationSpec = tween(220),
                             label = "navPillContent"
                         )
                         Surface(
@@ -366,13 +431,20 @@ private fun HavnRootNavigation(
                                     contentDescription = stringResource(dest.labelRes),
                                     modifier = Modifier.size(22.dp)
                                 )
-                                if (selected) {
-                                    Spacer(Modifier.width(8.dp))
-                                    Text(
-                                        text = stringResource(dest.labelRes),
-                                        style = MaterialTheme.typography.labelLarge,
-                                        fontWeight = FontWeight.Bold
-                                    )
+                                AnimatedVisibility(
+                                    visible = selected,
+                                    enter = expandHorizontally(spring(stiffness = Spring.StiffnessMedium)) + fadeIn(tween(180)),
+                                    exit = shrinkHorizontally(tween(160)) + fadeOut(tween(120))
+                                ) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Spacer(Modifier.width(8.dp))
+                                        Text(
+                                            text = stringResource(dest.labelRes),
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 1
+                                        )
+                                    }
                                 }
                             }
                         }

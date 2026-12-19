@@ -4,6 +4,14 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -225,32 +233,38 @@ fun ReportIncidentSheet(
                 ) { Text(stringResource(R.string.custom_address)) }
             }
 
-            if (useCustomAddress) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedTextField(
-                        value = addressQuery,
-                        onValueChange = { addressQuery = it },
-                        label = { Text(stringResource(R.string.address_hint)) },
-                        singleLine = true,
-                        modifier = Modifier.weight(1f)
-                    )
-                    IconButton(onClick = {
-                        scope.launch { searchResults = onSearchAddress(addressQuery) }
-                    }) { Icon(Icons.Rounded.Search, contentDescription = "Search") }
-                }
-                searchResults.forEach { res ->
-                    ListItem(
-                        headlineContent = { Text(res.shortName) },
-                        supportingContent = { Text(res.displayName, maxLines = 1) },
-                        leadingContent = { Icon(Icons.Rounded.Place, contentDescription = null) },
-                        trailingContent = {
-                            FilledTonalButton(onClick = {
-                                pickedCoordinate = res.coordinate
-                                addressQuery = res.shortName
-                                searchResults = emptyList()
-                            }) { Text("Use") }
-                        }
-                    )
+            AnimatedVisibility(
+                visible = useCustomAddress,
+                enter = expandVertically(tween(220)) + fadeIn(tween(180)),
+                exit = shrinkVertically(tween(180)) + fadeOut(tween(140))
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        OutlinedTextField(
+                            value = addressQuery,
+                            onValueChange = { addressQuery = it },
+                            label = { Text(stringResource(R.string.address_hint)) },
+                            singleLine = true,
+                            modifier = Modifier.weight(1f)
+                        )
+                        IconButton(onClick = {
+                            scope.launch { searchResults = onSearchAddress(addressQuery) }
+                        }) { Icon(Icons.Rounded.Search, contentDescription = "Search") }
+                    }
+                    searchResults.forEach { res ->
+                        ListItem(
+                            headlineContent = { Text(res.shortName) },
+                            supportingContent = { Text(res.displayName, maxLines = 1) },
+                            leadingContent = { Icon(Icons.Rounded.Place, contentDescription = null) },
+                            trailingContent = {
+                                FilledTonalButton(onClick = {
+                                    pickedCoordinate = res.coordinate
+                                    addressQuery = res.shortName
+                                    searchResults = emptyList()
+                                }) { Text("Use") }
+                            }
+                        )
+                    }
                 }
             }
 
@@ -410,52 +424,60 @@ fun RouteDetailSheet(
                 ) { Text(stringResource(R.string.transit_mode)) }
             }
 
-            if (selectedMode == RouteMode.WALK) {
-                val mins = (plan.recommended.travelTimeSeconds / 60.0).roundToInt().coerceAtLeast(1)
-                val km = String.format("%.2f km", plan.recommended.distanceMeters / 1000.0)
-                Text("$mins min • $km", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                if (plan.avoidedDangers > 0) {
-                    Text(
-                        text = stringResource(R.string.dangers_avoided, plan.avoidedDangers),
-                        color = HavnThemeTokens.semantic.safe,
-                        style = MaterialTheme.typography.labelLarge
-                    )
-                }
-                HorizontalDivider()
-                plan.recommended.steps.forEach { step ->
-                    ListItem(
-                        headlineContent = { Text(step.instruction) },
-                        trailingContent = { Text("${step.distanceMeters.roundToInt()} m", style = MaterialTheme.typography.labelMedium) }
-                    )
-                }
-            } else {
-                if (plan.transitTrips.isEmpty()) {
-                    Text(
-                        text = "No SL transit routes available for this trip right now.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                } else {
-                    plan.transitTrips.forEachIndexed { idx, scored ->
-                        val mins = (scored.trip.durationSeconds / 60.0).roundToInt().coerceAtLeast(1)
-                        OutlinedCard(modifier = Modifier.fillMaxWidth()) {
-                            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Text(
-                                    text = "Option ${idx + 1} • $mins min • ${scored.trip.changes} change(s)",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                                scored.trip.legs.forEach { leg ->
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
-                                        if (leg.mode != null && leg.line != null) {
-                                            TransitLineBadge(leg.mode, leg.line)
-                                        } else {
-                                            Text("Walk", style = MaterialTheme.typography.labelMedium)
+            AnimatedContent(
+                targetState = selectedMode,
+                transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(150)) },
+                label = "routeModeDetail"
+            ) { mode ->
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (mode == RouteMode.WALK) {
+                        val mins = (plan.recommended.travelTimeSeconds / 60.0).roundToInt().coerceAtLeast(1)
+                        val km = String.format("%.2f km", plan.recommended.distanceMeters / 1000.0)
+                        Text("$mins min • $km", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        if (plan.avoidedDangers > 0) {
+                            Text(
+                                text = stringResource(R.string.dangers_avoided, plan.avoidedDangers),
+                                color = HavnThemeTokens.semantic.safe,
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                        }
+                        HorizontalDivider()
+                        plan.recommended.steps.forEach { step ->
+                            ListItem(
+                                headlineContent = { Text(step.instruction) },
+                                trailingContent = { Text("${step.distanceMeters.roundToInt()} m", style = MaterialTheme.typography.labelMedium) }
+                            )
+                        }
+                    } else {
+                        if (plan.transitTrips.isEmpty()) {
+                            Text(
+                                text = "No SL transit routes available for this trip right now.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        } else {
+                            plan.transitTrips.forEachIndexed { idx, scored ->
+                                val mins = (scored.trip.durationSeconds / 60.0).roundToInt().coerceAtLeast(1)
+                                OutlinedCard(modifier = Modifier.fillMaxWidth()) {
+                                    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        Text(
+                                            text = "Option ${idx + 1} • $mins min • ${scored.trip.changes} change(s)",
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                        scored.trip.legs.forEach { leg ->
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                            ) {
+                                                if (leg.mode != null && leg.line != null) {
+                                                    TransitLineBadge(leg.mode, leg.line)
+                                                } else {
+                                                    Text("Walk", style = MaterialTheme.typography.labelMedium)
+                                                }
+                                                Text("${leg.from.name} → ${leg.to.name}", style = MaterialTheme.typography.bodySmall)
+                                            }
                                         }
-                                        Text("${leg.from.name} → ${leg.to.name}", style = MaterialTheme.typography.bodySmall)
                                     }
                                 }
                             }

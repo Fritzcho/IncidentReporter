@@ -1,5 +1,18 @@
 package app.havn.incidentreporter.ui.screens
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -194,14 +207,23 @@ fun MapScreen(
                         modifier = Modifier.weight(1f)
                     )
                     IconButton(onClick = { showLayersSheet = true }) {
-                        if (isSyncing) {
-                            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                        } else {
-                            Icon(
-                                Icons.Rounded.Layers,
-                                contentDescription = stringResource(R.string.map_layers),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                        AnimatedContent(
+                            targetState = isSyncing,
+                            transitionSpec = {
+                                (fadeIn(tween(180)) + scaleIn(initialScale = 0.85f)) togetherWith
+                                    (fadeOut(tween(140)) + scaleOut(targetScale = 0.85f))
+                            },
+                            label = "mapSyncIcon"
+                        ) { syncing ->
+                            if (syncing) {
+                                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                            } else {
+                                Icon(
+                                    Icons.Rounded.Layers,
+                                    contentDescription = stringResource(R.string.map_layers),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
                     }
                 }
@@ -289,9 +311,24 @@ fun MapScreen(
             }
 
             // Prioritized Banner: Escalated SOS > Approaching Danger > Route Update > Active Timer
-            Box(modifier = Modifier.padding(horizontal = 16.dp)) {
-                when {
-                    safetyTimer.phase == SafetyTimerPhase.ESCALATED -> {
+            val activeBannerKind = when {
+                safetyTimer.phase == SafetyTimerPhase.ESCALATED -> "escalated"
+                approaching != null -> "approaching"
+                routeUpdate != null -> "route_update"
+                safetyTimer.phase != SafetyTimerPhase.IDLE -> "timer"
+                else -> "none"
+            }
+            AnimatedContent(
+                targetState = activeBannerKind,
+                transitionSpec = {
+                    (slideInVertically(spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMediumLow)) { -it / 2 } + fadeIn(tween(220))) togetherWith
+                        (slideOutVertically(tween(180)) { -it / 2 } + fadeOut(tween(160)))
+                },
+                modifier = Modifier.padding(horizontal = 16.dp),
+                label = "mapPriorityBanner"
+            ) { bannerKind ->
+                when (bannerKind) {
+                    "escalated", "timer" -> {
                         ActiveSafetyTimerBanner(
                             state = safetyTimer,
                             onOpenSheet = { showTimerSheet = true },
@@ -306,32 +343,17 @@ fun MapScreen(
                             onDisarm = onRequestBiometricDisarm
                         )
                     }
-                    approaching != null -> {
+                    "approaching" -> approaching?.let { appState ->
                         ApproachingIncidentBanner(
-                            state = approaching!!,
-                            onViewDetails = { selectedIncident = approaching!!.incident },
+                            state = appState,
+                            onViewDetails = { selectedIncident = appState.incident },
                             onDismiss = { viewModel.container.locationService.dismissApproachingBanner() }
                         )
                     }
-                    routeUpdate != null -> {
+                    "route_update" -> routeUpdate?.let { update ->
                         RouteUpdateBanner(
-                            update = routeUpdate!!,
+                            update = update,
                             onDismiss = { viewModel.dismissRouteUpdateBanner() }
-                        )
-                    }
-                    safetyTimer.phase != SafetyTimerPhase.IDLE -> {
-                        ActiveSafetyTimerBanner(
-                            state = safetyTimer,
-                            onOpenSheet = { showTimerSheet = true },
-                            onAddFiveMinutes = { viewModel.container.safetyTimerService.addFiveMinutes() },
-                            onShare = {
-                                val intent = viewModel.container.safetyTimerService.buildShareWalkSmsIntent(
-                                    settings.myPlaces.contacts.firstOrNull(),
-                                    viewModel.container.locationService.effectiveLocation
-                                )
-                                runCatching { context.startActivity(intent) }
-                            },
-                            onDisarm = onRequestBiometricDisarm
                         )
                     }
                 }
@@ -344,7 +366,13 @@ fun MapScreen(
                 .align(Alignment.BottomEnd)
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(start = 16.dp, end = 16.dp, bottom = 88.dp),
+                .padding(start = 16.dp, end = 16.dp, bottom = 88.dp)
+                .animateContentSize(
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioNoBouncy,
+                        stiffness = Spring.StiffnessMediumLow
+                    )
+                ),
             horizontalAlignment = Alignment.End,
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -381,13 +409,19 @@ fun MapScreen(
                 contentColor = semantic.onDanger
             )
 
-            routePlan?.let { plan ->
-                SafeRouteSummaryCard(
-                    plan = plan,
-                    selectedMode = routeMode,
-                    onOpenDetails = { showRouteDetailSheet = true },
-                    onCloseRoute = { viewModel.clearActiveRoute() }
-                )
+            AnimatedVisibility(
+                visible = routePlan != null,
+                enter = slideInVertically(spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMediumLow)) { it / 2 } + fadeIn(tween(220)),
+                exit = slideOutVertically(tween(180)) { it / 2 } + fadeOut(tween(160))
+            ) {
+                routePlan?.let { plan ->
+                    SafeRouteSummaryCard(
+                        plan = plan,
+                        selectedMode = routeMode,
+                        onOpenDetails = { showRouteDetailSheet = true },
+                        onCloseRoute = { viewModel.clearActiveRoute() }
+                    )
+                }
             }
         }
     }

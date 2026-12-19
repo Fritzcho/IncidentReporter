@@ -1,5 +1,16 @@
 package app.havn.incidentreporter.ui.screens
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -7,8 +18,10 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -98,12 +111,26 @@ fun AlertsScreen(
                             color = MaterialTheme.colorScheme.primaryContainer,
                             contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                         ) {
-                            Text(
-                                text = "${filtered.size}",
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
-                            )
+                            AnimatedContent(
+                                targetState = filtered.size,
+                                transitionSpec = {
+                                    if (targetState > initialState) {
+                                        (slideInVertically(tween(200)) { it / 2 } + fadeIn(tween(180))) togetherWith
+                                            (slideOutVertically(tween(160)) { -it / 2 } + fadeOut(tween(140)))
+                                    } else {
+                                        (slideInVertically(tween(200)) { -it / 2 } + fadeIn(tween(180))) togetherWith
+                                            (slideOutVertically(tween(160)) { it / 2 } + fadeOut(tween(140)))
+                                    }
+                                },
+                                label = "alertCount"
+                            ) { count ->
+                                Text(
+                                    text = "$count",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
+                                )
+                            }
                         }
                     }
                 },
@@ -127,7 +154,8 @@ fun AlertsScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                        .heightIn(min = 48.dp)
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
@@ -155,9 +183,20 @@ fun AlertsScreen(
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
-                    if (searchQuery.isNotEmpty()) {
-                        IconButton(onClick = { searchQuery = "" }) {
-                            Icon(Icons.Rounded.Close, contentDescription = "Clear")
+                    AnimatedVisibility(
+                        visible = searchQuery.isNotEmpty(),
+                        enter = scaleIn(tween(160)) + fadeIn(tween(160)),
+                        exit = scaleOut(tween(120)) + fadeOut(tween(120))
+                    ) {
+                        IconButton(
+                            onClick = { searchQuery = "" },
+                            modifier = Modifier.size(32.dp)
+                        ) {
+                            Icon(
+                                Icons.Rounded.Close,
+                                contentDescription = "Clear",
+                                modifier = Modifier.size(18.dp)
+                            )
                         }
                     }
                 }
@@ -194,34 +233,41 @@ fun AlertsScreen(
                 onRefresh = { viewModel.syncAllSources(force = true) },
                 modifier = Modifier.fillMaxSize()
             ) {
-                if (filtered.isEmpty()) {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Text(stringResource(R.string.no_alerts_title), style = MaterialTheme.typography.titleMedium)
-                            Text(
-                                text = stringResource(R.string.no_alerts_subtitle),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                Crossfade(
+                    targetState = filtered.isEmpty(),
+                    animationSpec = tween(220),
+                    label = "alertsEmptyCrossfade"
+                ) { isEmpty ->
+                    if (isEmpty) {
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text(stringResource(R.string.no_alerts_title), style = MaterialTheme.typography.titleMedium)
+                                Text(
+                                    text = stringResource(R.string.no_alerts_subtitle),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
-                    }
-                } else {
-                    LazyColumn(
-                        contentPadding = PaddingValues(bottom = 110.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                        modifier = Modifier.navigationBarsPadding()
-                    ) {
-                        itemsIndexed(filtered, key = { _, item -> item.id }) { _, incident ->
-                            val dist = userLocation?.distanceMetersTo(incident.coordinate)?.toInt()
-                            IncidentListCard(
-                                incident = incident,
-                                distanceMeters = dist,
-                                isIgnored = incident.ignoreKey in settings.ignoredIncidentKeys,
-                                onClick = { selectedIncident = incident }
-                            )
+                    } else {
+                        LazyColumn(
+                            contentPadding = PaddingValues(bottom = 110.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                            modifier = Modifier.navigationBarsPadding()
+                        ) {
+                            itemsIndexed(filtered, key = { _, item -> item.id }) { _, incident ->
+                                val dist = userLocation?.distanceMetersTo(incident.coordinate)?.toInt()
+                                IncidentListCard(
+                                    incident = incident,
+                                    distanceMeters = dist,
+                                    isIgnored = incident.ignoreKey in settings.ignoredIncidentKeys,
+                                    onClick = { selectedIncident = incident },
+                                    modifier = Modifier.animateItem()
+                                )
+                            }
                         }
                     }
                 }

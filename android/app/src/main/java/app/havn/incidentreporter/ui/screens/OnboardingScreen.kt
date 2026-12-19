@@ -7,8 +7,19 @@ import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -286,7 +297,11 @@ fun OnboardingScreen(
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            if (pagerState.currentPage > 0) {
+                            AnimatedVisibility(
+                                visible = pagerState.currentPage > 0,
+                                enter = expandHorizontally(tween(200)) + fadeIn(tween(180)),
+                                exit = shrinkHorizontally(tween(160)) + fadeOut(tween(140))
+                            ) {
                                 FilledTonalIconButton(
                                     onClick = {
                                         scope.launch {
@@ -709,6 +724,16 @@ private fun HeroEmblem(
     rightBadgeIcon: ImageVector,
     rightBadgeColor: Color
 ) {
+    val floatTransition = rememberInfiniteTransition(label = "heroBadgeFloat")
+    val badgeBob by floatTransition.animateFloat(
+        initialValue = -3f,
+        targetValue = 3f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(2200, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "heroBadgeBob"
+    )
     Box(
         modifier = Modifier.size(126.dp),
         contentAlignment = Alignment.Center
@@ -738,13 +763,13 @@ private fun HeroEmblem(
         FloatingHeroBadge(
             icon = leftBadgeIcon,
             tint = leftBadgeColor,
-            modifier = Modifier.offset(x = (-46).dp, y = 32.dp)
+            modifier = Modifier.offset(x = (-46).dp, y = (32f + badgeBob).dp)
         )
 
         FloatingHeroBadge(
             icon = rightBadgeIcon,
             tint = rightBadgeColor,
-            modifier = Modifier.offset(x = 46.dp, y = (-28).dp)
+            modifier = Modifier.offset(x = 46.dp, y = (-28f - badgeBob).dp)
         )
     }
 }

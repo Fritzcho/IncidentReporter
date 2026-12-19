@@ -1,5 +1,11 @@
 package app.havn.incidentreporter.ui.sheets
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -87,7 +93,11 @@ fun AuthSheet(
                 ) { Text(stringResource(R.string.sign_up)) }
             }
 
-            if (isSignUp) {
+            AnimatedVisibility(
+                visible = isSignUp,
+                enter = expandVertically(tween(220)) + fadeIn(tween(180)),
+                exit = shrinkVertically(tween(180)) + fadeOut(tween(140))
+            ) {
                 OutlinedTextField(
                     value = displayName,
                     onValueChange = { displayName = it },
