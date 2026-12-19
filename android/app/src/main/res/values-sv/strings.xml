@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Havn</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_map">Karta</string>
+    <string name="nav_alerts">Larm</string>
+    <string name="nav_my_page">Min sida</string>
+
+    <!-- Map Controls & Actions -->
+    <string name="safe_route_placeholder">Trygg rutt…</string>
+    <string name="report_danger">Rapportera fara</string>
+    <string name="safety_toolkit">Trygghetsverktyg</string>
+    <string name="map_layers">Kartlager</string>
+    <string name="recenter_map">Centrera på min plats</string>
+    <string name="home">Hem</string>
+    <string name="temporary_home">Tillfälligt hem</string>
+    <string name="end_route">Avsluta rutt</string>
+
+    <!-- Tabs & Filters -->
+    <string name="community">Gemenskap</string>
+    <string name="police">Polisen</string>
+    <string name="search_alerts_hint">Sök larm, kategorier, detaljer…</string>
+    <string name="time_window">Tidsfönster</string>
+    <string name="time_4h">4 timmar</string>
+    <string name="time_12h">12 timmar</string>
+    <string name="time_24h">24 timmar</string>
+    <string name="time_week">Vecka</string>
+    <string name="no_alerts_title">Inga aktiva larm</string>
+    <string name="no_alerts_subtitle">Inga händelser matchar ditt nuvarande filter och tidsfönster.</string>
+
+    <!-- Incident Categories -->
+    <string name="cat_stalking">Förföljd / Stalkad</string>
+    <string name="cat_assault">Misshandel / Bråk</string>
+    <string name="cat_harassment">Trakasserier / Ofredande</string>
+    <string name="cat_transit_hazard">Tunnelbana &amp; Kollektivtrafik</string>
+    <string name="cat_poor_lighting">Mörkt / Trasig belysning</string>
+    <string name="cat_drink_spiking">Drogad drink / Krogvarning</string>
+    <string name="cat_suspicious_presence">Misstänkt samling / Otrygg miljö</string>
+    <string name="cat_other">Övrig trygghetsrisk</string>
+
+    <!-- Severity -->
+    <string name="severity_low">Försiktighet</string>
+    <string name="severity_medium">Förhöjd risk</string>
+    <string name="severity_high">Hög fara</string>
+
+    <!-- Badges & Verification -->
+    <string name="police_verified">Polisen</string>
+    <string name="voice_memo_badge">Röstmemon</string>
+    <string name="still_there">Kvar fortfarande?</string>
+    <string name="safe_now">Tryggt nu</string>
+    <string name="community_verification">Gemenskapsverifiering</string>
+    <string name="ignore_danger">Ignorera fara</string>
+    <string name="restore_danger">Återställ fara</string>
+    <string name="ignored_label">Ignorerad</string>
+
+    <!-- Report Incident -->
+    <string name="report_incident_title">Rapportera händelse</string>
+    <string name="category_label">Kategori</string>
+    <string name="threat_level_label">Hotnivå</string>
+    <string name="title_optional">Kort rubrik (valfritt)</string>
+    <string name="details_optional">Ytterligare detaljer (valfritt)</string>
+    <string name="location_section">Plats</string>
+    <string name="device_location">Min position</string>
+    <string name="custom_address">Annan adress</string>
+    <string name="address_hint">Gata eller plats i Stockholm</string>
+    <string name="report_anonymously">Rapportera anonymt</string>
+    <string name="submit_safety_alert">Skicka trygghetslarm</string>
+    <string name="voice_memo_section">Röstmemon (max 60s)</string>
+    <string name="record_memo">Spela in</string>
+    <string name="stop_recording">Stoppa</string>
+    <string name="play_memo">Spela</string>
+    <string name="pause_memo">Pausa</string>
+    <string name="delete_memo">Ta bort</string>
+
+    <!-- Safety Toolkit & Features -->
+    <string name="safety_timer_title">Gå med mig</string>
+    <string name="safety_timer_subtitle">Nedräkning &amp; live-delning av promenad</string>
+    <string name="fake_call_title">Diskret fejksamtal</string>
+    <string name="fake_call_subtitle">Simulerat inkommande samtal</string>
+    <string name="call_taxi_title">Ring taxi</string>
+    <string name="call_taxi_subtitle">Trygga taxibolag &amp; appar i Stockholm</string>
+    <string name="guardian_track_title">Följ en väns promenad</string>
+    <string name="guardian_track_subtitle">Följ en live-promenad med en Havn-kod</string>
+
+    <!-- Safety Timer -->
+    <string name="duration_label">Tid till incheckning</string>
+    <string name="destination_note_hint">Vart är du på väg? (valfritt)</string>
+    <string name="share_live_walk">Dela promenad live</string>
+    <string name="your_display_name">Ditt visningsnamn</string>
+    <string name="start_walk_timer">Starta trygghetstimer</string>
+    <string name="im_safe_disarm">Jag är trygg — Avaktivera</string>
+    <string name="add_five_minutes">+5 min</string>
+    <string name="send_emergency_sos">Skicka akut SOS-SMS</string>
+    <string name="share_walk_code">Dela</string>
+    <string name="timer_escalated_title">Trygghetstimern har gått ut</string>
+    <string name="timer_escalated_subtitle">Avaktivera med biometri eller larma din nödkontakt.</string>
+
+    <!-- Fake Call -->
+    <string name="caller_name">Uppringare</string>
+    <string name="delay_label">Fördröjning</string>
+    <string name="trigger_fake_call">Schemalägg fejksamtal</string>
+    <string name="incoming_call">Inkommande samtal…</string>
+    <string name="accept_call">Svara</string>
+    <string name="decline_call">Avvisa</string>
+    <string name="end_call">Avsluta samtal</string>
+
+    <!-- Safe Route -->
+    <string name="safe_route_title">Planera trygg rutt</string>
+    <string name="origin_label">Från</string>
+    <string name="destination_label">Till</string>
+    <string name="my_location">Min plats</string>
+    <string name="walk_mode">Gå</string>
+    <string name="transit_mode">Kollektivtrafik</string>
+    <string name="safest_route">Tryggaste rutten</string>
+    <string name="fastest_route">Snabbaste rutten</string>
+    <string name="dangers_avoided">%1$d fara(or) undvikna</string>
+    <string name="dangers_along_route">%1$d riskzon(er) i närheten</string>
+
+    <!-- Safe Havens & Transit -->
+    <string name="safe_haven_title">Trygg plats</string>
+    <string name="open_24_hours">Öppet dygnet runt</string>
+    <string name="navigate_here">Trygg rutt hit</string>
+    <string name="transit_departures">Nästa avgångar</string>
+    <string name="call_taxi_instead">Ring taxi istället</string>
+    <string name="transit_alert_title">SL Trygghetsvarning</string>
+
+    <!-- Map Layers -->
+    <string name="map_style_label">Kartstil</string>
+    <string name="map_style_standard">Standard</string>
+    <string name="map_style_satellite">Satellit</string>
+    <string name="layer_police">Polishändelser</string>
+    <string name="layer_safe_havens">Trygga platser</string>
+    <string name="layer_transit">SL Tunnelbana &amp; Pendeltåg</string>
+
+    <!-- My Page & Settings -->
+    <string name="my_places">Mina platser</string>
+    <string name="saved_places">Sparade platser</string>
+    <string name="add_saved_place">Lägg till sparad plats</string>
+    <string name="trusted_contacts">Trygga kontakter</string>
+    <string name="add_trusted_contact">Lägg till trygg kontakt</string>
+    <string name="primary_contact_badge">Primär</string>
+    <string name="safety_setup_checklist">Trygghetsinställning</string>
+    <string name="safety_preferences">Trygghetsinställningar</string>
+    <string name="settings">Inställningar</string>
+    <string name="account_guest">Gästläge</string>
+    <string name="sign_in_prompt">Logga in för att synka larm &amp; låsa upp campusåtkomst</string>
+    <string name="havn_plus_access">Havn Plus &amp; Campusåtkomst</string>
+    <string name="manage_membership">Hantera medlemskap</string>
+    <string name="language_label">Språk</string>
+    <string name="dynamic_color_label">Material You dynamiska färger</string>
+    <string name="shake_action_label">Skaka telefonen</string>
+    <string name="proximity_alerts_label">Varna mig nära faror</string>
+    <string name="proximity_distance_label">Varningsavstånd</string>
+    <string name="route_caution_label">Ruttförsiktighet</string>
+    <string name="preferred_travel_mode_label">Föredraget färdsätt</string>
+    <string name="route_alerts_label">Ändringar längs min rutt</string>
+    <string name="clear_expired_alerts">Rensa utgångna larm (&gt; 48h)</string>
+    <string name="restore_ignored_dangers">Återställ alla ignorerade faror</string>
+    <string name="reload_stockholm_samples">Ladda om Stockholm-exempel</string>
+    <string name="about_havn">Om Havn</string>
+
+    <!-- Auth & Membership -->
+    <string name="sign_in">Logga in</string>
+    <string name="sign_up">Skapa konto</string>
+    <string name="sign_out">Logga ut</string>
+    <string name="email_label">E-post</string>
+    <string name="password_label">Lösenord</string>
+    <string name="org_code_label">Campus- eller arbetsplatskod</string>
+    <string name="redeem_code">Lös in kod</string>
+    <string name="close">Stäng</string>
+    <string name="save">Spara</string>
+    <string name="cancel">Avbryt</string>
+    <string name="delete">Ta bort</string>
+
+    <!-- Proximity Banner -->
+    <string name="approaching_danger">Närmar dig fara</string>
+    <string name="view_details">Visa</string>
+    <string name="dismiss">Stäng</string>
+</resources>

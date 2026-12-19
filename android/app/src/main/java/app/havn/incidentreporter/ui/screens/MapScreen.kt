@@ -1,0 +1,600 @@
+package app.havn.incidentreporter.ui.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AddAlert
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Layers
+import androidx.compose.material.icons.rounded.LocalPolice
+import androidx.compose.material.icons.rounded.MyLocation
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Tram
+import androidx.compose.material.icons.rounded.VerifiedUser
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import app.havn.incidentreporter.HavnViewModel
+import app.havn.incidentreporter.R
+import app.havn.incidentreporter.model.Incident
+import app.havn.incidentreporter.model.SafeHaven
+import app.havn.incidentreporter.model.TransitSafetyAlert
+import app.havn.incidentreporter.model.TransitStop
+import app.havn.incidentreporter.service.SafetyTimerPhase
+import app.havn.incidentreporter.ui.components.ActiveSafetyTimerBanner
+import app.havn.incidentreporter.ui.components.ApproachingIncidentBanner
+import app.havn.incidentreporter.ui.components.HavnMapCanvas
+import app.havn.incidentreporter.ui.components.RouteUpdateBanner
+import app.havn.incidentreporter.ui.components.SafeRouteSummaryCard
+import app.havn.incidentreporter.ui.sheets.FakeCallLauncherSheet
+import app.havn.incidentreporter.ui.sheets.GuardianTrackSheet
+import app.havn.incidentreporter.ui.sheets.IncidentDetailSheet
+import app.havn.incidentreporter.ui.sheets.MapLayersSheet
+import app.havn.incidentreporter.ui.sheets.ReportIncidentSheet
+import app.havn.incidentreporter.ui.sheets.RouteDetailSheet
+import app.havn.incidentreporter.ui.sheets.SafeHavenDetailSheet
+import app.havn.incidentreporter.ui.sheets.SafeRouteSearchSheet
+import app.havn.incidentreporter.ui.sheets.SafetyTimerSheet
+import app.havn.incidentreporter.ui.sheets.SafetyToolkitSheet
+import app.havn.incidentreporter.ui.sheets.TaxiLauncherSheet
+import app.havn.incidentreporter.ui.sheets.TransitAlertDetailSheet
+import app.havn.incidentreporter.ui.sheets.TransitStopDetailSheet
+import app.havn.incidentreporter.ui.theme.HavnThemeTokens
+import kotlinx.coroutines.launch
+
+@Composable
+fun MapScreen(
+    viewModel: HavnViewModel,
+    openReportTrigger: Int,
+    onRequestBiometricDisarm: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val semantic = HavnThemeTokens.semantic
+
+    val settings by viewModel.settings.collectAsState()
+    val incidents by viewModel.visibleMapIncidents.collectAsState()
+    val safeHavens by viewModel.safeHavens.collectAsState()
+    val nearestTransit by viewModel.nearestTransitStops.collectAsState()
+    val visibleTransit by viewModel.visibleTransitSummaries.collectAsState()
+    val transitAlerts by viewModel.transitAlerts.collectAsState()
+    val userLocation by viewModel.userLocation.collectAsState()
+    val approaching by viewModel.approachingIncident.collectAsState()
+    val safetyTimer by viewModel.safetyTimerState.collectAsState()
+    val routePlan by viewModel.activeRoutePlan.collectAsState()
+    val routeMode by viewModel.selectedRouteMode.collectAsState()
+    val routeUpdate by viewModel.routeUpdateBanner.collectAsState()
+    val isSyncing by viewModel.isSyncing.collectAsState()
+    val voiceMemoState by viewModel.voiceMemoState.collectAsState()
+    val guardianState by viewModel.guardianState.collectAsState()
+
+    var recenterTrigger by remember { mutableIntStateOf(0) }
+    var selectedIncident by remember { mutableStateOf<Incident?>(null) }
+    var selectedHaven by remember { mutableStateOf<SafeHaven?>(null) }
+    var selectedTransitStop by remember { mutableStateOf<TransitStop?>(null) }
+    var selectedTransitAlert by remember { mutableStateOf<TransitSafetyAlert?>(null) }
+
+    var showLayersSheet by remember { mutableStateOf(false) }
+    var showReportSheet by remember { mutableStateOf(false) }
+    var showRouteSearchSheet by remember { mutableStateOf(false) }
+    var showRouteDetailSheet by remember { mutableStateOf(false) }
+    var showToolkitSheet by remember { mutableStateOf(false) }
+    var showTimerSheet by remember { mutableStateOf(false) }
+    var showFakeCallSheet by remember { mutableStateOf(false) }
+    var showTaxiSheet by remember { mutableStateOf(false) }
+    var showGuardianSheet by remember { mutableStateOf(false) }
+
+    LaunchedEffect(openReportTrigger) {
+        if (openReportTrigger > 0) showReportSheet = true
+    }
+
+    Box(modifier = modifier.fillMaxSize()) {
+        HavnMapCanvas(
+            incidents = incidents,
+            ignoredKeys = settings.ignoredIncidentKeys,
+            safeHavens = safeHavens,
+            showSafeHavens = settings.showSafeHavens,
+            transitStops = nearestTransit,
+            visibleTransitSummaries = visibleTransit,
+            showTransitStops = settings.showTransitStops,
+            transitAlerts = transitAlerts,
+            userLocation = userLocation,
+            isSatelliteStyle = settings.isSatelliteStyle,
+            activeRoutePlan = routePlan,
+            selectedRouteMode = routeMode,
+            recenterTrigger = recenterTrigger,
+            onIncidentClick = { selectedIncident = it },
+            onSafeHavenClick = { selectedHaven = it },
+            onTransitStopClick = { summary ->
+                scope.launch { selectedTransitStop = viewModel.loadTransitStopDetail(summary) }
+            },
+            onTransitAlertClick = { selectedTransitAlert = it },
+            onBoundsChanged = { n, s, e, w -> viewModel.onMapBoundsChanged(n, s, e, w) },
+            modifier = Modifier.fillMaxSize()
+        )
+
+        // Material 3 Expressive Floating Top Search Bar + Quick Layer Chips + Prioritized Banner
+        Column(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .statusBarsPadding()
+                .padding(top = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Surface(
+                onClick = { showRouteSearchSheet = true },
+                shape = CircleShape,
+                tonalElevation = 6.dp,
+                shadowElevation = 8.dp,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.96f),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+            ) {
+                Row(
+                    modifier = Modifier.padding(start = 10.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.size(38.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(20.dp))
+                        }
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Text(
+                        text = stringResource(R.string.safe_route_placeholder),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f)
+                    )
+                    IconButton(onClick = { showLayersSheet = true }) {
+                        if (isSyncing) {
+                            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                        } else {
+                            Icon(
+                                Icons.Rounded.Layers,
+                                contentDescription = stringResource(R.string.map_layers),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Quick Filter & Shortcut Pills (Google Maps Android 16 style)
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                val effectiveHome = settings.myPlaces.effectiveHome()
+                if (effectiveHome != null && routePlan == null) {
+                    item {
+                        AssistChip(
+                            onClick = {
+                                viewModel.planSafeRoute(
+                                    originName = "My location",
+                                    origin = viewModel.container.locationService.effectiveLocation,
+                                    destinationName = effectiveHome.label,
+                                    destination = effectiveHome.coordinate
+                                )
+                            },
+                            shape = CircleShape,
+                            label = { Text(effectiveHome.label, fontWeight = FontWeight.SemiBold) },
+                            leadingIcon = { Icon(Icons.Rounded.Home, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                            colors = AssistChipDefaults.assistChipColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.95f)
+                            ),
+                            border = null
+                        )
+                    }
+                }
+                item {
+                    FilterChip(
+                        selected = settings.showSafeHavens,
+                        onClick = { viewModel.setShowSafeHavens(!settings.showSafeHavens) },
+                        shape = CircleShape,
+                        label = { Text("Havens") },
+                        leadingIcon = { Icon(Icons.Rounded.VerifiedUser, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f),
+                            selectedContainerColor = semantic.safeContainer,
+                            selectedLabelColor = semantic.onSafeContainer,
+                            selectedLeadingIconColor = semantic.onSafeContainer
+                        ),
+                        border = null
+                    )
+                }
+                item {
+                    FilterChip(
+                        selected = settings.showPoliceReports,
+                        onClick = { viewModel.setShowPoliceReports(!settings.showPoliceReports) },
+                        shape = CircleShape,
+                        label = { Text(stringResource(R.string.police)) },
+                        leadingIcon = { Icon(Icons.Rounded.LocalPolice, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f),
+                            selectedContainerColor = semantic.policeContainer,
+                            selectedLabelColor = semantic.onPoliceContainer,
+                            selectedLeadingIconColor = semantic.onPoliceContainer
+                        ),
+                        border = null
+                    )
+                }
+                item {
+                    FilterChip(
+                        selected = settings.showTransitStops,
+                        onClick = { viewModel.setShowTransitStops(!settings.showTransitStops) },
+                        shape = CircleShape,
+                        label = { Text("SL Transit") },
+                        leadingIcon = { Icon(Icons.Rounded.Tram, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f),
+                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        ),
+                        border = null
+                    )
+                }
+            }
+
+            // Prioritized Banner: Escalated SOS > Approaching Danger > Route Update > Active Timer
+            Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                when {
+                    safetyTimer.phase == SafetyTimerPhase.ESCALATED -> {
+                        ActiveSafetyTimerBanner(
+                            state = safetyTimer,
+                            onOpenSheet = { showTimerSheet = true },
+                            onAddFiveMinutes = { viewModel.container.safetyTimerService.addFiveMinutes() },
+                            onShare = {
+                                val intent = viewModel.container.safetyTimerService.buildShareWalkSmsIntent(
+                                    settings.myPlaces.contacts.firstOrNull(),
+                                    viewModel.container.locationService.effectiveLocation
+                                )
+                                runCatching { context.startActivity(intent) }
+                            },
+                            onDisarm = onRequestBiometricDisarm
+                        )
+                    }
+                    approaching != null -> {
+                        ApproachingIncidentBanner(
+                            state = approaching!!,
+                            onViewDetails = { selectedIncident = approaching!!.incident },
+                            onDismiss = { viewModel.container.locationService.dismissApproachingBanner() }
+                        )
+                    }
+                    routeUpdate != null -> {
+                        RouteUpdateBanner(
+                            update = routeUpdate!!,
+                            onDismiss = { viewModel.dismissRouteUpdateBanner() }
+                        )
+                    }
+                    safetyTimer.phase != SafetyTimerPhase.IDLE -> {
+                        ActiveSafetyTimerBanner(
+                            state = safetyTimer,
+                            onOpenSheet = { showTimerSheet = true },
+                            onAddFiveMinutes = { viewModel.container.safetyTimerService.addFiveMinutes() },
+                            onShare = {
+                                val intent = viewModel.container.safetyTimerService.buildShareWalkSmsIntent(
+                                    settings.myPlaces.contacts.firstOrNull(),
+                                    viewModel.container.locationService.effectiveLocation
+                                )
+                                runCatching { context.startActivity(intent) }
+                            },
+                            onDisarm = onRequestBiometricDisarm
+                        )
+                    }
+                }
+            }
+        }
+
+        // Bottom Expressive Action Controls (elevated cleanly above the floating navigation dock)
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(start = 16.dp, end = 16.dp, bottom = 88.dp),
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Surface(
+                onClick = { recenterTrigger++ },
+                shape = CircleShape,
+                tonalElevation = 4.dp,
+                shadowElevation = 6.dp,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(48.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(Icons.Rounded.MyLocation, contentDescription = stringResource(R.string.recenter_map))
+                }
+            }
+
+            FloatingActionButton(
+                onClick = { showToolkitSheet = true },
+                shape = RoundedCornerShape(18.dp),
+                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+            ) {
+                Icon(Icons.Rounded.Shield, contentDescription = stringResource(R.string.safety_toolkit))
+            }
+
+            ExtendedFloatingActionButton(
+                onClick = { showReportSheet = true },
+                shape = CircleShape,
+                icon = { Icon(Icons.Rounded.AddAlert, contentDescription = null) },
+                text = { Text(stringResource(R.string.report_danger), fontWeight = FontWeight.Bold) },
+                containerColor = semantic.danger,
+                contentColor = semantic.onDanger
+            )
+
+            routePlan?.let { plan ->
+                SafeRouteSummaryCard(
+                    plan = plan,
+                    selectedMode = routeMode,
+                    onOpenDetails = { showRouteDetailSheet = true },
+                    onCloseRoute = { viewModel.clearActiveRoute() }
+                )
+            }
+        }
+    }
+
+    // MARK: - Modal Bottom Sheets
+
+    selectedIncident?.let { inc ->
+        var userVote by remember(inc.id) { mutableStateOf<String?>(null) }
+        LaunchedEffect(inc.id) {
+            userVote = viewModel.container.prefs.getIncidentVote(inc.id)
+        }
+        val latest = incidents.firstOrNull { it.id == inc.id } ?: inc
+        IncidentDetailSheet(
+            incident = latest,
+            isIgnored = latest.ignoreKey in settings.ignoredIncidentKeys,
+            userVote = userVote,
+            isPlayingMemo = voiceMemoState.isPlaying && voiceMemoState.playingSource == latest.audioFileName,
+            onVoteStillThere = {
+                userVote = "still_there"
+                viewModel.voteOnIncident(latest, "still_there")
+            },
+            onVoteSafeNow = {
+                userVote = "safe_now"
+                viewModel.voteOnIncident(latest, "safe_now")
+            },
+            onTogglePlayMemo = {
+                latest.audioFileName?.let { viewModel.container.voiceMemoService.togglePlayback(it) }
+            },
+            onToggleIgnore = { viewModel.toggleIgnore(latest.ignoreKey) },
+            onDismiss = {
+                viewModel.container.voiceMemoService.stopPlayback()
+                selectedIncident = null
+            }
+        )
+    }
+
+    selectedHaven?.let { haven ->
+        SafeHavenDetailSheet(
+            haven = haven,
+            onNavigateHere = {
+                viewModel.planSafeRoute(
+                    originName = "My location",
+                    origin = viewModel.container.locationService.effectiveLocation,
+                    destinationName = haven.name,
+                    destination = haven.coordinate
+                )
+                selectedHaven = null
+            },
+            onDismiss = { selectedHaven = null }
+        )
+    }
+
+    selectedTransitStop?.let { stop ->
+        TransitStopDetailSheet(
+            stop = stop,
+            onRefresh = {
+                val summary = app.havn.incidentreporter.model.TransitStopSummary(
+                    stop.id, stop.name, null, stop.coordinate, stop.modes
+                )
+                viewModel.loadTransitStopDetail(summary)
+            },
+            onSafeRouteHere = {
+                viewModel.planSafeRoute(
+                    originName = "My location",
+                    origin = viewModel.container.locationService.effectiveLocation,
+                    destinationName = stop.name,
+                    destination = stop.coordinate
+                )
+                selectedTransitStop = null
+            },
+            onCallTaxi = {
+                selectedTransitStop = null
+                showTaxiSheet = true
+            },
+            onDismiss = { selectedTransitStop = null }
+        )
+    }
+
+    selectedTransitAlert?.let { alert ->
+        TransitAlertDetailSheet(
+            alert = alert,
+            isIgnored = alert.ignoreKey in settings.ignoredIncidentKeys,
+            onToggleIgnore = { viewModel.toggleIgnore(alert.ignoreKey) },
+            onDismiss = { selectedTransitAlert = null }
+        )
+    }
+
+    if (showLayersSheet) {
+        MapLayersSheet(
+            settings = settings,
+            onSatelliteChanged = viewModel::setSatelliteStyle,
+            onPoliceChanged = viewModel::setShowPoliceReports,
+            onSafeHavensChanged = viewModel::setShowSafeHavens,
+            onTransitChanged = viewModel::setShowTransitStops,
+            onTimeFilterChanged = viewModel::setTimeFilter,
+            onDismiss = { showLayersSheet = false }
+        )
+    }
+
+    if (showReportSheet) {
+        ReportIncidentSheet(
+            currentLocation = viewModel.container.locationService.effectiveLocation,
+            isSignedIn = viewModel.container.supabaseService.isSignedInNonAnonymous,
+            voiceMemoState = voiceMemoState,
+            onStartRecording = { viewModel.container.voiceMemoService.startRecording() },
+            onStopRecording = { viewModel.container.voiceMemoService.stopRecording() },
+            onTogglePlayRecording = {
+                voiceMemoState.recordedFile?.absolutePath?.let {
+                    viewModel.container.voiceMemoService.togglePlayback(it)
+                }
+            },
+            onDeleteRecording = { viewModel.container.voiceMemoService.clearRecording() },
+            onSearchAddress = { q -> viewModel.searchPlaces(q) },
+            onSubmit = { cat, sev, title, details, coord, anon, file, dur ->
+                viewModel.submitIncident(cat, sev, title, details, coord, anon, file, dur)
+                viewModel.container.voiceMemoService.stopPlayback()
+            },
+            onDismiss = { showReportSheet = false }
+        )
+    }
+
+    if (showRouteSearchSheet) {
+        SafeRouteSearchSheet(
+            currentLocation = viewModel.container.locationService.effectiveLocation,
+            myPlaces = settings.myPlaces,
+            onSearchPlaces = { q -> viewModel.searchPlaces(q) },
+            onStartRoute = { oName, orig, dName, dest ->
+                viewModel.planSafeRoute(oName, orig, dName, dest)
+            },
+            onDismiss = { showRouteSearchSheet = false }
+        )
+    }
+
+    if (showRouteDetailSheet && routePlan != null) {
+        RouteDetailSheet(
+            plan = routePlan!!,
+            selectedMode = routeMode,
+            onSelectMode = viewModel::selectRouteMode,
+            onEndRoute = viewModel::clearActiveRoute,
+            onDismiss = { showRouteDetailSheet = false }
+        )
+    }
+
+    if (showToolkitSheet) {
+        SafetyToolkitSheet(
+            onOpenSafetyTimer = { showToolkitSheet = false; showTimerSheet = true },
+            onOpenFakeCall = { showToolkitSheet = false; showFakeCallSheet = true },
+            onOpenTaxi = { showToolkitSheet = false; showTaxiSheet = true },
+            onOpenGuardianTrack = { showToolkitSheet = false; showGuardianSheet = true },
+            onDismiss = { showToolkitSheet = false }
+        )
+    }
+
+    if (showTimerSheet) {
+        SafetyTimerSheet(
+            state = safetyTimer,
+            defaultDisplayName = settings.walkDisplayName,
+            defaultShareLive = settings.walkLiveSharingEnabled,
+            primaryContact = settings.myPlaces.contacts.firstOrNull(),
+            onStartTimer = { mins, dest, live, name ->
+                viewModel.setWalkDisplayName(name)
+                viewModel.setWalkLiveSharing(live)
+                viewModel.container.safetyTimerService.startTimer(
+                    durationMinutes = mins,
+                    destinationNote = dest,
+                    shareLiveWalk = live,
+                    displayName = name,
+                    currentCoordinate = viewModel.container.locationService.effectiveLocation
+                )
+            },
+            onAddFiveMinutes = { viewModel.container.safetyTimerService.addFiveMinutes() },
+            onDisarmWithBiometrics = onRequestBiometricDisarm,
+            onShareWalkSms = {
+                val intent = viewModel.container.safetyTimerService.buildShareWalkSmsIntent(
+                    settings.myPlaces.contacts.firstOrNull(),
+                    viewModel.container.locationService.effectiveLocation
+                )
+                runCatching { context.startActivity(intent) }
+            },
+            onSendSosSms = {
+                val intent = viewModel.container.safetyTimerService.buildEmergencySosSmsIntent(
+                    settings.myPlaces.contacts.firstOrNull(),
+                    viewModel.container.locationService.effectiveLocation
+                )
+                runCatching { context.startActivity(intent) }
+            },
+            onOpenGuardianTrack = { showTimerSheet = false; showGuardianSheet = true },
+            onDismiss = { showTimerSheet = false }
+        )
+    }
+
+    if (showFakeCallSheet) {
+        FakeCallLauncherSheet(
+            defaultCaller = settings.fakeCallerName,
+            onTriggerCall = { caller, delaySec ->
+                viewModel.setFakeCallerName(caller)
+                viewModel.container.fakeCallService.scheduleFakeCall(caller, delaySec, settings.appLanguage)
+            },
+            onDismiss = { showFakeCallSheet = false }
+        )
+    }
+
+    if (showTaxiSheet) {
+        TaxiLauncherSheet(onDismiss = { showTaxiSheet = false })
+    }
+
+    if (showGuardianSheet) {
+        GuardianTrackSheet(
+            state = guardianState,
+            onStartTracking = viewModel::startGuardianTracking,
+            onStopTracking = viewModel::stopGuardianTracking,
+            onDismiss = { showGuardianSheet = false }
+        )
+    }
+}

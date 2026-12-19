@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Havn</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_map">Map</string>
+    <string name="nav_alerts">Alerts</string>
+    <string name="nav_my_page">My Page</string>
+
+    <!-- Map Controls & Actions -->
+    <string name="safe_route_placeholder">Safe route…</string>
+    <string name="report_danger">Report Danger</string>
+    <string name="safety_toolkit">Safety Toolkit</string>
+    <string name="map_layers">Map Layers</string>
+    <string name="recenter_map">Recenter on my location</string>
+    <string name="home">Home</string>
+    <string name="temporary_home">Temporary Home</string>
+    <string name="end_route">End route</string>
+
+    <!-- Tabs & Filters -->
+    <string name="community">Community</string>
+    <string name="police">Police</string>
+    <string name="search_alerts_hint">Search alerts, categories, details…</string>
+    <string name="time_window">Time Window</string>
+    <string name="time_4h">4 Hours</string>
+    <string name="time_12h">12 Hours</string>
+    <string name="time_24h">24 Hours</string>
+    <string name="time_week">Week</string>
+    <string name="no_alerts_title">No active alerts</string>
+    <string name="no_alerts_subtitle">No incidents match your current filter and time window.</string>
+
+    <!-- Incident Categories -->
+    <string name="cat_stalking">Being Followed / Stalked</string>
+    <string name="cat_assault">Physical Assault / Fight</string>
+    <string name="cat_harassment">Harassment / Catcalling</string>
+    <string name="cat_transit_hazard">Subway &amp; Transit Danger</string>
+    <string name="cat_poor_lighting">Dark / Broken Lighting</string>
+    <string name="cat_drink_spiking">Drink Spiking / Bar Alert</string>
+    <string name="cat_suspicious_presence">Suspicious Loitering / Group</string>
+    <string name="cat_other">Other Safety Concern</string>
+
+    <!-- Severity -->
+    <string name="severity_low">Caution</string>
+    <string name="severity_medium">Elevated Risk</string>
+    <string name="severity_high">High Danger</string>
+
+    <!-- Badges & Verification -->
+    <string name="police_verified">Swedish Police</string>
+    <string name="voice_memo_badge">Voice Memo</string>
+    <string name="still_there">Still There?</string>
+    <string name="safe_now">Safe Now</string>
+    <string name="community_verification">Community Verification</string>
+    <string name="ignore_danger">Ignore Danger</string>
+    <string name="restore_danger">Restore Danger</string>
+    <string name="ignored_label">Ignored</string>
+
+    <!-- Report Incident -->
+    <string name="report_incident_title">Report Safety Incident</string>
+    <string name="category_label">Category</string>
+    <string name="threat_level_label">Threat Level</string>
+    <string name="title_optional">Short title (optional)</string>
+    <string name="details_optional">Additional details (optional)</string>
+    <string name="location_section">Location</string>
+    <string name="device_location">Device Location</string>
+    <string name="custom_address">Custom Address</string>
+    <string name="address_hint">Street or landmark in Stockholm</string>
+    <string name="report_anonymously">Report Anonymously</string>
+    <string name="submit_safety_alert">Submit Safety Alert</string>
+    <string name="voice_memo_section">Voice Memo (up to 60s)</string>
+    <string name="record_memo">Record</string>
+    <string name="stop_recording">Stop</string>
+    <string name="play_memo">Play</string>
+    <string name="pause_memo">Pause</string>
+    <string name="delete_memo">Remove</string>
+
+    <!-- Safety Toolkit & Features -->
+    <string name="safety_timer_title">Walk With Me</string>
+    <string name="safety_timer_subtitle">Countdown check-in &amp; live walk sharing</string>
+    <string name="fake_call_title">Discreet Fake Call</string>
+    <string name="fake_call_subtitle">Simulated incoming call to exit safely</string>
+    <string name="call_taxi_title">Call a Taxi</string>
+    <string name="call_taxi_subtitle">Trusted Stockholm taxis &amp; ride apps</string>
+    <string name="guardian_track_title">Follow a Friend\'s Walk</string>
+    <string name="guardian_track_subtitle">Track a live walk using a Havn share code</string>
+
+    <!-- Safety Timer -->
+    <string name="duration_label">Check-in duration</string>
+    <string name="destination_note_hint">Where are you heading? (optional)</string>
+    <string name="share_live_walk">Share Live Walk</string>
+    <string name="your_display_name">Your display name</string>
+    <string name="start_walk_timer">Start Safety Timer</string>
+    <string name="im_safe_disarm">I\'m Safe — Disarm</string>
+    <string name="add_five_minutes">+5 min</string>
+    <string name="send_emergency_sos">Send Emergency SOS SMS</string>
+    <string name="share_walk_code">Share</string>
+    <string name="timer_escalated_title">Safety Timer Expired</string>
+    <string name="timer_escalated_subtitle">Disarm with biometrics or alert your emergency contact.</string>
+
+    <!-- Fake Call -->
+    <string name="caller_name">Caller Name</string>
+    <string name="delay_label">Delay</string>
+    <string name="trigger_fake_call">Schedule Fake Call</string>
+    <string name="incoming_call">Incoming call…</string>
+    <string name="accept_call">Accept</string>
+    <string name="decline_call">Decline</string>
+    <string name="end_call">End Call</string>
+
+    <!-- Safe Route -->
+    <string name="safe_route_title">Plan Safe Route</string>
+    <string name="origin_label">From</string>
+    <string name="destination_label">To</string>
+    <string name="my_location">My location</string>
+    <string name="walk_mode">Walk</string>
+    <string name="transit_mode">Public transport</string>
+    <string name="safest_route">Safest Route</string>
+    <string name="fastest_route">Fastest Route</string>
+    <string name="dangers_avoided">%1$d danger(s) avoided</string>
+    <string name="dangers_along_route">%1$d caution zone(s) nearby</string>
+
+    <!-- Safe Havens & Transit -->
+    <string name="safe_haven_title">Safe Haven</string>
+    <string name="open_24_hours">Open 24/7</string>
+    <string name="navigate_here">Safe Route Here</string>
+    <string name="transit_departures">Next Departures</string>
+    <string name="call_taxi_instead">Call a Taxi Instead</string>
+    <string name="transit_alert_title">SL Transit Safety Alert</string>
+
+    <!-- Map Layers -->
+    <string name="map_style_label">Map Style</string>
+    <string name="map_style_standard">Standard</string>
+    <string name="map_style_satellite">Satellite</string>
+    <string name="layer_police">Swedish Police Reports</string>
+    <string name="layer_safe_havens">Safe Havens (Trygga platser)</string>
+    <string name="layer_transit">SL Subway &amp; Commuter Stops</string>
+
+    <!-- My Page & Settings -->
+    <string name="my_places">My Places</string>
+    <string name="saved_places">Saved Places</string>
+    <string name="add_saved_place">Add Saved Place</string>
+    <string name="trusted_contacts">Trusted Contacts</string>
+    <string name="add_trusted_contact">Add Trusted Contact</string>
+    <string name="primary_contact_badge">Primary</string>
+    <string name="safety_setup_checklist">Safety Setup</string>
+    <string name="safety_preferences">Safety Preferences</string>
+    <string name="settings">Settings</string>
+    <string name="account_guest">Guest Mode</string>
+    <string name="sign_in_prompt">Sign in to sync alerts &amp; unlock campus access</string>
+    <string name="havn_plus_access">Havn Plus &amp; Campus Access</string>
+    <string name="manage_membership">Manage Membership</string>
+    <string name="language_label">Language</string>
+    <string name="dynamic_color_label">Material You Dynamic Color</string>
+    <string name="shake_action_label">Shake Phone Action</string>
+    <string name="proximity_alerts_label">Warn Me Near Dangers</string>
+    <string name="proximity_distance_label">Warning Distance</string>
+    <string name="route_caution_label">Route Caution</string>
+    <string name="preferred_travel_mode_label">Preferred Travel Mode</string>
+    <string name="route_alerts_label">Changes on My Route</string>
+    <string name="clear_expired_alerts">Clear Expired Alerts (&gt; 48h)</string>
+    <string name="restore_ignored_dangers">Restore All Ignored Dangers</string>
+    <string name="reload_stockholm_samples">Reload Stockholm Sample Incidents</string>
+    <string name="about_havn">About Havn</string>
+
+    <!-- Auth & Membership -->
+    <string name="sign_in">Sign In</string>
+    <string name="sign_up">Create Account</string>
+    <string name="sign_out">Sign Out</string>
+    <string name="email_label">Email</string>
+    <string name="password_label">Password</string>
+    <string name="org_code_label">Campus or Workplace Access Code</string>
+    <string name="redeem_code">Redeem Code</string>
+    <string name="close">Close</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+
+    <!-- Proximity Banner -->
+    <string name="approaching_danger">Approaching Danger</string>
+    <string name="view_details">View</string>
+    <string name="dismiss">Dismiss</string>
+</resources>
