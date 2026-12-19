@@ -15,7 +15,7 @@ Components are organized by their visual role:
 | **`Cards/`** | Standalone card containers, header summary blocks, and card surfaces. | `IncidentDetailHeaderView.swift` |
 | **`Icons/`** | Categorical or decorative iconography, symbol wrappers, and avatar-style circles. | `CategoryIconView.swift` |
 | **`Inputs/`** | Input fields, search controls, geocoding fields, and coordinate summary displays. | `CustomAddressInputView.swift`, `CurrentLocationDisplayView.swift` |
-| **`Rows/`** | List items, table cell content, and metadata key-value rows. | `IncidentRowView.swift`, `IncidentMetadataRow.swift`, `LanguageSelectionRow.swift` |
+| **`Rows/`** | List items, table cell content, and metadata key-value rows. | `IncidentRowView.swift`, `IncidentMetadataRow.swift`, `SavedPlaceRow.swift` |
 
 > **Rule**: When introducing a new component, choose an existing category above. Do not create a new subfolder unless a new distinct component type is needed across multiple views (e.g. `Banners/`, `Sheets/`). Do not place `.swift` files directly in the root of `Components/`.
 

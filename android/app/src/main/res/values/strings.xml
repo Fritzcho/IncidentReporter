@@ -143,11 +143,11 @@
     <string name="safety_setup_checklist">Safety Setup</string>
     <string name="safety_preferences">Safety Preferences</string>
     <string name="settings">Settings</string>
+    <string name="settings_subtitle">Dynamic Color, shake gesture &amp; data</string>
     <string name="account_guest">Guest Mode</string>
     <string name="sign_in_prompt">Sign in to sync alerts &amp; unlock campus access</string>
     <string name="havn_plus_access">Havn Plus &amp; Campus Access</string>
     <string name="manage_membership">Manage Membership</string>
-    <string name="language_label">Language</string>
     <string name="dynamic_color_label">Material You Dynamic Color</string>
     <string name="shake_action_label">Shake Phone Action</string>
     <string name="proximity_alerts_label">Warn Me Near Dangers</string>

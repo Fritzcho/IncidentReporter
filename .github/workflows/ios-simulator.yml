@@ -1,0 +1,67 @@
+name: iOS Simulator Build & Appetize Preview
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-simulator:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build Havn.app for iOS Simulator (unsigned)
+        run: |
+          xcodebuild \
+            -project IncidentReporter.xcodeproj \
+            -scheme MyApp \
+            -sdk iphonesimulator \
+            -configuration Debug \
+            -derivedDataPath build \
+            IPHONEOS_DEPLOYMENT_TARGET=18.0 \
+            ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package Havn.app as zip
+        run: |
+          cd build/Build/Products/Debug-iphonesimulator
+          zip -r "${{ github.workspace }}/Havn-Simulator.zip" Havn.app
+          ls -lh "${{ github.workspace }}/Havn-Simulator.zip"
+
+      - name: Upload Simulator Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Havn-Simulator
+          path: Havn-Simulator.zip
+          retention-days: 7
+
+      - name: Upload to Appetize.io (Interactive Browser Simulator)
+        if: ${{ secrets.APPETIZE_API_TOKEN != '' }}
+        env:
+          APPETIZE_API_TOKEN: ${{ secrets.APPETIZE_API_TOKEN }}
+          APPETIZE_PUBLIC_KEY: ${{ secrets.APPETIZE_PUBLIC_KEY }}
+        run: |
+          if [ -n "$APPETIZE_PUBLIC_KEY" ]; then
+            URL="https://api.appetize.io/v1/apps/${APPETIZE_PUBLIC_KEY}"
+          else
+            URL="https://api.appetize.io/v1/apps"
+          fi
+
+          RESPONSE=$(curl -fsS \
+            -u "${APPETIZE_API_TOKEN}:" \
+            -F "file=@Havn-Simulator.zip" \
+            -F "platform=ios" \
+            "$URL")
+
+          PUBLIC_URL=$(echo "$RESPONSE" | python3 -c "import sys, json; print(json.load(sys.stdin).get('publicURL', ''))")
+          PUBLIC_KEY=$(echo "$RESPONSE" | python3 -c "import sys, json; print(json.load(sys.stdin).get('publicKey', ''))")
+
+          echo "### Interactive iOS Simulator Ready" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Launch in Browser:** ${PUBLIC_URL}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Appetize Public Key:** \`${PUBLIC_KEY}\` (save as \`APPETIZE_PUBLIC_KEY\` secret to reuse this URL on future builds)" >> "$GITHUB_STEP_SUMMARY"

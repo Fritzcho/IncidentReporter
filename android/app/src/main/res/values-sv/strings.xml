@@ -46,7 +46,7 @@
 
     <!-- Badges & Verification -->
     <string name="police_verified">Polisen</string>
-    <string name="voice_memo_badge">Röstmemon</string>
+    <string name="voice_memo_badge">Röstmemo</string>
     <string name="still_there">Kvar fortfarande?</string>
     <string name="safe_now">Tryggt nu</string>
     <string name="community_verification">Gemenskapsverifiering</string>
@@ -66,7 +66,7 @@
     <string name="address_hint">Gata eller plats i Stockholm</string>
     <string name="report_anonymously">Rapportera anonymt</string>
     <string name="submit_safety_alert">Skicka trygghetslarm</string>
-    <string name="voice_memo_section">Röstmemon (max 60s)</string>
+    <string name="voice_memo_section">Röstmemo (max 60s)</string>
     <string name="record_memo">Spela in</string>
     <string name="stop_recording">Stoppa</string>
     <string name="play_memo">Spela</string>
@@ -143,11 +143,11 @@
     <string name="safety_setup_checklist">Trygghetsinställning</string>
     <string name="safety_preferences">Trygghetsinställningar</string>
     <string name="settings">Inställningar</string>
+    <string name="settings_subtitle">Dynamiska färger, skakfunktion &amp; data</string>
     <string name="account_guest">Gästläge</string>
     <string name="sign_in_prompt">Logga in för att synka larm &amp; låsa upp campusåtkomst</string>
     <string name="havn_plus_access">Havn Plus &amp; Campusåtkomst</string>
     <string name="manage_membership">Hantera medlemskap</string>
-    <string name="language_label">Språk</string>
     <string name="dynamic_color_label">Material You dynamiska färger</string>
     <string name="shake_action_label">Skaka telefonen</string>
     <string name="proximity_alerts_label">Varna mig nära faror</string>
@@ -224,7 +224,7 @@
     <string name="onboarding_tools_feat2_title">Diskret fejksamtal &amp; skakfunktion</string>
     <string name="onboarding_tools_feat2_sub">Schemalägg ett verklighetstroget samtal eller skaka telefonen för snabb hjälp utan att titta på skärmen.</string>
     <string name="onboarding_tools_feat3_title">Snabb anonym rapportering</string>
-    <string name="onboarding_tools_feat3_sub">Markera en fara på några sekunder – även handsfree med ett valfritt röstmemon.</string>
+    <string name="onboarding_tools_feat3_sub">Markera en fara på några sekunder – även handsfree med ett valfritt röstmemo.</string>
 
     <string name="onboarding_setup_title">Ställ in ditt trygghetsnät</string>
     <string name="onboarding_setup_subtitle">Aktivera behörigheter så att Havn kan visa närliggande faror och varna dig i realtid. Du kan ändra detta när som helst.</string>

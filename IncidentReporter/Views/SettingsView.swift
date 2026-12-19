@@ -1,36 +1,10 @@
 import SwiftUI
 import SwiftData
 
-enum AppLanguage: String, CaseIterable, Identifiable {
-    case english = "en"
-    case swedish = "sv"
-
-    var id: String { rawValue }
-
-    var displayName: String {
-        switch self {
-        case .english:
-            return "English"
-        case .swedish:
-            return "Svenska"
-        }
-    }
-
-    var flag: String {
-        switch self {
-        case .english:
-            return "🇬🇧"
-        case .swedish:
-            return "🇸🇪"
-        }
-    }
-}
-
-/// Pushed settings screen inside My Page for language, quick triggers, data freshness, privacy, and app info.
+/// Pushed settings screen inside My Page for quick triggers, data freshness, privacy, and app info.
 struct SettingsView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
-    @AppStorage("appLanguage") private var appLanguage: String = "en"
     @AppStorage("incidentTimeFilter") private var timeFilter: IncidentTimeFilter = .twelveHours
     @AppStorage("shakeTriggerAction") private var shakeTriggerAction: ShakeTriggerAction = .fakeCall
 
@@ -52,20 +26,6 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
-            Section(
-                header: Text("Language"),
-                footer: Text("Choose your preferred language for the interface.")
-            ) {
-                ForEach(AppLanguage.allCases) { language in
-                    LanguageSelectionRow(
-                        language: language,
-                        isSelected: appLanguage == language.rawValue
-                    ) {
-                        appLanguage = language.rawValue
-                    }
-                }
-            }
-
             Section(
                 header: Text("Quick Triggers"),
                 footer: Text("Assign the iPhone Action Button or Back Tap in Apple Shortcuts to 'Trigger Fake Call', 'Start Safety Timer', or 'Report Danger' for instant eyes-free access.")

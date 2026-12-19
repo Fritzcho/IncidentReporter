@@ -1,8 +1,26 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "" : {},
-    "%.1f km" : {},
+    "" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ""
+          }
+        }
+      }
+    },
+    "%.1f km" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.1f km"
+          }
+        }
+      }
+    },
     "%.1f km ahead" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -44,6 +62,12 @@
             "state" : "new",
             "value" : "%1$@ %2$@"
           }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
         }
       }
     },
@@ -54,17 +78,47 @@
             "state" : "new",
             "value" : "%1$@ / %2$@"
           }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ / %2$@"
+          }
         }
       }
     },
-    "%@ Severity" : {},
-    "%@ ago" : {},
+    "%@ Severity" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allvarlighetsgrad: %@"
+          }
+        }
+      }
+    },
+    "%@ ago" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sedan"
+          }
+        }
+      }
+    },
     "%@ stop %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ stop %2$@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ hållplats %2$@"
           }
         }
       }
@@ -74,6 +128,12 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "%1$@ – %2$@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "%1$@ – %2$@"
           }
         }
@@ -86,6 +146,12 @@
             "state" : "new",
             "value" : "%1$@ • %2$@"
           }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ • %2$@"
+          }
         }
       }
     },
@@ -94,6 +160,12 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "%1$@ → %2$@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "%1$@ → %2$@"
           }
         }
@@ -106,6 +178,12 @@
             "state" : "new",
             "value" : "%1$@, %2$@"
           }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
         }
       }
     },
@@ -116,14 +194,65 @@
             "state" : "new",
             "value" : "%1$@. New route: %2$lld min."
           }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. Ny rutt: %2$lld min."
+          }
         }
       }
     },
-    "%@. No safer way found, stay alert." : {},
-    "%lld" : {},
-    "%lld change(s)" : {},
-    "%lld danger(s) on the way" : {},
-    "%lld m" : {},
+    "%@. No safer way found, stay alert." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. Ingen tryggare väg hittades, var uppmärksam."
+          }
+        }
+      }
+    },
+    "%lld" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld"
+          }
+        }
+      }
+    },
+    "%lld change(s)" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld byte(n)"
+          }
+        }
+      }
+    },
+    "%lld danger(s) on the way" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld fara(or) längs vägen"
+          }
+        }
+      }
+    },
+    "%lld m" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld m"
+          }
+        }
+      }
+    },
     "%lld m ahead" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -165,6 +294,12 @@
             "state" : "new",
             "value" : "%1$lld m away • ~%2$lld min walk"
           }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld m bort • ~%2$lld min promenad"
+          }
         }
       }
     },
@@ -185,7 +320,16 @@
         }
       }
     },
-    "%lld min walk" : {},
+    "%lld min walk" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min promenad"
+          }
+        }
+      }
+    },
     "%lld min walk · %@" : {
       "localizations" : {
         "en" : {
@@ -193,10 +337,25 @@
             "state" : "new",
             "value" : "%1$lld min walk · %2$@"
           }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld min promenad · %2$@"
+          }
         }
       }
     },
-    "%lld of 2 ready" : {},
+    "%lld of 2 ready" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld av 2 redo"
+          }
+        }
+      }
+    },
     "%lld stops · %lld min" : {
       "localizations" : {
         "en" : {
@@ -204,12 +363,45 @@
             "state" : "new",
             "value" : "%1$lld stops · %2$lld min"
           }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld hållplatser · %2$lld min"
+          }
         }
       }
     },
-    "(%lld)" : {},
-    "+%lld" : {},
-    "+%lld min late" : {},
+    "(%lld)" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(%lld)"
+          }
+        }
+      }
+    },
+    "+%lld" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld"
+          }
+        }
+      }
+    },
+    "+%lld min late" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld min sen"
+          }
+        }
+      }
+    },
     "+5 min" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -227,7 +419,16 @@
         }
       }
     },
-    "1 km" : {},
+    "1 km" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 km"
+          }
+        }
+      }
+    },
     "1.2.0 (Sprint 2)" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -245,17 +446,116 @@
         }
       }
     },
-    "1.3.0" : {},
-    "200 m" : {},
-    "500 m" : {},
-    "6-digit verification code" : {},
-    "A few minutes extra to avoid most recent dangers." : {},
-    "About Havn" : {},
-    "Accept" : {},
-    "Access code (e.g. UPPSALA2026)" : {},
-    "Account" : {},
-    "Active" : {},
-    "Active risk" : {},
+    "1.3.0" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1.3.0"
+          }
+        }
+      }
+    },
+    "200 m" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "200 m"
+          }
+        }
+      }
+    },
+    "500 m" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "500 m"
+          }
+        }
+      }
+    },
+    "6-digit verification code" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6-siffrig verifieringskod"
+          }
+        }
+      }
+    },
+    "A few minutes extra to avoid most recent dangers." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Några minuter extra för att undvika de flesta nyligen rapporterade faror."
+          }
+        }
+      }
+    },
+    "About Havn" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Om Havn"
+          }
+        }
+      }
+    },
+    "Accept" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svara"
+          }
+        }
+      }
+    },
+    "Access code (e.g. UPPSALA2026)" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åtkomstkod (t.ex. UPPSALA2026)"
+          }
+        }
+      }
+    },
+    "Account" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konto"
+          }
+        }
+      }
+    },
+    "Active" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktiv"
+          }
+        }
+      }
+    },
+    "Active risk" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktiv risk"
+          }
+        }
+      }
+    },
     "Add 5 Extra Minutes" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -273,10 +573,46 @@
         }
       }
     },
-    "Add Saved Place" : {},
-    "Add Temporary Home" : {},
-    "Add Trusted Contact" : {},
-    "Add a Trusted Contact" : {},
+    "Add Saved Place" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lägg till sparad plats"
+          }
+        }
+      }
+    },
+    "Add Temporary Home" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lägg till tillfälligt hem"
+          }
+        }
+      }
+    },
+    "Add Trusted Contact" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lägg till trygg kontakt"
+          }
+        }
+      }
+    },
+    "Add a Trusted Contact" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lägg till en trygg kontakt"
+          }
+        }
+      }
+    },
     "Add your Home for 1-tap safe routing and a Trusted Contact for Walk With Me." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -294,9 +630,36 @@
         }
       }
     },
-    "Address" : {},
-    "Address copied" : {},
-    "Affects" : {},
+    "Address" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adress"
+          }
+        }
+      }
+    },
+    "Address copied" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adress kopierad"
+          }
+        }
+      }
+    },
+    "Affects" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berör"
+          }
+        }
+      }
+    },
     "Alert Summary" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -314,12 +677,66 @@
         }
       }
     },
-    "Alerted automatically if your Safety Timer expires" : {},
-    "Alerted automatically if your Safety Timer runs out without a check-in." : {},
-    "Alerts" : {},
-    "Alerts off" : {},
-    "All Clear" : {},
-    "Already have an account? Sign In" : {},
+    "Alerted automatically if your Safety Timer expires" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Larmas automatiskt om din trygghetstimer går ut"
+          }
+        }
+      }
+    },
+    "Alerted automatically if your Safety Timer runs out without a check-in." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Larmas automatiskt om din trygghetstimer går ut utan att du checkar in."
+          }
+        }
+      }
+    },
+    "Alerts" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Larm"
+          }
+        }
+      }
+    },
+    "Alerts off" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varningar av"
+          }
+        }
+      }
+    },
+    "All Clear" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allt lugnt"
+          }
+        }
+      }
+    },
+    "Already have an account? Sign In" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Har du redan ett konto? Logga in"
+          }
+        }
+      }
+    },
     "Anonymous Community Report" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -337,9 +754,36 @@
         }
       }
     },
-    "App Settings" : {},
-    "App Settings & Privacy" : {},
-    "Area" : {},
+    "App Settings" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appinställningar"
+          }
+        }
+      }
+    },
+    "App Settings & Privacy" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appinställningar & integritet"
+          }
+        }
+      }
+    },
+    "Area" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Område"
+          }
+        }
+      }
+    },
     "Arrive %@ at %@" : {
       "localizations" : {
         "en" : {
@@ -347,11 +791,35 @@
             "state" : "new",
             "value" : "Arrive %1$@ at %2$@"
           }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Framme %1$@ kl. %2$@"
+          }
         }
       }
     },
-    "Arrived Safely" : {},
-    "Assign the iPhone Action Button or Back Tap in Apple Shortcuts to 'Trigger Fake Call', 'Start Safety Timer', or 'Report Danger' for instant eyes-free access." : {},
+    "Arrived Safely" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Framme tryggt"
+          }
+        }
+      }
+    },
+    "Assign the iPhone Action Button or Back Tap in Apple Shortcuts to 'Trigger Fake Call', 'Start Safety Timer', or 'Report Danger' for instant eyes-free access." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koppla iPhones åtgärdsknapp eller Tryck på baksidan i Apple Genvägar till 'Starta fejksamtal', 'Starta trygghetstimer' eller 'Rapportera fara' för snabb åtkomst utan att titta på skärmen."
+          }
+        }
+      }
+    },
     "Attached Voice Memo" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -364,7 +832,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bifogat röstmemon"
+            "value" : "Bifogat röstmemo"
           }
         }
       }
@@ -386,8 +854,26 @@
         }
       }
     },
-    "Avoids %lld danger(s)" : {},
-    "Avoids %lld danger(s) at no extra time" : {},
+    "Avoids %lld danger(s)" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undviker %lld fara(or)"
+          }
+        }
+      }
+    },
+    "Avoids %lld danger(s) at no extra time" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undviker %lld fara(or) utan extra restid"
+          }
+        }
+      }
+    },
     "Avoids %lld danger(s) · %lld min longer than fastest" : {
       "localizations" : {
         "en" : {
@@ -395,10 +881,25 @@
             "state" : "new",
             "value" : "Avoids %1$lld danger(s) · %2$lld min longer than fastest"
           }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undviker %1$lld fara(or) · %2$lld min längre än snabbaste"
+          }
         }
       }
     },
-    "Balanced" : {},
+    "Balanced" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balanserad"
+          }
+        }
+      }
+    },
     "Being Followed / Stalked" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -416,7 +917,16 @@
         }
       }
     },
-    "Boat" : {},
+    "Boat" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Båt"
+          }
+        }
+      }
+    },
     "Brief Summary (e.g. Followed near T-Centralen)" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -434,14 +944,86 @@
         }
       }
     },
-    "Broadcasting live GPS coordinates" : {},
-    "Bus" : {},
-    "CHECK-IN DEADLINE" : {},
-    "Call %@" : {},
-    "Call Me Now" : {},
-    "Call a Taxi" : {},
-    "Call a taxi instead" : {},
-    "Caller Name" : {},
+    "Broadcasting live GPS coordinates" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delar live-GPS-koordinater"
+          }
+        }
+      }
+    },
+    "Bus" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buss"
+          }
+        }
+      }
+    },
+    "CHECK-IN DEADLINE" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TID FÖR INCHECKNING"
+          }
+        }
+      }
+    },
+    "Call %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ring %@"
+          }
+        }
+      }
+    },
+    "Call Me Now" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ring mig nu"
+          }
+        }
+      }
+    },
+    "Call a Taxi" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ring en taxi"
+          }
+        }
+      }
+    },
+    "Call a taxi instead" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ring taxi istället"
+          }
+        }
+      }
+    },
+    "Caller Name" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uppringarens namn"
+          }
+        }
+      }
+    },
     "Cancel" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -459,8 +1041,26 @@
         }
       }
     },
-    "Cancel Scheduled Call" : {},
-    "Careful" : {},
+    "Cancel Scheduled Call" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avbryt schemalagt samtal"
+          }
+        }
+      }
+    },
+    "Careful" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Försiktig"
+          }
+        }
+      }
+    },
     "Category" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -495,7 +1095,16 @@
         }
       }
     },
-    "Center on my location" : {},
+    "Center on my location" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Centrera på min plats"
+          }
+        }
+      }
+    },
     "Centers the map on you, calculates safe routes, and triggers proximity warnings." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -513,7 +1122,16 @@
         }
       }
     },
-    "Change to" : {},
+    "Change to" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Byt till"
+          }
+        }
+      }
+    },
     "Change: walk %lld min to %@" : {
       "localizations" : {
         "en" : {
@@ -521,10 +1139,25 @@
             "state" : "new",
             "value" : "Change: walk %1$lld min to %2$@"
           }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Byte: gå %1$lld min till %2$@"
+          }
         }
       }
     },
-    "Changes on My Route" : {},
+    "Changes on My Route" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ändringar längs min rutt"
+          }
+        }
+      }
+    },
     "Check in immediately or alert your emergency contact." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -593,27 +1226,46 @@
         }
       }
     },
-    "Choose your preferred language for the interface." : {
-      "extractionState" : "manual",
+    "Chosen place" : {
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose your preferred language for the interface."
-          }
-        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Välj ditt föredragna språk för gränssnittet."
+            "value" : "Vald plats"
           }
         }
       }
     },
-    "Chosen place" : {},
-    "Clear Expired Alerts (> 48h)" : {},
-    "Clear code" : {},
-    "Clear destination" : {},
+    "Clear Expired Alerts (> 48h)" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rensa utgångna larm (> 48 h)"
+          }
+        }
+      }
+    },
+    "Clear code" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rensa kod"
+          }
+        }
+      }
+    },
+    "Clear destination" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rensa destination"
+          }
+        }
+      }
+    },
     "Close" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -631,10 +1283,46 @@
         }
       }
     },
-    "Closed" : {},
-    "Closed until %@" : {},
-    "Closed · %@" : {},
-    "Cloud Voice Memo Backup" : {},
+    "Closed" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stängt"
+          }
+        }
+      }
+    },
+    "Closed until %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stängt till %@"
+          }
+        }
+      }
+    },
+    "Closed · %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stängt · %@"
+          }
+        }
+      }
+    },
+    "Cloud Voice Memo Backup" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Molnsäkerhetskopia för röstmemon"
+          }
+        }
+      }
+    },
     "Community" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -652,8 +1340,26 @@
         }
       }
     },
-    "Community Verification" : {},
-    "Commuter train" : {},
+    "Community Verification" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemenskapsverifiering"
+          }
+        }
+      }
+    },
+    "Commuter train" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pendeltåg"
+          }
+        }
+      }
+    },
     "Compare alternative routes and see how many nearby danger zones are avoided." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -671,7 +1377,16 @@
         }
       }
     },
-    "Contact Info" : {},
+    "Contact Info" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontaktuppgifter"
+          }
+        }
+      }
+    },
     "Continue" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -706,9 +1421,36 @@
         }
       }
     },
-    "Copied" : {},
-    "Copy" : {},
-    "Copy pickup address" : {},
+    "Copied" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopierad"
+          }
+        }
+      }
+    },
+    "Copy" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopiera"
+          }
+        }
+      }
+    },
+    "Copy pickup address" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopiera upphämtningsadress"
+          }
+        }
+      }
+    },
     "Core Safety Always Free" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -726,8 +1468,26 @@
         }
       }
     },
-    "Core personal safety — live incident map, Swedish Police feed, reporting & local timer — is always free." : {},
-    "Core safety map, Polisen feed & local alerts" : {},
+    "Core personal safety — live incident map, Swedish Police feed, reporting & local timer — is always free." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grundläggande trygghet – livekarta över incidenter, flöde från Polisen, rapportering och lokal timer – är alltid gratis."
+          }
+        }
+      }
+    },
+    "Core safety map, Polisen feed & local alerts" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trygghetskarta, Polisen-flöde & lokala larm"
+          }
+        }
+      }
+    },
     "Could not find address. Check spelling or try again." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -745,11 +1505,56 @@
         }
       }
     },
-    "Couldn't find a walking route there." : {},
-    "Couldn't open %@" : {},
-    "Couldn't search for places. Check your connection and try again." : {},
-    "Covered by %@" : {},
-    "Create Account" : {},
+    "Couldn't find a walking route there." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunde inte hitta en gångrutt dit."
+          }
+        }
+      }
+    },
+    "Couldn't open %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunde inte öppna %@"
+          }
+        }
+      }
+    },
+    "Couldn't search for places. Check your connection and try again." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunde inte söka efter platser. Kontrollera din anslutning och försök igen."
+          }
+        }
+      }
+    },
+    "Covered by %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingår via %@"
+          }
+        }
+      }
+    },
+    "Create Account" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skapa konto"
+          }
+        }
+      }
+    },
     "Current device GPS location" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -784,9 +1589,36 @@
         }
       }
     },
-    "Custom filters active" : {},
-    "Customize realistic incoming call callers, timers, and languages." : {},
-    "Danger Alerts" : {},
+    "Custom filters active" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anpassade filter aktiva"
+          }
+        }
+      }
+    },
+    "Customize realistic incoming call callers and timers." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anpassa verklighetstrogna uppringare och fördröjningar för fejksamtal."
+          }
+        }
+      }
+    },
+    "Danger Alerts" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Farovarningar"
+          }
+        }
+      }
+    },
     "Dark / Broken Lighting" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -804,12 +1636,66 @@
         }
       }
     },
-    "Decline" : {},
-    "Default" : {},
-    "Default Time Window" : {},
-    "Delay" : {},
-    "Delete" : {},
-    "Delete recorded voice memo" : {},
+    "Decline" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avvisa"
+          }
+        }
+      }
+    },
+    "Default" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standard"
+          }
+        }
+      }
+    },
+    "Default Time Window" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standardtidsfönster"
+          }
+        }
+      }
+    },
+    "Delay" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fördröjning"
+          }
+        }
+      }
+    },
+    "Delete" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta bort"
+          }
+        }
+      }
+    },
+    "Delete recorded voice memo" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta bort inspelat röstmemo"
+          }
+        }
+      }
+    },
     "Delivers proximity alerts, live route updates, and Safety Timer check-in reminders." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -844,7 +1730,16 @@
         }
       }
     },
-    "Destination" : {},
+    "Destination" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Destination"
+          }
+        }
+      }
+    },
     "Destination note (e.g. Home, Odenplan)" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -862,7 +1757,16 @@
         }
       }
     },
-    "Destination: %@" : {},
+    "Destination: %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Destination: %@"
+          }
+        }
+      }
+    },
     "Details & Advice for Others" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -880,7 +1784,16 @@
         }
       }
     },
-    "Details & Voice Note (Optional)" : {},
+    "Details & Voice Note (Optional)" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detaljer & röstmemo (valfritt)"
+          }
+        }
+      }
+    },
     "Device Location" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -898,8 +1811,26 @@
         }
       }
     },
-    "Directions" : {},
-    "Directions & public transport" : {},
+    "Directions" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vägbeskrivning"
+          }
+        }
+      }
+    },
+    "Directions & public transport" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vägbeskrivning & kollektivtrafik"
+          }
+        }
+      }
+    },
     "Disable police reports" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -951,7 +1882,16 @@
         }
       }
     },
-    "Discreet Call" : {},
+    "Discreet Call" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diskret samtal"
+          }
+        }
+      }
+    },
     "Discreet Fake Call" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -986,7 +1926,16 @@
         }
       }
     },
-    "Discreet Safety Call" : {},
+    "Discreet Safety Call" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diskret trygghetssamtal"
+          }
+        }
+      }
+    },
     "Discreet Tools When You Need Them" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1004,9 +1953,36 @@
         }
       }
     },
-    "Dismiss" : {},
-    "Display name" : {},
-    "Display name (optional)" : {},
+    "Dismiss" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stäng"
+          }
+        }
+      }
+    },
+    "Display name" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visningsnamn"
+          }
+        }
+      }
+    },
+    "Display name (optional)" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visningsnamn (valfritt)"
+          }
+        }
+      }
+    },
     "Done" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1092,7 +2068,16 @@
         }
       }
     },
-    "Edit Contact" : {},
+    "Edit Contact" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redigera kontakt"
+          }
+        }
+      }
+    },
     "Elevated Risk" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1110,8 +2095,26 @@
         }
       }
     },
-    "Email (Personal, University or Work)" : {},
-    "Email address" : {},
+    "Email (Personal, University or Work)" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-post (privat, universitet eller arbete)"
+          }
+        }
+      }
+    },
+    "Email address" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-postadress"
+          }
+        }
+      }
+    },
     "Emergency Phone (+46 70 123 45 67)" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1197,28 +2200,56 @@
         }
       }
     },
-    "Enables 1-tap safe routing home from the map" : {},
-    "End Now" : {},
-    "End route" : {},
-    "English" : {
-      "extractionState" : "manual",
+    "Enables 1-tap safe routing home from the map" : {
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "English"
-          }
-        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Engelska"
+            "value" : "Aktiverar trygg rutt hem med ett tryck från kartan"
           }
         }
       }
     },
-    "Enter Guardian Code (e.g. HAVN-4829)" : {},
-    "Enter a Guardian code to track someone home" : {},
+    "End Now" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avsluta nu"
+          }
+        }
+      }
+    },
+    "End route" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avsluta rutt"
+          }
+        }
+      }
+    },
+    "Enter Guardian Code (e.g. HAVN-4829)" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ange delningskod (t.ex. HAVN-4829)"
+          }
+        }
+      }
+    },
+    "Enter a Guardian code to track someone home" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ange en delningskod för att följa någon hem"
+          }
+        }
+      }
+    },
     "Enter street address or intersection..." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1236,8 +2267,26 @@
         }
       }
     },
-    "Evening hours" : {},
-    "Everything you add here stays privately on this iPhone." : {},
+    "Evening hours" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kvällstid"
+          }
+        }
+      }
+    },
+    "Everything you add here stays privately on this iPhone." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allt du lägger till här stannar privat på den här iPhonen."
+          }
+        }
+      }
+    },
     "Explore live safety signals around you and toggle map layers whenever you need them." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1255,8 +2304,26 @@
         }
       }
     },
-    "Fastest" : {},
-    "Fastest option" : {},
+    "Fastest" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snabbaste"
+          }
+        }
+      }
+    },
+    "Fastest option" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snabbaste alternativet"
+          }
+        }
+      }
+    },
     "Feel safer on every walk. Live awareness combining Swedish Police data, community reports, and personal safety tools." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1274,7 +2341,16 @@
         }
       }
     },
-    "Filter by time window" : {},
+    "Filter by time window" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filtrera efter tidsfönster"
+          }
+        }
+      }
+    },
     "Find" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1292,8 +2368,26 @@
         }
       }
     },
-    "Finding the fastest safe way…" : {},
-    "First departure %@" : {},
+    "Finding the fastest safe way…" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hittar den snabbaste trygga vägen…"
+          }
+        }
+      }
+    },
+    "First departure %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Första avgång %@"
+          }
+        }
+      }
+    },
     "First departure: %@ → %@" : {
       "localizations" : {
         "en" : {
@@ -1301,17 +2395,95 @@
             "state" : "new",
             "value" : "First departure: %1$@ → %2$@"
           }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Första avgång: %1$@ → %2$@"
+          }
         }
       }
     },
-    "Follow a Friend's Live Walk" : {},
-    "Follow a Friend's Walk Live" : {},
-    "Follow a Live Walk" : {},
-    "Follow the green line on the map." : {},
-    "Following heading" : {},
-    "Following location" : {},
-    "Free" : {},
-    "Freshness" : {},
+    "Follow a Friend's Live Walk" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Följ en väns promenad live"
+          }
+        }
+      }
+    },
+    "Follow a Friend's Walk Live" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Följ en väns promenad live"
+          }
+        }
+      }
+    },
+    "Follow a Live Walk" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Följ en live-promenad"
+          }
+        }
+      }
+    },
+    "Follow the green line on the map." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Följ den gröna linjen på kartan."
+          }
+        }
+      }
+    },
+    "Following heading" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Följer riktning"
+          }
+        }
+      }
+    },
+    "Following location" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Följer plats"
+          }
+        }
+      }
+    },
+    "Free" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gratis"
+          }
+        }
+      }
+    },
+    "Freshness" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualitet"
+          }
+        }
+      }
+    },
     "From %@ at %@" : {
       "localizations" : {
         "en" : {
@@ -1319,13 +2491,55 @@
             "state" : "new",
             "value" : "From %1$@ at %2$@"
           }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Från %1$@ kl. %2$@"
+          }
         }
       }
     },
-    "From my location" : {},
-    "From: my location or a place" : {},
-    "Full Guardian companion & cloud backup" : {},
-    "GPS broadcast %@ ago" : {},
+    "From my location" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Från min plats"
+          }
+        }
+      }
+    },
+    "From: my location or a place" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Från: min plats eller en adress"
+          }
+        }
+      }
+    },
+    "Full Guardian companion & cloud backup" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fullt Gå med mig-stöd & molnsäkerhetskopia"
+          }
+        }
+      }
+    },
+    "GPS broadcast %@ ago" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPS-position %@ sedan"
+          }
+        }
+      }
+    },
     "GPS location not available. Defaulting to Central Stockholm." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1343,8 +2557,26 @@
         }
       }
     },
-    "GUARDIAN SHARE CODE" : {},
-    "Generates a unique live tracking code and broadcasts your real-time GPS coordinates so trusted contacts can follow your walk." : {},
+    "GUARDIAN SHARE CODE" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DELNINGSKOD"
+          }
+        }
+      }
+    },
+    "Generates a unique live tracking code and broadcasts your real-time GPS coordinates so trusted contacts can follow your walk." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skapar en unik spårningskod och delar din GPS-position i realtid så att trygga kontakter kan följa din promenad."
+          }
+        }
+      }
+    },
     "Get notified before walking into a recently reported incident zone." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1362,12 +2594,66 @@
         }
       }
     },
-    "Get off at" : {},
-    "Get on at" : {},
-    "Get the fastest walking route there that avoids recent reported dangers." : {},
-    "Guardian" : {},
-    "Guardian code: %@" : {},
-    "Guest Mode" : {},
+    "Get off at" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliv av vid"
+          }
+        }
+      }
+    },
+    "Get on at" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliv på vid"
+          }
+        }
+      }
+    },
+    "Get the fastest walking route there that avoids recent reported dangers." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Få den snabbaste gångrutten dit som undviker nyligen rapporterade faror."
+          }
+        }
+      }
+    },
+    "Guardian" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Följare"
+          }
+        }
+      }
+    },
+    "Guardian code: %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delningskod: %@"
+          }
+        }
+      }
+    },
+    "Guest Mode" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gästläge"
+          }
+        }
+      }
+    },
     "Hands-Free Voice Note" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1402,10 +2688,46 @@
         }
       }
     },
-    "Havn Plus" : {},
-    "Havn Plus & Campus Access" : {},
-    "Havn Plus is Active" : {},
-    "Heading to %@" : {},
+    "Havn Plus" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Havn Plus"
+          }
+        }
+      }
+    },
+    "Havn Plus & Campus Access" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Havn Plus & campusåtkomst"
+          }
+        }
+      }
+    },
+    "Havn Plus is Active" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Havn Plus är aktivt"
+          }
+        }
+      }
+    },
+    "Heading to %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På väg till %@"
+          }
+        }
+      }
+    },
     "Help & Guide" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1423,7 +2745,16 @@
         }
       }
     },
-    "Hide stops" : {},
+    "Hide stops" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dölj hållplatser"
+          }
+        }
+      }
+    },
     "High Danger" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1441,8 +2772,26 @@
         }
       }
     },
-    "Historical" : {},
-    "Home" : {},
+    "Historical" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Historisk"
+          }
+        }
+      }
+    },
+    "Home" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hem"
+          }
+        }
+      }
+    },
     "Home & Trusted Contacts" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1460,9 +2809,36 @@
         }
       }
     },
-    "Home, temporary home, saved places, and trusted contacts will be deleted from this phone." : {},
-    "Hours" : {},
-    "How Careful" : {},
+    "Home, temporary home, saved places, and trusted contacts will be deleted from this phone." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hem, tillfälligt hem, sparade platser och trygga kontakter kommer att tas bort från den här telefonen."
+          }
+        }
+      }
+    },
+    "Hours" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppettider"
+          }
+        }
+      }
+    },
+    "How Careful" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Försiktighetsnivå"
+          }
+        }
+      }
+    },
     "I'm Safe" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1497,14 +2873,86 @@
         }
       }
     },
-    "If you don't confirm you are safe before the timer expires, an audible alarm sounds and an SOS message with your GPS coordinates can be sent to your trusted contact." : {},
-    "Ignored" : {},
-    "Ignored Dangers" : {},
-    "Immediately" : {},
-    "Immediately triggers an incoming safety phone call screen in Havn." : {},
-    "In 10 seconds" : {},
-    "In 30 seconds" : {},
-    "In an emergency, call 112." : {},
+    "If you don't confirm you are safe before the timer expires, an audible alarm sounds and an SOS message with your GPS coordinates can be sent to your trusted contact." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Om du inte bekräftar att du är trygg innan timern går ut ljuder ett larm och ett SOS-meddelande med dina GPS-koordinater kan skickas till din trygga kontakt."
+          }
+        }
+      }
+    },
+    "Ignored" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorerad"
+          }
+        }
+      }
+    },
+    "Ignored Dangers" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorerade faror"
+          }
+        }
+      }
+    },
+    "Immediately" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omedelbart"
+          }
+        }
+      }
+    },
+    "Immediately triggers an incoming safety phone call screen in Havn." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visar omedelbart en inkommande trygghetssamtalsskärm i Havn."
+          }
+        }
+      }
+    },
+    "In 10 seconds" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Om 10 sekunder"
+          }
+        }
+      }
+    },
+    "In 30 seconds" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Om 30 sekunder"
+          }
+        }
+      }
+    },
+    "In an emergency, call 112." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vid nödsituation, ring 112."
+          }
+        }
+      }
+    },
     "In an immediate emergency, always call 112." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1556,7 +3004,16 @@
         }
       }
     },
-    "Incident Recency" : {},
+    "Incident Recency" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Händelsens aktualitet"
+          }
+        }
+      }
+    },
     "Incident Source" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1591,12 +3048,66 @@
         }
       }
     },
-    "Included with Havn Plus & Partner Licenses" : {},
-    "Includes voice memo" : {},
-    "Incoming Call • Mobile" : {},
-    "Incoming call in %llds..." : {},
-    "Is this hazard or person still an active concern in this area?" : {},
-    "It's over — ignore for me" : {},
+    "Included with Havn Plus & Partner Licenses" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingår i Havn Plus & partnerlicenser"
+          }
+        }
+      }
+    },
+    "Includes voice memo" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Innehåller röstmemo"
+          }
+        }
+      }
+    },
+    "Incoming Call • Mobile" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inkommande samtal • Mobil"
+          }
+        }
+      }
+    },
+    "Incoming call in %llds..." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inkommande samtal om %lld s..."
+          }
+        }
+      }
+    },
+    "Is this hazard or person still an active concern in this area?" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Är denna fara eller person fortfarande aktuell i området?"
+          }
+        }
+      }
+    },
+    "It's over — ignore for me" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det är över — ignorera för mig"
+          }
+        }
+      }
+    },
     "Keep loved ones updated, exit uncomfortable moments quietly, or alert the community fast." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1614,30 +3125,66 @@
         }
       }
     },
-    "Keep your membership and verified status across iPhone and future devices." : {},
-    "LAST GPS UPDATE" : {},
-    "Language" : {
-      "extractionState" : "manual",
+    "Keep your membership and verified status across iPhone and future devices." : {
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Language"
-          }
-        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Språk"
+            "value" : "Behåll ditt medlemskap och din verifierade status på iPhone och framtida enheter."
           }
         }
       }
     },
-    "Language, shake trigger, ignored dangers & data" : {},
-    "Last departure %@" : {},
-    "Live \"Walk With Me\" Guardian Sharing" : {},
-    "Live Guardian Sharing Active" : {},
-    "Live Guardian Tracking • %@" : {},
+    "LAST GPS UPDATE" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SENASTE GPS-UPPDATERING"
+          }
+        }
+      }
+    },
+    "Last departure %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sista avgång %@"
+          }
+        }
+      }
+    },
+    "Live \"Walk With Me\" Guardian Sharing" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live-delning med \"Gå med mig\""
+          }
+        }
+      }
+    },
+    "Live Guardian Sharing Active" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live-delning aktiv"
+          }
+        }
+      }
+    },
+    "Live Guardian Tracking • %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Livespårning • %@"
+          }
+        }
+      }
+    },
     "Live SL Transit & Alerts" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1655,8 +3202,26 @@
         }
       }
     },
-    "Live broadcast active" : {},
-    "Live departures from SL. Updated %@." : {},
+    "Live broadcast active" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live-delning aktiv"
+          }
+        }
+      }
+    },
+    "Live departures from SL. Updated %@." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avgångar i realtid från SL. Uppdaterad %@."
+          }
+        }
+      }
+    },
     "Live police events, crowdsourced alerts, and transit safety updates in one place." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1674,8 +3239,26 @@
         }
       }
     },
-    "Locating street…" : {},
-    "Location" : {},
+    "Locating street…" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Söker gatuadress…"
+          }
+        }
+      }
+    },
+    "Location" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plats"
+          }
+        }
+      }
+    },
     "Location Access" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1710,10 +3293,46 @@
         }
       }
     },
-    "Longer detours to keep well away from any reported danger." : {},
-    "Make Primary for Safety Timer" : {},
-    "Manage Membership" : {},
-    "Managed in My Page. Used to pre-fill a Walk With Me invitation or emergency SOS message with your live coordinates." : {},
+    "Longer detours to keep well away from any reported danger." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Längre omvägar för att hålla gott avstånd från alla rapporterade faror."
+          }
+        }
+      }
+    },
+    "Make Primary for Safety Timer" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gör till primär för trygghetstimer"
+          }
+        }
+      }
+    },
+    "Manage Membership" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hantera medlemskap"
+          }
+        }
+      }
+    },
+    "Managed in My Page. Used to pre-fill a Walk With Me invitation or emergency SOS message with your live coordinates." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hanteras på Min sida. Används för att förifylla en Gå med mig-inbjudan eller ett SOS-meddelande med din live-position."
+          }
+        }
+      }
+    },
     "Map" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1731,19 +3350,136 @@
         }
       }
     },
-    "Map Alerts & Freshness" : {},
-    "Map Layers & Filters" : {},
-    "Map Layers and Filters" : {},
-    "Map Style" : {},
-    "Membership & Access" : {},
-    "Message" : {},
-    "Message Guardians" : {},
-    "Method" : {},
-    "My Page" : {},
-    "My Places" : {},
-    "My location" : {},
-    "My places" : {},
-    "Name" : {},
+    "Map Alerts & Freshness" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartlarm & aktualitet"
+          }
+        }
+      }
+    },
+    "Map Layers & Filters" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartlager & filter"
+          }
+        }
+      }
+    },
+    "Map Layers and Filters" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartlager och filter"
+          }
+        }
+      }
+    },
+    "Map Style" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartstil"
+          }
+        }
+      }
+    },
+    "Membership & Access" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medlemskap & åtkomst"
+          }
+        }
+      }
+    },
+    "Message" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meddelande"
+          }
+        }
+      }
+    },
+    "Message Guardians" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meddela följare"
+          }
+        }
+      }
+    },
+    "Method" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metod"
+          }
+        }
+      }
+    },
+    "My Page" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Min sida"
+          }
+        }
+      }
+    },
+    "My Places" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mina platser"
+          }
+        }
+      }
+    },
+    "My location" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Min plats"
+          }
+        }
+      }
+    },
+    "My places" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mina platser"
+          }
+        }
+      }
+    },
+    "Name" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Namn"
+          }
+        }
+      }
+    },
     "Nearby" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1761,10 +3497,46 @@
         }
       }
     },
-    "New Contact" : {},
-    "New danger on your route" : {},
-    "New to Havn? Create an Account" : {},
-    "Next departure %@" : {},
+    "New Contact" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ny kontakt"
+          }
+        }
+      }
+    },
+    "New danger on your route" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ny fara längs din rutt"
+          }
+        }
+      }
+    },
+    "New to Havn? Create an Account" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ny i Havn? Skapa ett konto"
+          }
+        }
+      }
+    },
+    "Next departure %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nästa avgång %@"
+          }
+        }
+      }
+    },
     "No Community Reports" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1816,7 +3588,16 @@
         }
       }
     },
-    "No active police incidents in this area for the selected time window." : {},
+    "No active police incidents in this area for the selected time window." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inga aktiva polishändelser i området under valt tidsfönster."
+          }
+        }
+      }
+    },
     "No active police incidents in this area." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1851,8 +3632,26 @@
         }
       }
     },
-    "No changes" : {},
-    "No community incidents reported in the selected time window." : {},
+    "No changes" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inga byten"
+          }
+        }
+      }
+    },
+    "No community incidents reported in the selected time window." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inga händelser rapporterade av allmänheten under valt tidsfönster."
+          }
+        }
+      }
+    },
     "No community incidents reported yet." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1870,7 +3669,16 @@
         }
       }
     },
-    "No departures right now" : {},
+    "No departures right now" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inga avgångar just nu"
+          }
+        }
+      }
+    },
     "No location found for this address." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1888,15 +3696,96 @@
         }
       }
     },
-    "No reported dangers on the way" : {},
-    "No service" : {},
-    "No upcoming departures found" : {},
-    "Not centered" : {},
-    "Now" : {},
-    "OK" : {},
-    "Official Polisen.se incidents nearby" : {},
-    "Older incidents fade automatically to keep active danger signals prominent." : {},
-    "Older than 24h" : {},
+    "No reported dangers on the way" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inga rapporterade faror längs vägen"
+          }
+        }
+      }
+    },
+    "No service" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen trafik"
+          }
+        }
+      }
+    },
+    "No upcoming departures found" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inga kommande avgångar hittades"
+          }
+        }
+      }
+    },
+    "Not centered" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inte centrerad"
+          }
+        }
+      }
+    },
+    "Now" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nu"
+          }
+        }
+      }
+    },
+    "OK" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
+    "Official Polisen.se incidents nearby" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Officiella händelser från Polisen.se i närheten"
+          }
+        }
+      }
+    },
+    "Older incidents fade automatically to keep active danger signals prominent." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Äldre händelser tonas ned automatiskt så att aktiva faror syns tydligast."
+          }
+        }
+      }
+    },
+    "Older than 24h" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Äldre än 24 h"
+          }
+        }
+      }
+    },
     "One-Tap Route Home" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1914,10 +3803,46 @@
         }
       }
     },
-    "Only hides the warning for you. Everyone else still sees it." : {},
-    "Only small detours around recent, serious dangers." : {},
-    "Open 24/7 • Staffed" : {},
-    "Open Location in Apple Maps" : {},
+    "Only hides the warning for you. Everyone else still sees it." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Döljer bara varningen för dig. Alla andra ser den fortfarande."
+          }
+        }
+      }
+    },
+    "Only small detours around recent, serious dangers." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bara små omvägar kring nya, allvarliga faror."
+          }
+        }
+      }
+    },
+    "Open 24/7 • Staffed" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppet dygnet runt • Bemannat"
+          }
+        }
+      }
+    },
+    "Open Location in Apple Maps" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna plats i Apple Kartor"
+          }
+        }
+      }
+    },
     "Open Report Alert" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1935,12 +3860,66 @@
         }
       }
     },
-    "Open app" : {},
-    "Open in Apple Maps" : {},
-    "Opens Havn directly to the Report Safety Alert screen with your current location." : {},
-    "Optional Account — Always Free Core Safety" : {},
-    "Options" : {},
-    "Or enter custom name..." : {},
+    "Open app" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna app"
+          }
+        }
+      }
+    },
+    "Open in Apple Maps" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna i Apple Kartor"
+          }
+        }
+      }
+    },
+    "Opens Havn directly to the Report Safety Alert screen with your current location." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppnar Havn direkt till skärmen Rapportera fara med din nuvarande plats."
+          }
+        }
+      }
+    },
+    "Optional Account — Always Free Core Safety" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valfritt konto — Grundläggande trygghet alltid gratis"
+          }
+        }
+      }
+    },
+    "Options" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alternativ"
+          }
+        }
+      }
+    },
+    "Or enter custom name..." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eller ange eget namn..."
+          }
+        }
+      }
+    },
     "Other Safety Concern" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1958,12 +3937,66 @@
         }
       }
     },
-    "POLISEN" : {},
-    "Partner License" : {},
-    "Passes %lld reported danger(s), no faster safe way found" : {},
-    "Password (min 6 characters)" : {},
-    "Personal Plans (App Store)" : {},
-    "Personal Safety" : {},
+    "POLISEN" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "POLISEN"
+          }
+        }
+      }
+    },
+    "Partner License" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partnerlicens"
+          }
+        }
+      }
+    },
+    "Passes %lld reported danger(s), no faster safe way found" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passerar %lld rapporterad(e) fara(or), ingen snabbare trygg väg hittades"
+          }
+        }
+      }
+    },
+    "Password (min 6 characters)" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lösenord (minst 6 tecken)"
+          }
+        }
+      }
+    },
+    "Personal Plans (App Store)" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personliga abonnemang (App Store)"
+          }
+        }
+      }
+    },
+    "Personal Safety" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personlig trygghet"
+          }
+        }
+      }
+    },
     "Physical Assault / Fight" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1981,9 +4014,36 @@
         }
       }
     },
-    "Pick a category and tap Submit Alert below. Adding extra details is optional." : {},
-    "Pick a start point from the list, or choose My location." : {},
-    "Pickup location" : {},
+    "Pick a category and tap Submit Alert below. Adding extra details is optional." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Välj en kategori och tryck på Skicka trygghetslarm nedan. Extra detaljer är valfritt."
+          }
+        }
+      }
+    },
+    "Pick a start point from the list, or choose My location." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Välj en startpunkt i listan eller välj Min plats."
+          }
+        }
+      }
+    },
+    "Pickup location" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upphämtningsplats"
+          }
+        }
+      }
+    },
     "Pin hazards in seconds—even hands-free with an optional voice memo." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1996,13 +4056,31 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Markera en fara på några sekunder – även handsfree med ett valfritt röstmemon."
+            "value" : "Markera en fara på några sekunder – även handsfree med ett valfritt röstmemo."
           }
         }
       }
     },
-    "Place" : {},
-    "Plan a walking or transit route that avoids recent reported dangers" : {},
+    "Place" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plats"
+          }
+        }
+      }
+    },
+    "Plan a walking or transit route that avoids recent reported dangers" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planera en gång- eller kollektivtrafikrutt som undviker nyligen rapporterade faror"
+          }
+        }
+      }
+    },
     "Plan walking and SL public transport routes designed to steer clear of active hazards." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2020,9 +4098,36 @@
         }
       }
     },
-    "Platform %@" : {},
-    "Play voice memo" : {},
-    "Play voice memo preview" : {},
+    "Platform %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läge %@"
+          }
+        }
+      }
+    },
+    "Play voice memo" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spela upp röstmemo"
+          }
+        }
+      }
+    },
+    "Play voice memo preview" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Förhandslyssna på röstmemo"
+          }
+        }
+      }
+    },
     "Police" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2057,8 +4162,26 @@
         }
       }
     },
-    "Police Report" : {},
-    "Police Report Details" : {},
+    "Police Report" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Polisrapport"
+          }
+        }
+      }
+    },
+    "Police Report Details" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detaljer om polisrapport"
+          }
+        }
+      }
+    },
     "Polisen (Officiell)" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2127,9 +4250,36 @@
         }
       }
     },
-    "Primary" : {},
-    "Primary Safety Timer Contact" : {},
-    "Privacy & Device Data" : {},
+    "Primary" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primär"
+          }
+        }
+      }
+    },
+    "Primary Safety Timer Contact" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primär kontakt för trygghetstimer"
+          }
+        }
+      }
+    },
+    "Privacy & Device Data" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Integritet & enhetsdata"
+          }
+        }
+      }
+    },
     "Privacy-First by Design" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2147,10 +4297,46 @@
         }
       }
     },
-    "Public Transit Stops" : {},
-    "Public transport" : {},
-    "Published" : {},
-    "Purge Expired Incidents?" : {},
+    "Public Transit Stops" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hållplatser i kollektivtrafiken"
+          }
+        }
+      }
+    },
+    "Public transport" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kollektivtrafik"
+          }
+        }
+      }
+    },
+    "Published" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Publicerad"
+          }
+        }
+      }
+    },
+    "Purge Expired Incidents?" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rensa utgångna incidenter?"
+          }
+        }
+      }
+    },
     "Quick Anonymous Reporting" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2168,8 +4354,26 @@
         }
       }
     },
-    "Quick Sign In" : {},
-    "Quick Triggers" : {},
+    "Quick Sign In" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snabbinloggning"
+          }
+        }
+      }
+    },
+    "Quick Triggers" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snabbkommandon"
+          }
+        }
+      }
+    },
     "Ready" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2204,7 +4408,16 @@
         }
       }
     },
-    "Recent" : {},
+    "Recent" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nyligen"
+          }
+        }
+      }
+    },
     "Record" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2251,14 +4464,41 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spelar in röstmemon..."
+            "value" : "Spelar in röstmemo..."
           }
         }
       }
     },
-    "Redeem" : {},
-    "Refresh Alerts Now" : {},
-    "Refresh walk status" : {},
+    "Redeem" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lös in"
+          }
+        }
+      }
+    },
+    "Refresh Alerts Now" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uppdatera larm nu"
+          }
+        }
+      }
+    },
+    "Refresh walk status" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uppdatera promenadstatus"
+          }
+        }
+      }
+    },
     "Remaining" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2276,14 +4516,86 @@
         }
       }
     },
-    "Remind Me" : {},
-    "Remove" : {},
-    "Remove All" : {},
-    "Remove All Places & Contacts" : {},
-    "Remove Contact" : {},
-    "Remove Organization License" : {},
-    "Remove all your places and contacts?" : {},
-    "Renews or expires %@." : {},
+    "Remind Me" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Påminn mig"
+          }
+        }
+      }
+    },
+    "Remove" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta bort"
+          }
+        }
+      }
+    },
+    "Remove All" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta bort allt"
+          }
+        }
+      }
+    },
+    "Remove All Places & Contacts" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta bort alla platser & kontakter"
+          }
+        }
+      }
+    },
+    "Remove Contact" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta bort kontakt"
+          }
+        }
+      }
+    },
+    "Remove Organization License" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta bort organisationslicens"
+          }
+        }
+      }
+    },
+    "Remove all your places and contacts?" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta bort alla dina platser och kontakter?"
+          }
+        }
+      }
+    },
+    "Renews or expires %@." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Förnyas eller löper ut %@."
+          }
+        }
+      }
+    },
     "Replay Welcome Tutorial" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2301,7 +4613,16 @@
         }
       }
     },
-    "Report Anonymously" : {},
+    "Report Anonymously" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rapportera anonymt"
+          }
+        }
+      }
+    },
     "Report Danger" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2336,7 +4657,16 @@
         }
       }
     },
-    "Report Safety Incident" : {},
+    "Report Safety Incident" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rapportera säkerhetsincident"
+          }
+        }
+      }
+    },
     "Report Source" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2354,15 +4684,96 @@
         }
       }
     },
-    "Report as Verified Member (%@)" : {},
-    "Report danger" : {},
-    "Reporter Identity" : {},
-    "Rerouted around a new danger" : {},
-    "Restore All Ignored Dangers" : {},
-    "Restore Purchases" : {},
-    "Ride apps" : {},
-    "Route alerts notify you when a new danger appears along your path and Havn finds a safer detour." : {},
-    "Running" : {},
+    "Report as Verified Member (%@)" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rapportera som verifierad medlem (%@)"
+          }
+        }
+      }
+    },
+    "Report danger" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rapportera fara"
+          }
+        }
+      }
+    },
+    "Reporter Identity" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rapportörens identitet"
+          }
+        }
+      }
+    },
+    "Rerouted around a new danger" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omdirigerad runt en ny fara"
+          }
+        }
+      }
+    },
+    "Restore All Ignored Dangers" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Återställ alla ignorerade faror"
+          }
+        }
+      }
+    },
+    "Restore Purchases" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Återställ köp"
+          }
+        }
+      }
+    },
+    "Ride apps" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taxiappar"
+          }
+        }
+      }
+    },
+    "Route alerts notify you when a new danger appears along your path and Havn finds a safer detour." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruttvarningar meddelar dig när en ny fara dyker upp längs din väg och Havn hittar en tryggare omväg."
+          }
+        }
+      }
+    },
+    "Running" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trafikeras"
+          }
+        }
+      }
+    },
     "SAFETY ALERT AHEAD" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2380,7 +4791,16 @@
         }
       }
     },
-    "SL Safety Alert" : {},
+    "SL Safety Alert" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SL trygghetsvarning"
+          }
+        }
+      }
+    },
     "SL alert at %@: %@" : {
       "localizations" : {
         "en" : {
@@ -2388,14 +4808,65 @@
             "state" : "new",
             "value" : "SL alert at %1$@: %2$@"
           }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SL-varning vid %1$@: %2$@"
+          }
         }
       }
     },
-    "SL has no upcoming departures listed for this stop." : {},
-    "SL traffic information" : {},
-    "SOS • Timer Expired" : {},
-    "Safe Haven" : {},
-    "Safe Havens" : {},
+    "SL has no upcoming departures listed for this stop." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SL har inga kommande avgångar listade för den här hållplatsen."
+          }
+        }
+      }
+    },
+    "SL traffic information" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SL trafikinformation"
+          }
+        }
+      }
+    },
+    "SOS • Timer Expired" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOS • Timern har gått ut"
+          }
+        }
+      }
+    },
+    "Safe Haven" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trygg plats"
+          }
+        }
+      }
+    },
+    "Safe Havens" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trygga platser"
+          }
+        }
+      }
+    },
     "Safe Havens (Trygga platser)" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2413,16 +4884,106 @@
         }
       }
     },
-    "Safe Route" : {},
-    "Safe Route Here" : {},
-    "Safe Routes" : {},
-    "Safe Routes & Alerts" : {},
-    "Safe route" : {},
-    "Safe route to" : {},
-    "Safe route to stop" : {},
-    "Safe routes always avoid active dangers from the last 24 hours regardless of map filters." : {},
-    "Safe route…" : {},
-    "Safest fast" : {},
+    "Safe Route" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trygg rutt"
+          }
+        }
+      }
+    },
+    "Safe Route Here" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trygg rutt hit"
+          }
+        }
+      }
+    },
+    "Safe Routes" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trygga rutter"
+          }
+        }
+      }
+    },
+    "Safe Routes & Alerts" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trygga rutter & varningar"
+          }
+        }
+      }
+    },
+    "Safe route" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trygg rutt"
+          }
+        }
+      }
+    },
+    "Safe route to" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trygg rutt till"
+          }
+        }
+      }
+    },
+    "Safe route to stop" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trygg rutt till hållplats"
+          }
+        }
+      }
+    },
+    "Safe routes always avoid active dangers from the last 24 hours regardless of map filters." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trygga rutter undviker alltid aktiva faror från de senaste 24 timmarna oavsett kartfilter."
+          }
+        }
+      }
+    },
+    "Safe route…" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trygg rutt…"
+          }
+        }
+      }
+    },
+    "Safest fast" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snabbaste trygga"
+          }
+        }
+      }
+    },
     "Safety & Quick Triggers" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2440,7 +5001,16 @@
         }
       }
     },
-    "Safety & Settings" : {},
+    "Safety & Settings" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trygghet & inställningar"
+          }
+        }
+      }
+    },
     "Safety Actions" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2458,7 +5028,16 @@
         }
       }
     },
-    "Safety Advice" : {},
+    "Safety Advice" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Säkerhetsråd"
+          }
+        }
+      }
+    },
     "Safety Advisory & Details" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2527,7 +5106,16 @@
         }
       }
     },
-    "Safety Setup" : {},
+    "Safety Setup" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trygghetsinställning"
+          }
+        }
+      }
+    },
     "Safety Timer Expired!" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2545,8 +5133,26 @@
         }
       }
     },
-    "Safety Tools" : {},
-    "Safety Tools (Timer Active)" : {},
+    "Safety Tools" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trygghetsverktyg"
+          }
+        }
+      }
+    },
+    "Safety Tools (Timer Active)" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trygghetsverktyg (timer aktiv)"
+          }
+        }
+      }
+    },
     "Safety Walk Active" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2598,9 +5204,36 @@
         }
       }
     },
-    "Satellite" : {},
-    "Save" : {},
-    "Save a Place" : {},
+    "Satellite" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satellit"
+          }
+        }
+      }
+    },
+    "Save" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spara"
+          }
+        }
+      }
+    },
+    "Save a Place" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spara en plats"
+          }
+        }
+      }
+    },
     "Save your Home or Temporary Home in My Page for instant safe navigation from the map." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2618,8 +5251,26 @@
         }
       }
     },
-    "Saved" : {},
-    "Schedule Call (%llds)" : {},
+    "Saved" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sparad"
+          }
+        }
+      }
+    },
+    "Schedule Call (%llds)" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schemalägg samtal (%lld s)"
+          }
+        }
+      }
+    },
     "Schedule a realistic incoming call or shake your phone for instant hands-free help." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2637,7 +5288,16 @@
         }
       }
     },
-    "Search address or place" : {},
+    "Search address or place" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sök adress eller plats"
+          }
+        }
+      }
+    },
     "Search alerts, categories, advice..." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2655,7 +5315,16 @@
         }
       }
     },
-    "Securely back up incident voice recordings in the cloud." : {},
+    "Securely back up incident voice recordings in the cloud." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Säkerhetskopiera röstinspelningar från incidenter säkert i molnet."
+          }
+        }
+      }
+    },
     "See What's Happening Nearby" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2690,7 +5359,16 @@
         }
       }
     },
-    "Send One-Time Code" : {},
+    "Send One-Time Code" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skicka engångskod"
+          }
+        }
+      }
+    },
     "Send SOS SMS to %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2708,8 +5386,26 @@
         }
       }
     },
-    "Send a new code" : {},
-    "Set Home" : {},
+    "Send a new code" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skicka en ny kod"
+          }
+        }
+      }
+    },
+    "Set Home" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ange hem"
+          }
+        }
+      }
+    },
     "Set Up" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2761,7 +5457,16 @@
         }
       }
     },
-    "Set Your Home Address" : {},
+    "Set Your Home Address" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ange din hemadress"
+          }
+        }
+      }
+    },
     "Settings" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2796,8 +5501,36 @@
         }
       }
     },
-    "Share" : {},
-    "Share Live Walk with Guardians" : {},
+    "Shake trigger, ignored dangers & data" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skakfunktion, ignorerade faror & data"
+          }
+        }
+      }
+    },
+    "Share" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dela"
+          }
+        }
+      }
+    },
+    "Share Live Walk with Guardians" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dela promenad live med följare"
+          }
+        }
+      }
+    },
     "Share your live walk with a Guardian code and disarm safely when you arrive." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2815,16 +5548,106 @@
         }
       }
     },
-    "Short summary (optional)" : {},
-    "Show Incidents From" : {},
-    "Shows departures" : {},
-    "Sign In" : {},
-    "Sign In or Create Account" : {},
-    "Sign In to Havn" : {},
-    "Sign Out" : {},
-    "Sign in to sync Havn Plus across devices, unlock a university or workplace license automatically, and earn a Verified Reporter badge." : {},
-    "Sign in to sync membership & verify reports" : {},
-    "Signed in as" : {},
+    "Short summary (optional)" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kort sammanfattning (valfritt)"
+          }
+        }
+      }
+    },
+    "Show Incidents From" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visa incidenter från"
+          }
+        }
+      }
+    },
+    "Shows departures" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visar avgångar"
+          }
+        }
+      }
+    },
+    "Sign In" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logga in"
+          }
+        }
+      }
+    },
+    "Sign In or Create Account" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logga in eller skapa konto"
+          }
+        }
+      }
+    },
+    "Sign In to Havn" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logga in på Havn"
+          }
+        }
+      }
+    },
+    "Sign Out" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logga ut"
+          }
+        }
+      }
+    },
+    "Sign in to sync Havn Plus across devices, unlock a university or workplace license automatically, and earn a Verified Reporter badge." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logga in för att synka Havn Plus mellan enheter, låsa upp en universitets- eller arbetsplatslicens automatiskt och få märket Verifierad rapportör."
+          }
+        }
+      }
+    },
+    "Sign in to sync membership & verify reports" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logga in för att synka medlemskap & verifiera rapporter"
+          }
+        }
+      }
+    },
+    "Signed in as" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inloggad som"
+          }
+        }
+      }
+    },
     "Skip" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2842,8 +5665,26 @@
         }
       }
     },
-    "Source" : {},
-    "Sponsored by your university or employer" : {},
+    "Source" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Källa"
+          }
+        }
+      }
+    },
+    "Sponsored by your university or employer" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sponsrad av ditt universitet eller din arbetsgivare"
+          }
+        }
+      }
+    },
     "Spot nearby 24/7 open stores, pharmacies, police stations, and staffed transit hubs." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2861,12 +5702,66 @@
         }
       }
     },
-    "Staffed 24/7 spots & shelters" : {},
-    "Standard" : {},
-    "Start" : {},
-    "Start %@" : {},
-    "Start %lld-Min Live Walk" : {},
-    "Start %lld-Min Safety Timer" : {},
+    "Staffed 24/7 spots & shelters" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bemannade platser öppna dygnet runt"
+          }
+        }
+      }
+    },
+    "Standard" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standard"
+          }
+        }
+      }
+    },
+    "Start" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starta"
+          }
+        }
+      }
+    },
+    "Start %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starta %@"
+          }
+        }
+      }
+    },
+    "Start %lld-Min Live Walk" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starta %lld-min live-promenad"
+          }
+        }
+      }
+    },
+    "Start %lld-Min Safety Timer" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starta %lld-min trygghetstimer"
+          }
+        }
+      }
+    },
     "Start %lld-Minute Safety Timer" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2884,7 +5779,16 @@
         }
       }
     },
-    "Start 20-Minute Safety Timer" : {},
+    "Start 20-Minute Safety Timer" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starta 20-minuters trygghetstimer"
+          }
+        }
+      }
+    },
     "Start 20m Safety Timer" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2919,11 +5823,56 @@
         }
       }
     },
-    "Start Safety Timer" : {},
-    "Start With" : {},
-    "Start from my location" : {},
-    "Starts a 20-minute Safety Walk countdown timer with check-in reminders." : {},
-    "Staying somewhere else tonight? Add a temporary home and \"Home\" on the map routes there until it ends." : {},
+    "Start Safety Timer" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starta trygghetstimer"
+          }
+        }
+      }
+    },
+    "Start With" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Börja med"
+          }
+        }
+      }
+    },
+    "Start from my location" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starta från min plats"
+          }
+        }
+      }
+    },
+    "Starts a 20-minute Safety Walk countdown timer with check-in reminders." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Startar en 20-minuters trygghetstimer med påminnelser om incheckning."
+          }
+        }
+      }
+    },
+    "Staying somewhere else tonight? Add a temporary home and \"Home\" on the map routes there until it ends." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sover du någon annanstans inatt? Lägg till ett tillfälligt hem så leder \"Hem\" på kartan dit tills tiden går ut."
+          }
+        }
+      }
+    },
     "Step %lld of %lld" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2941,9 +5890,36 @@
         }
       }
     },
-    "Steps" : {},
-    "Still an Issue" : {},
-    "Stockholm area" : {},
+    "Steps" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steg"
+          }
+        }
+      }
+    },
+    "Still an Issue" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fortfarande aktuellt"
+          }
+        }
+      }
+    },
+    "Stockholm area" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stockholmsområdet"
+          }
+        }
+      }
+    },
     "Stop Recording" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2961,11 +5937,56 @@
         }
       }
     },
-    "Stop voice memo" : {},
-    "Stop voice memo preview" : {},
-    "Stops & changes" : {},
-    "Stored Incidents" : {},
-    "Stream real-time GPS walks to trusted contacts with check-in deadlines." : {},
+    "Stop voice memo" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stoppa röstmemo"
+          }
+        }
+      }
+    },
+    "Stop voice memo preview" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stoppa förhandslyssning"
+          }
+        }
+      }
+    },
+    "Stops & changes" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hållplatser & byten"
+          }
+        }
+      }
+    },
+    "Stored Incidents" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lagrade incidenter"
+          }
+        }
+      }
+    },
+    "Stream real-time GPS walks to trusted contacts with check-in deadlines." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dela promenader med GPS i realtid till trygga kontakter med incheckningstider."
+          }
+        }
+      }
+    },
     "Streets appear clear or no alerts match your search." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2983,9 +6004,36 @@
         }
       }
     },
-    "Submit Safety Alert" : {},
-    "Subscriptions are billed via Apple ID and can be cancelled anytime in iOS Settings." : {},
-    "Subway" : {},
+    "Submit Safety Alert" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skicka trygghetslarm"
+          }
+        }
+      }
+    },
+    "Subscriptions are billed via Apple ID and can be cancelled anytime in iOS Settings." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prenumerationer debiteras via Apple-ID och kan avslutas när som helst i iOS-inställningarna."
+          }
+        }
+      }
+    },
+    "Subway" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tunnelbana"
+          }
+        }
+      }
+    },
     "Subway & Transit Danger" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3003,7 +6051,16 @@
         }
       }
     },
-    "Subway & commuter train departures" : {},
+    "Subway & commuter train departures" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avgångar för tunnelbana & pendeltåg"
+          }
+        }
+      }
+    },
     "Suspicious Loitering / Group" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3021,25 +6078,26 @@
         }
       }
     },
-    "Swedish" : {
-      "extractionState" : "manual",
+    "Swedish Police (Official)" : {
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Swedish"
-          }
-        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Svenska"
+            "value" : "Polisen (officiell)"
           }
         }
       }
     },
-    "Swedish Police (Official)" : {},
-    "Swedish Police Reports" : {},
+    "Swedish Police Reports" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rapporter från Polisen"
+          }
+        }
+      }
+    },
     "Switch to satellite map" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3091,9 +6149,36 @@
         }
       }
     },
-    "Take me home" : {},
-    "Take me home goes here until then. After that it goes to your normal home again." : {},
-    "Take me home to %@" : {},
+    "Take me home" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta mig hem"
+          }
+        }
+      }
+    },
+    "Take me home goes here until then. After that it goes to your normal home again." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta mig hem leder hit tills dess. Därefter leder den till ditt vanliga hem igen."
+          }
+        }
+      }
+    },
+    "Take me home to %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta mig hem till %@"
+          }
+        }
+      }
+    },
     "Take the Safer Path Home" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3111,12 +6196,66 @@
         }
       }
     },
-    "Taxi companies" : {},
-    "Tell the dispatcher this address when you call." : {},
-    "Temporary Home" : {},
-    "Temporary home" : {},
-    "This device can't place phone calls." : {},
-    "This will remove all reports older than 48 hours from your local storage." : {},
+    "Taxi companies" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taxibolag"
+          }
+        }
+      }
+    },
+    "Tell the dispatcher this address when you call." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uppge den här adressen för växeltelefonisten när du ringer."
+          }
+        }
+      }
+    },
+    "Temporary Home" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillfälligt hem"
+          }
+        }
+      }
+    },
+    "Temporary home" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillfälligt hem"
+          }
+        }
+      }
+    },
+    "This device can't place phone calls." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här enheten kan inte ringa telefonsamtal."
+          }
+        }
+      }
+    },
+    "This will remove all reports older than 48 hours from your local storage." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detta tar bort alla rapporter som är äldre än 48 timmar från din lokala lagring."
+          }
+        }
+      }
+    },
     "Threat Level" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3151,14 +6290,86 @@
         }
       }
     },
-    "Time Window" : {},
-    "Timing Delay" : {},
-    "To: address or place" : {},
-    "Track" : {},
-    "Tram & light rail" : {},
-    "Travel by" : {},
-    "Trigger Discreet Fake Call" : {},
-    "Triggers a realistic incoming call screen. When answered, a voice speaks through your earpiece so you appear to be in active conversation." : {},
+    "Time Window" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidsfönster"
+          }
+        }
+      }
+    },
+    "Timing Delay" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fördröjning"
+          }
+        }
+      }
+    },
+    "To: address or place" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Till: adress eller plats"
+          }
+        }
+      }
+    },
+    "Track" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Följ"
+          }
+        }
+      }
+    },
+    "Tram & light rail" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spårvagn & lokaltåg"
+          }
+        }
+      }
+    },
+    "Travel by" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Res med"
+          }
+        }
+      }
+    },
+    "Trigger Discreet Fake Call" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starta diskret fejksamtal"
+          }
+        }
+      }
+    },
+    "Triggers a realistic incoming call screen. When answered, a voice speaks through your earpiece so you appear to be in active conversation." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visar en verklighetstrogen skärm för inkommande samtal. När du svarar hörs en röst i högtalaren så att det verkar som om du pratar i telefon."
+          }
+        }
+      }
+    },
     "Trusted Contact Name (e.g. Emma)" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3176,7 +6387,16 @@
         }
       }
     },
-    "Trusted Contacts" : {},
+    "Trusted Contacts" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trygga kontakter"
+          }
+        }
+      }
+    },
     "Trusted Guardian Contact" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3194,8 +6414,26 @@
         }
       }
     },
-    "Type to start from another place" : {},
-    "University & Employer Access (B2B)" : {},
+    "Type to start from another place" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skriv för att starta från en annan plats"
+          }
+        }
+      }
+    },
+    "University & Employer Access (B2B)" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Universitets- & arbetsplatsåtkomst (B2B)"
+          }
+        }
+      }
+    },
     "Unknown distance" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3213,15 +6451,96 @@
         }
       }
     },
-    "Unlimited Discreet Fake Call Scenarios" : {},
-    "Unnamed Contact" : {},
-    "Until" : {},
-    "Until %@" : {},
-    "Upgrade to Havn Plus" : {},
-    "Use my current location" : {},
-    "Using a partner university or employer email (e.g. @student.uu.se or @ki.se) automatically unlocks your organization's license." : {},
-    "Verified Reporter" : {},
-    "Verified Reporter Badge & Cross-Device Sync" : {},
+    "Unlimited Discreet Fake Call Scenarios" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obegränsade scenarier för diskret fejksamtal"
+          }
+        }
+      }
+    },
+    "Unnamed Contact" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Namnlös kontakt"
+          }
+        }
+      }
+    },
+    "Until" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Till"
+          }
+        }
+      }
+    },
+    "Until %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Till %@"
+          }
+        }
+      }
+    },
+    "Upgrade to Havn Plus" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uppgradera till Havn Plus"
+          }
+        }
+      }
+    },
+    "Use my current location" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Använd min nuvarande plats"
+          }
+        }
+      }
+    },
+    "Using a partner university or employer email (e.g. @student.uu.se or @ki.se) automatically unlocks your organization's license." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Om du använder en e-postadress från ett partneruniversitet eller en arbetsgivare (t.ex. @student.uu.se eller @ki.se) låses din organisations licens upp automatiskt."
+          }
+        }
+      }
+    },
+    "Verified Reporter" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifierad rapportör"
+          }
+        }
+      }
+    },
+    "Verified Reporter Badge & Cross-Device Sync" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifierad rapportör & synk mellan enheter"
+          }
+        }
+      }
+    },
     "Verified Swedish Police reports alongside community pins. Confirm if still active or mark safe now." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3239,7 +6558,16 @@
         }
       }
     },
-    "Verify & Sign In" : {},
+    "Verify & Sign In" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifiera & logga in"
+          }
+        }
+      }
+    },
     "Version" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3274,7 +6602,16 @@
         }
       }
     },
-    "Visible Layers" : {},
+    "Visible Layers" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synliga lager"
+          }
+        }
+      }
+    },
     "Voice" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3304,13 +6641,31 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Röstmemon bifogat"
+            "value" : "Röstmemo bifogat"
           }
         }
       }
     },
-    "Voted" : {},
-    "Walk" : {},
+    "Voted" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Röstat"
+          }
+        }
+      }
+    },
+    "Walk" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gå"
+          }
+        }
+      }
+    },
     "Walk %lld min to %@" : {
       "localizations" : {
         "en" : {
@@ -3318,11 +6673,35 @@
             "state" : "new",
             "value" : "Walk %1$lld min to %2$@"
           }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gå %1$lld min till %2$@"
+          }
         }
       }
     },
-    "Walk Here (Apple Maps)" : {},
-    "Walk Not Found" : {},
+    "Walk Here (Apple Maps)" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gå hit (Apple Kartor)"
+          }
+        }
+      }
+    },
+    "Walk Not Found" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Promenad hittades inte"
+          }
+        }
+      }
+    },
     "Walk With Me & Safety Timer" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3340,15 +6719,96 @@
         }
       }
     },
-    "Walk With Me & Timer" : {},
-    "Walk With Me Live" : {},
-    "Walk With Me • Guardian Sharing" : {},
-    "Walk With Me • Live Guardian Sharing" : {},
-    "Walking Now" : {},
-    "Walking directions" : {},
-    "Warn Me Near Dangers" : {},
-    "Warn me about this again" : {},
-    "Warning Distance" : {},
+    "Walk With Me & Timer" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gå med mig & timer"
+          }
+        }
+      }
+    },
+    "Walk With Me Live" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gå med mig Live"
+          }
+        }
+      }
+    },
+    "Walk With Me • Guardian Sharing" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gå med mig • Live-delning"
+          }
+        }
+      }
+    },
+    "Walk With Me • Live Guardian Sharing" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gå med mig • Live-delning"
+          }
+        }
+      }
+    },
+    "Walking Now" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Går nu"
+          }
+        }
+      }
+    },
+    "Walking directions" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gångvägbeskrivning"
+          }
+        }
+      }
+    },
+    "Warn Me Near Dangers" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varna mig nära faror"
+          }
+        }
+      }
+    },
+    "Warn me about this again" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varna mig om detta igen"
+          }
+        }
+      }
+    },
+    "Warning Distance" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varningsavstånd"
+          }
+        }
+      }
+    },
     "Welcome to Havn" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3366,11 +6826,56 @@
         }
       }
     },
-    "What Happened?" : {},
-    "What happened, descriptions, or safer detours..." : {},
-    "Where are you going?" : {},
-    "You can always report anonymously, or attach your Verified Member badge to boost alert credibility." : {},
-    "You marked this danger as over. It doesn't trigger alerts or affect your safe routes." : {},
+    "What Happened?" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vad hände?"
+          }
+        }
+      }
+    },
+    "What happened, descriptions, or safer detours..." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vad hände, signalement eller säkrare omvägar..."
+          }
+        }
+      }
+    },
+    "Where are you going?" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vart ska du?"
+          }
+        }
+      }
+    },
+    "You can always report anonymously, or attach your Verified Member badge to boost alert credibility." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kan alltid rapportera anonymt, eller visa ditt märke som verifierad medlem för högre trovärdighet."
+          }
+        }
+      }
+    },
+    "You marked this danger as over. It doesn't trigger alerts or affect your safe routes." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du har markerat den här faran som över. Den utlöser inga varningar och påverkar inte dina trygga rutter."
+          }
+        }
+      }
+    },
     "Your Home address and Trusted Contact are ready." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3388,7 +6893,16 @@
         }
       }
     },
-    "Your Home address, saved places, and emergency contacts remain strictly on your device and are never uploaded." : {},
+    "Your Home address, saved places, and emergency contacts remain strictly on your device and are never uploaded." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din hemadress, sparade platser och nödkontakter stannar enbart på din enhet och laddas aldrig upp."
+          }
+        }
+      }
+    },
     "Your Home, saved places, and trusted contacts stay strictly on this phone." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3406,20 +6920,146 @@
         }
       }
     },
-    "Your Primary contact is alerted first if your Safety Timer expires. Swipe right on any contact or tap to change who is Primary." : {},
-    "Your Primary contact is alerted if your Safety Timer expires without a check-in." : {},
-    "Your location isn't available. Check that location access is on." : {},
-    "Your name shown to Guardians" : {},
-    "Your organization sponsors full Havn Plus access at no personal cost." : {},
-    "Your saved places, trusted contacts, and ignored dangers stay strictly on this phone." : {},
-    "e.g. Anna's place" : {},
-    "e.g. Work" : {},
-    "from %@" : {},
-    "towards %@" : {},
-    "· %lld min" : {},
-    "· platform %@" : {},
-    "•" : {},
-    "• %@" : {}
+    "Your Primary contact is alerted first if your Safety Timer expires. Swipe right on any contact or tap to change who is Primary." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din primära kontakt larmas först om din trygghetstimer går ut. Svep åt höger på en kontakt eller tryck för att byta primär kontakt."
+          }
+        }
+      }
+    },
+    "Your Primary contact is alerted if your Safety Timer expires without a check-in." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din primära kontakt larmas om din trygghetstimer går ut utan incheckning."
+          }
+        }
+      }
+    },
+    "Your location isn't available. Check that location access is on." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din plats är inte tillgänglig. Kontrollera att platsåtkomst är aktiverad."
+          }
+        }
+      }
+    },
+    "Your name shown to Guardians" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ditt namn som visas för följare"
+          }
+        }
+      }
+    },
+    "Your organization sponsors full Havn Plus access at no personal cost." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din organisation sponsrar full tillgång till Havn Plus utan kostnad för dig."
+          }
+        }
+      }
+    },
+    "Your saved places, trusted contacts, and ignored dangers stay strictly on this phone." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dina sparade platser, trygga kontakter och ignorerade faror lagras enbart på den här telefonen."
+          }
+        }
+      }
+    },
+    "e.g. Anna's place" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "t.ex. Hemma hos Anna"
+          }
+        }
+      }
+    },
+    "e.g. Work" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "t.ex. Jobbet"
+          }
+        }
+      }
+    },
+    "from %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "från %@"
+          }
+        }
+      }
+    },
+    "towards %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mot %@"
+          }
+        }
+      }
+    },
+    "· %lld min" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "· %lld min"
+          }
+        }
+      }
+    },
+    "· platform %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "· läge %@"
+          }
+        }
+      }
+    },
+    "•" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "•"
+          }
+        }
+      }
+    },
+    "• %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• %@"
+          }
+        }
+      }
+    }
   },
   "version" : "1.0"
 }

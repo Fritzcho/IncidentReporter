@@ -1,7 +1,5 @@
 package app.havn.incidentreporter
 
-import androidx.appcompat.app.AppCompatDelegate
-import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -427,13 +425,6 @@ class HavnViewModel(val container: AppContainer) : ViewModel() {
     }
 
     // MARK: - Preferences & Places
-
-    fun setLanguage(lang: String) {
-        viewModelScope.launch {
-            container.prefs.setLanguage(lang)
-            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(lang))
-        }
-    }
 
     fun completeOnboarding() = viewModelScope.launch {
         container.prefs.setHasCompletedOnboarding(true)

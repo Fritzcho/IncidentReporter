@@ -9,7 +9,6 @@ struct OnboardingView: View {
     let onComplete: () -> Void
     var onOpenMyPage: (() -> Void)? = nil
 
-    @AppStorage("appLanguage") private var appLanguage: String = "en"
     @State private var currentPage = 0
     @State private var locationManager = LocationManager()
     @State private var notificationStatus: UNAuthorizationStatus = .notDetermined
@@ -71,7 +70,6 @@ struct OnboardingView: View {
             bottomControls
         }
         .background(backgroundGradient.ignoresSafeArea())
-        .environment(\.locale, Locale(identifier: appLanguage))
         .task {
             await refreshNotificationStatus()
         }
@@ -215,8 +213,6 @@ struct OnboardingView: View {
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
             }
-
-            languagePickerCard
 
             VStack(spacing: 10) {
                 OnboardingFeatureRow(
@@ -449,37 +445,6 @@ struct OnboardingView: View {
     }
 
     // MARK: - Subviews
-
-    private var languagePickerCard: some View {
-        HStack(spacing: 10) {
-            ForEach(AppLanguage.allCases) { language in
-                let isSelected = appLanguage == language.rawValue
-                Button {
-                    withAnimation(.snappy(duration: 0.2)) {
-                        appLanguage = language.rawValue
-                    }
-                } label: {
-                    HStack(spacing: 6) {
-                        Text(language.flag)
-                        Text(language.displayName)
-                            .font(.subheadline.weight(.semibold))
-                    }
-                    .foregroundStyle(isSelected ? .white : .primary)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 10)
-                    .background(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(isSelected ? AnyShapeStyle(HavnTheme.brand.gradient) : AnyShapeStyle(Color(.secondarySystemGroupedBackground)))
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .strokeBorder(isSelected ? .clear : Color.primary.opacity(0.08), lineWidth: 1)
-                    )
-                }
-                .buttonStyle(.plain)
-            }
-        }
-    }
 
     private func onboardingScrollContainer<Content: View>(@ViewBuilder content: () -> Content) -> some View {
         ScrollView(showsIndicators: false) {

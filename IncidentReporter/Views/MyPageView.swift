@@ -400,7 +400,7 @@ struct MyPageView: View {
                         Text("App Settings & Privacy")
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(.primary)
-                        Text("Language, shake trigger, ignored dangers & data")
+                        Text("Shake trigger, ignored dangers & data")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }

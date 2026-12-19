@@ -1,5 +1,6 @@
 package app.havn.incidentreporter.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,7 +26,9 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.havn.incidentreporter.ui.theme.HavnThemeTokens
 
 /**
  * Android 16 / Material 3 Expressive segmented group item shape:
@@ -36,6 +39,43 @@ fun expressiveGroupShape(index: Int, count: Int): Shape = when {
     index == 0 -> RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 6.dp, bottomEnd = 6.dp)
     index == count - 1 -> RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = 24.dp, bottomEnd = 24.dp)
     else -> RoundedCornerShape(6.dp)
+}
+
+/**
+ * Unified floating surface with crisp hairline border and soft elevation,
+ * designed to float cleanly over map tiles and edge-to-edge lists.
+ */
+@Composable
+fun HavnFloatingSurface(
+    modifier: Modifier = Modifier,
+    shape: Shape = CircleShape,
+    shadowElevation: Dp = 8.dp,
+    onClick: (() -> Unit)? = null,
+    content: @Composable () -> Unit
+) {
+    val semantic = HavnThemeTokens.semantic
+    if (onClick != null) {
+        Surface(
+            onClick = onClick,
+            modifier = modifier,
+            shape = shape,
+            color = semantic.floatingSurface,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            border = BorderStroke(1.dp, semantic.floatingBorder),
+            shadowElevation = shadowElevation,
+            content = content
+        )
+    } else {
+        Surface(
+            modifier = modifier,
+            shape = shape,
+            color = semantic.floatingSurface,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            border = BorderStroke(1.dp, semantic.floatingBorder),
+            shadowElevation = shadowElevation,
+            content = content
+        )
+    }
 }
 
 @Composable
@@ -64,13 +104,15 @@ fun ExpressiveGroupRow(
     trailing: (@Composable () -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
+    val semantic = HavnThemeTokens.semantic
     Surface(
         modifier = modifier
             .fillMaxWidth()
             .clip(shape)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
         shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainerLow
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, semantic.cardBorder)
     ) {
         Row(
             modifier = Modifier

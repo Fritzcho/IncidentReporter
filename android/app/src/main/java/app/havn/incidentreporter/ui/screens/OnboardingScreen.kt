@@ -9,6 +9,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -59,9 +60,6 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -237,10 +235,7 @@ fun OnboardingScreen(
                         .fillMaxWidth()
                 ) { page ->
                     when (page) {
-                        0 -> WelcomeOnboardingPage(
-                            appLanguage = settings.appLanguage,
-                            onSelectLanguage = viewModel::setLanguage
-                        )
+                        0 -> WelcomeOnboardingPage()
                         1 -> SafetyMapOnboardingPage()
                         2 -> SafeRoutesOnboardingPage()
                         3 -> SafetyToolkitOnboardingPage()
@@ -383,10 +378,7 @@ fun OnboardingScreen(
 }
 
 @Composable
-private fun WelcomeOnboardingPage(
-    appLanguage: String,
-    onSelectLanguage: (String) -> Unit
-) {
+private fun WelcomeOnboardingPage() {
     val semantic = HavnThemeTokens.semantic
     OnboardingPageContainer {
         HeroEmblem(
@@ -402,19 +394,6 @@ private fun WelcomeOnboardingPage(
             title = stringResource(R.string.onboarding_welcome_title),
             subtitle = stringResource(R.string.onboarding_welcome_subtitle)
         )
-
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-            SegmentedButton(
-                selected = appLanguage == "en",
-                onClick = { onSelectLanguage("en") },
-                shape = SegmentedButtonDefaults.itemShape(0, 2)
-            ) { Text("🇬🇧  English") }
-            SegmentedButton(
-                selected = appLanguage == "sv",
-                onClick = { onSelectLanguage("sv") },
-                shape = SegmentedButtonDefaults.itemShape(1, 2)
-            ) { Text("🇸🇪  Svenska") }
-        }
 
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             OnboardingFeatureCard(
@@ -803,9 +782,11 @@ private fun OnboardingFeatureCard(
     index: Int,
     count: Int
 ) {
+    val semantic = HavnThemeTokens.semantic
     Surface(
         shape = expressiveGroupShape(index, count),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, semantic.cardBorder),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -866,6 +847,7 @@ private fun OnboardingSetupCard(
     Surface(
         shape = RoundedCornerShape(22.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, semantic.cardBorder),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(

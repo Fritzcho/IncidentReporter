@@ -30,7 +30,6 @@ import java.util.UUID
 private val Context.havnDataStore: DataStore<Preferences> by preferencesDataStore(name = "havn_prefs")
 
 data class AppSettings(
-    val appLanguage: String = "en",
     val dynamicColor: Boolean = false,
     val isSatelliteStyle: Boolean = false,
     val showPoliceReports: Boolean = true,
@@ -81,7 +80,6 @@ class PreferencesRepository(private val context: Context) {
     }
 
     private object Keys {
-        val APP_LANGUAGE = stringPreferencesKey("appLanguage")
         val HAS_COMPLETED_ONBOARDING = booleanPreferencesKey("hasCompletedOnboarding")
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamicColor")
         val IS_SATELLITE = booleanPreferencesKey("isSatelliteStyle")
@@ -116,7 +114,6 @@ class PreferencesRepository(private val context: Context) {
         } ?: MyPlacesData()
 
         AppSettings(
-            appLanguage = p[Keys.APP_LANGUAGE] ?: "en",
             dynamicColor = p[Keys.DYNAMIC_COLOR] ?: false,
             isSatelliteStyle = p[Keys.IS_SATELLITE] ?: false,
             showPoliceReports = p[Keys.SHOW_POLICE] ?: true,
@@ -149,7 +146,6 @@ class PreferencesRepository(private val context: Context) {
         return created
     }
 
-    suspend fun setLanguage(lang: String) = edit { it[Keys.APP_LANGUAGE] = lang }
     suspend fun setHasCompletedOnboarding(completed: Boolean) = edit { it[Keys.HAS_COMPLETED_ONBOARDING] = completed }
     suspend fun setDynamicColor(enabled: Boolean) = edit { it[Keys.DYNAMIC_COLOR] = enabled }
     suspend fun setSatelliteStyle(enabled: Boolean) = edit { it[Keys.IS_SATELLITE] = enabled }

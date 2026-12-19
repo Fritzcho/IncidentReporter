@@ -2,7 +2,6 @@ import SwiftUI
 
 struct FakeCallView: View {
     @Bindable var callService: FakeCallService = FakeCallService.shared
-    @AppStorage("appLanguage") private var appLanguage: String = "en"
     @Environment(\.dismiss) private var dismiss
 
     var formattedDuration: String {
@@ -89,7 +88,7 @@ struct FakeCallView: View {
                 // Accept
                 VStack(spacing: 8) {
                     Button {
-                        callService.answerCall(language: appLanguage)
+                        callService.answerCall()
                     } label: {
                         Image(systemName: "phone.fill")
                             .font(.system(size: 32))

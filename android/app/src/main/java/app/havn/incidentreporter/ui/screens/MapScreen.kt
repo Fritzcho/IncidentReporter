@@ -1,5 +1,6 @@
 package app.havn.incidentreporter.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -62,6 +63,7 @@ import app.havn.incidentreporter.model.TransitStop
 import app.havn.incidentreporter.service.SafetyTimerPhase
 import app.havn.incidentreporter.ui.components.ActiveSafetyTimerBanner
 import app.havn.incidentreporter.ui.components.ApproachingIncidentBanner
+import app.havn.incidentreporter.ui.components.HavnFloatingSurface
 import app.havn.incidentreporter.ui.components.HavnMapCanvas
 import app.havn.incidentreporter.ui.components.RouteUpdateBanner
 import app.havn.incidentreporter.ui.components.SafeRouteSummaryCard
@@ -162,12 +164,10 @@ fun MapScreen(
                 .padding(top = 10.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Surface(
+            HavnFloatingSurface(
                 onClick = { showRouteSearchSheet = true },
                 shape = CircleShape,
-                tonalElevation = 6.dp,
                 shadowElevation = 8.dp,
-                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.96f),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
@@ -228,9 +228,10 @@ fun MapScreen(
                             label = { Text(effectiveHome.label, fontWeight = FontWeight.SemiBold) },
                             leadingIcon = { Icon(Icons.Rounded.Home, contentDescription = null, modifier = Modifier.size(16.dp)) },
                             colors = AssistChipDefaults.assistChipColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.95f)
+                                containerColor = semantic.floatingSurface
                             ),
-                            border = null
+                            elevation = AssistChipDefaults.elevatedAssistChipElevation(elevation = 4.dp),
+                            border = BorderStroke(1.dp, semantic.floatingBorder)
                         )
                     }
                 }
@@ -242,12 +243,13 @@ fun MapScreen(
                         label = { Text("Havens") },
                         leadingIcon = { Icon(Icons.Rounded.VerifiedUser, contentDescription = null, modifier = Modifier.size(16.dp)) },
                         colors = FilterChipDefaults.filterChipColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f),
+                            containerColor = semantic.floatingSurface,
                             selectedContainerColor = semantic.safeContainer,
                             selectedLabelColor = semantic.onSafeContainer,
                             selectedLeadingIconColor = semantic.onSafeContainer
                         ),
-                        border = null
+                        elevation = FilterChipDefaults.elevatedFilterChipElevation(elevation = 4.dp),
+                        border = BorderStroke(1.dp, if (settings.showSafeHavens) semantic.safe.copy(alpha = 0.35f) else semantic.floatingBorder)
                     )
                 }
                 item {
@@ -258,12 +260,13 @@ fun MapScreen(
                         label = { Text(stringResource(R.string.police)) },
                         leadingIcon = { Icon(Icons.Rounded.LocalPolice, contentDescription = null, modifier = Modifier.size(16.dp)) },
                         colors = FilterChipDefaults.filterChipColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f),
+                            containerColor = semantic.floatingSurface,
                             selectedContainerColor = semantic.policeContainer,
                             selectedLabelColor = semantic.onPoliceContainer,
                             selectedLeadingIconColor = semantic.onPoliceContainer
                         ),
-                        border = null
+                        elevation = FilterChipDefaults.elevatedFilterChipElevation(elevation = 4.dp),
+                        border = BorderStroke(1.dp, if (settings.showPoliceReports) semantic.police.copy(alpha = 0.35f) else semantic.floatingBorder)
                     )
                 }
                 item {
@@ -274,12 +277,13 @@ fun MapScreen(
                         label = { Text("SL Transit") },
                         leadingIcon = { Icon(Icons.Rounded.Tram, contentDescription = null, modifier = Modifier.size(16.dp)) },
                         colors = FilterChipDefaults.filterChipColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f),
+                            containerColor = semantic.floatingSurface,
                             selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                             selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
                             selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer
                         ),
-                        border = null
+                        elevation = FilterChipDefaults.elevatedFilterChipElevation(elevation = 4.dp),
+                        border = BorderStroke(1.dp, if (settings.showTransitStops) MaterialTheme.colorScheme.primary.copy(alpha = 0.35f) else semantic.floatingBorder)
                     )
                 }
             }
@@ -344,17 +348,18 @@ fun MapScreen(
             horizontalAlignment = Alignment.End,
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Surface(
+            HavnFloatingSurface(
                 onClick = { recenterTrigger++ },
                 shape = CircleShape,
-                tonalElevation = 4.dp,
                 shadowElevation = 6.dp,
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                contentColor = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(48.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.MyLocation, contentDescription = stringResource(R.string.recenter_map))
+                    Icon(
+                        Icons.Rounded.MyLocation,
+                        contentDescription = stringResource(R.string.recenter_map),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
                 }
             }
 
@@ -579,7 +584,7 @@ fun MapScreen(
             defaultCaller = settings.fakeCallerName,
             onTriggerCall = { caller, delaySec ->
                 viewModel.setFakeCallerName(caller)
-                viewModel.container.fakeCallService.scheduleFakeCall(caller, delaySec, settings.appLanguage)
+                viewModel.container.fakeCallService.scheduleFakeCall(caller, delaySec)
             },
             onDismiss = { showFakeCallSheet = false }
         )

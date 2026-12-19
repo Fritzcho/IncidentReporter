@@ -1,5 +1,6 @@
 package app.havn.incidentreporter.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,10 +12,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.GraphicEq
@@ -61,11 +64,14 @@ fun IncidentListCard(
     modifier: Modifier = Modifier
 ) {
     val category = incident.category
+    val semantic = HavnThemeTokens.semantic
     Card(
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
             .alpha(if (isIgnored) 0.55f else 1f),
+        shape = RoundedCornerShape(20.dp),
+        border = BorderStroke(1.dp, semantic.cardBorder),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         )
@@ -147,12 +153,14 @@ fun SafeRouteSummaryCard(
             ?: plan.recommended.travelTimeSeconds) / 60.0).roundToInt().coerceAtLeast(1)
     }
 
-    ElevatedCard(
+    Surface(
         onClick = onOpenDetails,
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.elevatedCardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-        )
+        shape = RoundedCornerShape(22.dp),
+        color = semantic.floatingSurface,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        border = BorderStroke(1.dp, semantic.floatingBorder),
+        shadowElevation = 8.dp
     ) {
         Row(
             modifier = Modifier.padding(14.dp),
@@ -338,7 +346,15 @@ fun AccountMembershipCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    ElevatedCard(onClick = onClick, modifier = modifier.fillMaxWidth()) {
+    val semantic = HavnThemeTokens.semantic
+    Surface(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        border = BorderStroke(1.dp, semantic.cardBorder)
+    ) {
         Row(
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -347,7 +363,7 @@ fun AccountMembershipCard(
                 color = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 shape = CircleShape,
-                modifier = Modifier.size(48.dp)
+                modifier = Modifier.size(50.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(Icons.Rounded.AccountCircle, contentDescription = null, modifier = Modifier.size(30.dp))
@@ -368,6 +384,11 @@ fun AccountMembershipCard(
                 )
                 MembershipBadge(tier = tier, organizationName = organizationName)
             }
+            Icon(
+                imageVector = Icons.Rounded.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }

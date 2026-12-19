@@ -11,6 +11,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -67,6 +68,7 @@ import app.havn.incidentreporter.ui.screens.MyPageScreen
 import app.havn.incidentreporter.ui.screens.OnboardingScreen
 import app.havn.incidentreporter.ui.screens.SafetyPreferencesScreen
 import app.havn.incidentreporter.ui.screens.SettingsScreen
+import app.havn.incidentreporter.ui.components.HavnFloatingSurface
 import app.havn.incidentreporter.ui.theme.HavnTheme
 
 private data class TopLevelDestination(
@@ -195,7 +197,7 @@ class MainActivity : AppCompatActivity() {
         when (s.shakeAction) {
             ShakeTriggerAction.DISABLED -> Unit
             ShakeTriggerAction.FAKE_CALL -> {
-                viewModel.container.fakeCallService.scheduleFakeCall(s.fakeCallerName, 0, s.appLanguage)
+                viewModel.container.fakeCallService.scheduleFakeCall(s.fakeCallerName, 0)
             }
             ShakeTriggerAction.REPORT_DANGER -> {
                 openReportTriggerState.intValue++
@@ -313,18 +315,18 @@ private fun HavnRootNavigation(
 
         // Material 3 Expressive Floating Navigation Dock (lets map & lists flow edge-to-edge behind it)
         if (showBottomBar) {
-            Surface(
+            HavnFloatingSurface(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .navigationBarsPadding()
                     .padding(bottom = 14.dp, start = 20.dp, end = 20.dp),
                 shape = CircleShape,
-                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.96f),
-                tonalElevation = 6.dp,
                 shadowElevation = 10.dp
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                    modifier = Modifier
+                        .animateContentSize()
+                        .padding(horizontal = 8.dp, vertical = 6.dp),
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {

@@ -42,11 +42,9 @@ class FakeCallService(private val context: Context) {
     private var durationJob: Job? = null
     private var ringtone: Ringtone? = null
     private var tts: TextToSpeech? = null
-    private var currentLanguage: String = "en"
 
-    fun scheduleFakeCall(callerName: String, delaySeconds: Int, languageCode: String) {
+    fun scheduleFakeCall(callerName: String, delaySeconds: Int) {
         cancelOrEndCall()
-        currentLanguage = languageCode
         val cleanCaller = callerName.trim().ifBlank { "Emma" }
 
         if (delaySeconds <= 0) {
@@ -107,7 +105,8 @@ class FakeCallService(private val context: Context) {
     }
 
     private fun speakPrompt() {
-        val isSwedish = currentLanguage.startsWith("sv")
+        val deviceLanguage = context.resources.configuration.locales[0]?.language ?: Locale.getDefault().language
+        val isSwedish = deviceLanguage.equals("sv", ignoreCase = true)
         val locale = if (isSwedish) Locale("sv", "SE") else Locale.US
         val prompt = if (isSwedish) {
             "Hej! Var är du? Jag står precis utanför och väntar på dig. Kom nu så går vi hem."

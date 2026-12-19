@@ -12,7 +12,7 @@ val TealOnPrimaryContainerLight = Color(0xFF1E3A8A)
 
 val TealSecondaryLight = Color(0xFF3B5998)
 val TealOnSecondaryLight = Color(0xFFFFFFFF)
-val TealSecondaryContainerLight = Color(0xFFDCE7F9)
+val TealSecondaryContainerLight = Color(0xFFE0EAFC)
 val TealOnSecondaryContainerLight = Color(0xFF172554)
 
 val TealTertiaryLight = Color(0xFF4F46E5)
@@ -25,59 +25,59 @@ val OnErrorLight = Color(0xFFFFFFFF)
 val ErrorContainerLight = Color(0xFFFEE2E2)
 val OnErrorContainerLight = Color(0xFF7F1D1D)
 
-val BackgroundLight = Color(0xFFF3F6FA)
+val BackgroundLight = Color(0xFFF4F7FB)
 val OnBackgroundLight = Color(0xFF0F172A)
-val SurfaceLight = Color(0xFFF3F6FA)
+val SurfaceLight = Color(0xFFF4F7FB)
 val OnSurfaceLight = Color(0xFF0F172A)
-val SurfaceVariantLight = Color(0xFFDCE4F0)
+val SurfaceVariantLight = Color(0xFFE2E8F2)
 val OnSurfaceVariantLight = Color(0xFF475569)
-val OutlineLight = Color(0xFF748499)
-val OutlineVariantLight = Color(0xFFC5D0E0)
+val OutlineLight = Color(0xFF64748B)
+val OutlineVariantLight = Color(0xFFD5DFEC)
 
 val SurfaceContainerLowestLight = Color(0xFFFFFFFF)
 val SurfaceContainerLowLight = Color(0xFFFFFFFF)
-val SurfaceContainerLight = Color(0xFFEDF1F7)
-val SurfaceContainerHighLight = Color(0xFFE5ECF5)
-val SurfaceContainerHighestLight = Color(0xFFDCE5F2)
+val SurfaceContainerLight = Color(0xFFEEF2F8)
+val SurfaceContainerHighLight = Color(0xFFE6ECF5)
+val SurfaceContainerHighestLight = Color(0xFFDCE4F0)
 
-// Dark Mode — Cool Slate-Grey Surfaces + Crisp Nordic Cobalt Blue Accents
+// Dark Mode — Deep Nordic Slate Surfaces + Crisp Cobalt Blue Accents
 val TealPrimaryDark = Color(0xFF60A5FA)
-val TealOnPrimaryDark = Color(0xFF0B1F44)
-val TealPrimaryContainerDark = Color(0xFF1D4ED8)
+val TealOnPrimaryDark = Color(0xFF081B3A)
+val TealPrimaryContainerDark = Color(0xFF1E3A8A)
 val TealOnPrimaryContainerDark = Color(0xFFEFF6FF)
 
 val TealSecondaryDark = Color(0xFF93C5FD)
-val TealOnSecondaryDark = Color(0xFF102A4C)
-val TealSecondaryContainerDark = Color(0xFF25426B)
+val TealOnSecondaryDark = Color(0xFF0C2340)
+val TealSecondaryContainerDark = Color(0xFF1E3352)
 val TealOnSecondaryContainerDark = Color(0xFFE0EEFF)
 
 val TealTertiaryDark = Color(0xFFA5B4FC)
 val TealOnTertiaryDark = Color(0xFF1E1B4B)
-val TealTertiaryContainerDark = Color(0xFF3730A3)
+val TealTertiaryContainerDark = Color(0xFF312E81)
 val TealOnTertiaryContainerDark = Color(0xFFE0E7FF)
 
 val ErrorDark = Color(0xFFF87171)
 val OnErrorDark = Color(0xFF450A0A)
-val ErrorContainerDark = Color(0xFF991B1B)
+val ErrorContainerDark = Color(0xFF7F1D1D)
 val OnErrorContainerDark = Color(0xFFFEE2E2)
 
-val BackgroundDark = Color(0xFF1E242C)
+val BackgroundDark = Color(0xFF10151C)
 val OnBackgroundDark = Color(0xFFF1F5F9)
-val SurfaceDark = Color(0xFF1E242C)
+val SurfaceDark = Color(0xFF10151C)
 val OnSurfaceDark = Color(0xFFF1F5F9)
-val SurfaceVariantDark = Color(0xFF3E4A59)
-val OnSurfaceVariantDark = Color(0xFFCBD5E1)
-val OutlineDark = Color(0xFF94A3B8)
-val OutlineVariantDark = Color(0xFF475569)
+val SurfaceVariantDark = Color(0xFF232E3D)
+val OnSurfaceVariantDark = Color(0xFFAAB8C8)
+val OutlineDark = Color(0xFF7B8CA0)
+val OutlineVariantDark = Color(0xFF283445)
 
-val SurfaceContainerLowestDark = Color(0xFF181D24)
-val SurfaceContainerLowDark = Color(0xFF262E38)
-val SurfaceContainerDark = Color(0xFF2D3642)
-val SurfaceContainerHighDark = Color(0xFF35404E)
-val SurfaceContainerHighestDark = Color(0xFF3F4C5D)
+val SurfaceContainerLowestDark = Color(0xFF0B0F14)
+val SurfaceContainerLowDark = Color(0xFF171E28)
+val SurfaceContainerDark = Color(0xFF1D2633)
+val SurfaceContainerHighDark = Color(0xFF243040)
+val SurfaceContainerHighestDark = Color(0xFF2D3B4E)
 
 /**
- * Semantic safety colors with crisp, unmistakable contrast in both light and dark modes.
+ * Semantic safety colors & floating chrome tokens with crisp contrast in both light and dark modes.
  */
 @Immutable
 data class HavnSemanticColors(
@@ -100,7 +100,10 @@ data class HavnSemanticColors(
     val onPartnerContainer: Color,
     val police: Color,
     val policeContainer: Color,
-    val onPoliceContainer: Color
+    val onPoliceContainer: Color,
+    val floatingSurface: Color,
+    val floatingBorder: Color,
+    val cardBorder: Color
 )
 
 val LightHavnSemanticColors = HavnSemanticColors(
@@ -123,30 +126,36 @@ val LightHavnSemanticColors = HavnSemanticColors(
     onPartnerContainer = Color(0xFF312E81),
     police = Color(0xFF1D4ED8),
     policeContainer = Color(0xFFDBEAFE),
-    onPoliceContainer = Color(0xFF1E3A8A)
+    onPoliceContainer = Color(0xFF1E3A8A),
+    floatingSurface = Color(0xF7FFFFFF),
+    floatingBorder = Color(0x180F172A),
+    cardBorder = Color(0x100F172A)
 )
 
 val DarkHavnSemanticColors = HavnSemanticColors(
     safe = Color(0xFF34D399),
     onSafe = Color(0xFF022C22),
-    safeContainer = Color(0xFF125A3E),
+    safeContainer = Color(0xFF114B35),
     onSafeContainer = Color(0xFFD1FAE5),
     caution = Color(0xFFFBBF24),
-    cautionContainer = Color(0xFF6B4710),
+    cautionContainer = Color(0xFF5C3D0E),
     onCautionContainer = Color(0xFFFEF3C7),
     warning = Color(0xFFFB923C),
-    warningContainer = Color(0xFF7A3614),
+    warningContainer = Color(0xFF6B2F12),
     onWarningContainer = Color(0xFFFFEDD5),
     danger = Color(0xFFE11D48),
     onDanger = Color(0xFFFFFFFF),
-    dangerContainer = Color(0xFF881337),
+    dangerContainer = Color(0xFF78122F),
     onDangerContainer = Color(0xFFFFE4E6),
     partner = Color(0xFF818CF8),
-    partnerContainer = Color(0xFF3730A3),
+    partnerContainer = Color(0xFF312E81),
     onPartnerContainer = Color(0xFFE0E7FF),
     police = Color(0xFF60A5FA),
-    policeContainer = Color(0xFF1E40AF),
-    onPoliceContainer = Color(0xFFDBEAFE)
+    policeContainer = Color(0xFF1E3A8A),
+    onPoliceContainer = Color(0xFFDBEAFE),
+    floatingSurface = Color(0xF21C2532),
+    floatingBorder = Color(0x22FFFFFF),
+    cardBorder = Color(0x14FFFFFF)
 )
 
 val LocalHavnSemanticColors = staticCompositionLocalOf { LightHavnSemanticColors }

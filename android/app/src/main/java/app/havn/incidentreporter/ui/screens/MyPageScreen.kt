@@ -268,7 +268,7 @@ fun MyPageScreen(
                 )
                 ExpressiveGroupRow(
                     title = stringResource(R.string.settings),
-                    subtitle = "Language, Dynamic Color, shake gesture",
+                    subtitle = stringResource(R.string.settings_subtitle),
                     leadingIcon = Icons.Rounded.Settings,
                     leadingContainerColor = MaterialTheme.colorScheme.secondaryContainer,
                     leadingContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -467,20 +467,6 @@ fun SettingsScreen(
                 .navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            ExpressiveSectionHeader(stringResource(R.string.language_label))
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                SegmentedButton(
-                    selected = settings.appLanguage == "en",
-                    onClick = { viewModel.setLanguage("en") },
-                    shape = SegmentedButtonDefaults.itemShape(0, 2)
-                ) { Text("English") }
-                SegmentedButton(
-                    selected = settings.appLanguage == "sv",
-                    onClick = { viewModel.setLanguage("sv") },
-                    shape = SegmentedButtonDefaults.itemShape(1, 2)
-                ) { Text("Svenska") }
-            }
-
             ExpressiveGroupRow(
                 title = stringResource(R.string.dynamic_color_label),
                 subtitle = "Blend Havn with your Pixel wallpaper palette",

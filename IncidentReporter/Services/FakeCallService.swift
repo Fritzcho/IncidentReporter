@@ -53,14 +53,14 @@ final class FakeCallService: NSObject, @unchecked Sendable, AVSpeechSynthesizerD
         AudioServicesPlayAlertSound(SystemSoundID(1005))
     }
 
-    func answerCall(language: String = "en") {
+    func answerCall() {
         isIncomingRinging = false
         isCallActive = true
         durationSeconds = 0
 
         startTimer()
         configureAudioSessionForCall()
-        speakConversationalPrompt(language: language)
+        speakConversationalPrompt()
     }
 
     func endCall() {
@@ -97,11 +97,12 @@ final class FakeCallService: NSObject, @unchecked Sendable, AVSpeechSynthesizerD
         try? audioSession.setActive(false, options: .notifyOthersOnDeactivation)
     }
 
-    private func speakConversationalPrompt(language: String) {
+    private func speakConversationalPrompt() {
+        let isSwedish = Bundle.main.preferredLocalizations.first?.hasPrefix("sv") == true
         let phrase: String
         let voiceLang: String
 
-        if language == "sv" {
+        if isSwedish {
             phrase = "Hej! Var är du någonstans? Jag står precis här utanför och väntar på dig. Kom nu så går vi tillsammans."
             voiceLang = "sv-SE"
         } else {

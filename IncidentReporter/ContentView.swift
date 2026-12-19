@@ -8,7 +8,6 @@ private enum AppTab: Hashable {
 }
 
 struct ContentView: View {
-    @AppStorage("appLanguage") private var appLanguage: String = "en"
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding: Bool = false
     @State private var selectedTab: AppTab = .map
 
@@ -32,7 +31,6 @@ struct ContentView: View {
                 }
                 .tag(AppTab.myPage)
         }
-        .environment(\.locale, Locale(identifier: appLanguage))
         .fullScreenCover(
             isPresented: Binding(
                 get: { !hasCompletedOnboarding },

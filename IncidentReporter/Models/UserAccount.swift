@@ -89,7 +89,7 @@ enum PremiumFeature: String, CaseIterable, Identifiable, Sendable {
         case .cloudVoiceBackup:
             return "Securely back up incident voice recordings in the cloud."
         case .unlimitedFakeCalls:
-            return "Customize realistic incoming call callers, timers, and languages."
+            return "Customize realistic incoming call callers and timers."
         case .crossDeviceSync:
             return "Keep your membership and verified status across iPhone and future devices."
         }
