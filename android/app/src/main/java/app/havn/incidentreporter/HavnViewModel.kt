@@ -56,6 +56,10 @@ class HavnViewModel(val container: AppContainer) : ViewModel() {
     val settings: StateFlow<AppSettings> = container.prefs.settingsFlow
         .stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings())
 
+    /** Nullable while DataStore loads so returning users never see an onboarding flash. */
+    val hasCompletedOnboarding: StateFlow<Boolean?> = container.prefs.hasCompletedOnboardingFlow
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
     val allIncidents: StateFlow<List<Incident>> = container.incidentDao.observeAll()
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
@@ -429,6 +433,10 @@ class HavnViewModel(val container: AppContainer) : ViewModel() {
             container.prefs.setLanguage(lang)
             AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(lang))
         }
+    }
+
+    fun completeOnboarding() = viewModelScope.launch {
+        container.prefs.setHasCompletedOnboarding(true)
     }
 
     fun setDynamicColor(enabled: Boolean) = viewModelScope.launch { container.prefs.setDynamicColor(enabled) }

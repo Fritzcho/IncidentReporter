@@ -82,6 +82,7 @@ class PreferencesRepository(private val context: Context) {
 
     private object Keys {
         val APP_LANGUAGE = stringPreferencesKey("appLanguage")
+        val HAS_COMPLETED_ONBOARDING = booleanPreferencesKey("hasCompletedOnboarding")
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamicColor")
         val IS_SATELLITE = booleanPreferencesKey("isSatelliteStyle")
         val SHOW_POLICE = booleanPreferencesKey("showPoliceReports")
@@ -136,6 +137,10 @@ class PreferencesRepository(private val context: Context) {
         )
     }
 
+    val hasCompletedOnboardingFlow: Flow<Boolean> = context.havnDataStore.data.map { p ->
+        p[Keys.HAS_COMPLETED_ONBOARDING] ?: false
+    }
+
     suspend fun getOrCreateDeviceId(): String {
         val current = context.havnDataStore.data.first()[Keys.DEVICE_ID]
         if (!current.isNullOrBlank()) return current
@@ -145,6 +150,7 @@ class PreferencesRepository(private val context: Context) {
     }
 
     suspend fun setLanguage(lang: String) = edit { it[Keys.APP_LANGUAGE] = lang }
+    suspend fun setHasCompletedOnboarding(completed: Boolean) = edit { it[Keys.HAS_COMPLETED_ONBOARDING] = completed }
     suspend fun setDynamicColor(enabled: Boolean) = edit { it[Keys.DYNAMIC_COLOR] = enabled }
     suspend fun setSatelliteStyle(enabled: Boolean) = edit { it[Keys.IS_SATELLITE] = enabled }
     suspend fun setShowPoliceReports(enabled: Boolean) = edit { it[Keys.SHOW_POLICE] = enabled }

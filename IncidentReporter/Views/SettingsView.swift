@@ -29,6 +29,7 @@ enum AppLanguage: String, CaseIterable, Identifiable {
 /// Pushed settings screen inside My Page for language, quick triggers, data freshness, privacy, and app info.
 struct SettingsView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.dismiss) private var dismiss
     @AppStorage("appLanguage") private var appLanguage: String = "en"
     @AppStorage("incidentTimeFilter") private var timeFilter: IncidentTimeFilter = .twelveHours
     @AppStorage("shakeTriggerAction") private var shakeTriggerAction: ShakeTriggerAction = .fakeCall
@@ -38,6 +39,7 @@ struct SettingsView: View {
     @State private var ignoredStore = IgnoredIncidentStore.shared
     @State private var showingClearExpiredConfirmation = false
     @State private var showingRemoveAllPlacesConfirmation = false
+    @State private var isReplayingOnboarding = false
     @State private var testIncidentsLoaded = false
 
     private var appVersion: String {
@@ -140,6 +142,14 @@ struct SettingsView: View {
             }
             #endif
 
+            Section(header: Text("Help & Guide")) {
+                Button {
+                    isReplayingOnboarding = true
+                } label: {
+                    Label("Replay Welcome Tutorial", systemImage: "book.pages")
+                }
+            }
+
             Section(header: Text("About Havn")) {
                 LabeledContent("Stored Incidents", value: "\(incidents.count)")
                 LabeledContent("Version", value: appVersion)
@@ -147,6 +157,18 @@ struct SettingsView: View {
         }
         .navigationTitle("App Settings")
         .navigationBarTitleDisplayMode(.inline)
+        .fullScreenCover(isPresented: $isReplayingOnboarding) {
+            OnboardingView(
+                isReplay: true,
+                onComplete: {
+                    isReplayingOnboarding = false
+                },
+                onOpenMyPage: {
+                    isReplayingOnboarding = false
+                    dismiss()
+                }
+            )
+        }
         .alert("Purge Expired Incidents?", isPresented: $showingClearExpiredConfirmation) {
             Button("Cancel", role: .cancel) {}
             Button("Delete", role: .destructive) {

@@ -34,10 +34,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -60,6 +64,7 @@ import app.havn.incidentreporter.ui.screens.AlertsScreen
 import app.havn.incidentreporter.ui.screens.FakeCallOverlay
 import app.havn.incidentreporter.ui.screens.MapScreen
 import app.havn.incidentreporter.ui.screens.MyPageScreen
+import app.havn.incidentreporter.ui.screens.OnboardingScreen
 import app.havn.incidentreporter.ui.screens.SafetyPreferencesScreen
 import app.havn.incidentreporter.ui.screens.SettingsScreen
 import app.havn.incidentreporter.ui.theme.HavnTheme
@@ -95,8 +100,6 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        requestInitialPermissions()
-
         shakeDetector = ShakeDetectorService(this) {
             handleShakeTrigger()
         }
@@ -104,14 +107,49 @@ class MainActivity : AppCompatActivity() {
         setContent {
             val settings by viewModel.settings.collectAsState()
             val fakeCall by viewModel.fakeCallState.collectAsState()
+            val hasCompletedOnboarding by viewModel.hasCompletedOnboarding.collectAsState()
+            var isReplayingOnboarding by rememberSaveable { mutableStateOf(false) }
+            var openMyPageTrigger by remember { mutableIntStateOf(0) }
+            var hasRequestedInitialPermissions by rememberSaveable { mutableStateOf(false) }
+
+            LaunchedEffect(hasCompletedOnboarding) {
+                if (hasCompletedOnboarding == true && !hasRequestedInitialPermissions) {
+                    hasRequestedInitialPermissions = true
+                    if (!viewModel.container.locationService.hasLocationPermission()) {
+                        requestInitialPermissions()
+                    } else {
+                        viewModel.container.locationService.startUpdates()
+                        viewModel.refreshTransitNearUser()
+                    }
+                }
+            }
 
             HavnTheme(dynamicColor = settings.dynamicColor) {
                 Box(modifier = Modifier.fillMaxSize()) {
                     HavnRootNavigation(
                         viewModel = viewModel,
                         openReportTrigger = openReportTriggerState.intValue,
-                        onRequestBiometricDisarm = { authenticateAndDisarmTimer() }
+                        openMyPageTrigger = openMyPageTrigger,
+                        onRequestBiometricDisarm = { authenticateAndDisarmTimer() },
+                        onReplayOnboarding = { isReplayingOnboarding = true }
                     )
+
+                    if (hasCompletedOnboarding == false || isReplayingOnboarding) {
+                        OnboardingScreen(
+                            viewModel = viewModel,
+                            isReplay = isReplayingOnboarding,
+                            onComplete = {
+                                if (isReplayingOnboarding) {
+                                    isReplayingOnboarding = false
+                                } else {
+                                    viewModel.completeOnboarding()
+                                }
+                            },
+                            onOpenMyPage = {
+                                openMyPageTrigger++
+                            }
+                        )
+                    }
 
                     if (fakeCall.phase == FakeCallPhase.RINGING || fakeCall.phase == FakeCallPhase.ACTIVE) {
                         FakeCallOverlay(
@@ -205,9 +243,22 @@ class MainActivity : AppCompatActivity() {
 private fun HavnRootNavigation(
     viewModel: HavnViewModel,
     openReportTrigger: Int,
-    onRequestBiometricDisarm: () -> Unit
+    openMyPageTrigger: Int,
+    onRequestBiometricDisarm: () -> Unit,
+    onReplayOnboarding: () -> Unit
 ) {
     val navController = rememberNavController()
+
+    LaunchedEffect(openMyPageTrigger) {
+        if (openMyPageTrigger > 0) {
+            if (!navController.popBackStack("mypage", inclusive = false)) {
+                navController.navigate("mypage") {
+                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                    launchSingleTop = true
+                }
+            }
+        }
+    }
     val destinations = remember {
         listOf(
             TopLevelDestination("map", R.string.nav_map, Icons.Rounded.Map, Icons.Outlined.Map),
@@ -248,7 +299,8 @@ private fun HavnRootNavigation(
             composable("settings") {
                 SettingsScreen(
                     viewModel = viewModel,
-                    onBack = { navController.popBackStack() }
+                    onBack = { navController.popBackStack() },
+                    onReplayOnboarding = onReplayOnboarding
                 )
             }
             composable("safety_prefs") {

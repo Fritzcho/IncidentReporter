@@ -177,4 +177,67 @@
     <string name="approaching_danger">Approaching Danger</string>
     <string name="view_details">View</string>
     <string name="dismiss">Dismiss</string>
+
+    <!-- Onboarding & Tutorial -->
+    <string name="help_and_guide">Help &amp; Guide</string>
+    <string name="replay_welcome_tutorial">Replay Welcome Tutorial</string>
+    <string name="replay_welcome_tutorial_subtitle">Revisit Havn\'s core features and setup guide</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_continue">Continue</string>
+    <string name="onboarding_previous">Previous step</string>
+    <string name="onboarding_start_exploring">Start Exploring</string>
+    <string name="onboarding_done">Done</string>
+    <string name="onboarding_setup_home_contacts">Set Up Home &amp; Contacts</string>
+    <string name="onboarding_step_progress">Step %1$d of %2$d</string>
+
+    <string name="onboarding_welcome_title">Welcome to Havn</string>
+    <string name="onboarding_welcome_subtitle">Feel safer on every walk. Live awareness combining Swedish Police data, community reports, and personal safety tools.</string>
+    <string name="onboarding_welcome_feat1_title">Real-Time Awareness</string>
+    <string name="onboarding_welcome_feat1_sub">Live police events, crowdsourced alerts, and transit safety updates in one place.</string>
+    <string name="onboarding_welcome_feat2_title">Privacy-First by Design</string>
+    <string name="onboarding_welcome_feat2_sub">Your Home, saved places, and trusted contacts stay strictly on this phone.</string>
+    <string name="onboarding_welcome_feat3_title">Core Safety Always Free</string>
+    <string name="onboarding_welcome_feat3_sub">Viewing alerts, safe routes, and reporting dangers never require a subscription.</string>
+
+    <string name="onboarding_map_title">See What\'s Happening Nearby</string>
+    <string name="onboarding_map_subtitle">Explore live safety signals around you and toggle map layers whenever you need them.</string>
+    <string name="onboarding_map_feat1_title">Police &amp; Community Alerts</string>
+    <string name="onboarding_map_feat1_sub">Verified Swedish Police reports alongside community pins. Confirm if still active or mark safe now.</string>
+    <string name="onboarding_map_feat2_title">Safe Havens (Trygga platser)</string>
+    <string name="onboarding_map_feat2_sub">Spot nearby 24/7 open stores, pharmacies, police stations, and staffed transit hubs.</string>
+    <string name="onboarding_map_feat3_title">Automatic Proximity Warnings</string>
+    <string name="onboarding_map_feat3_sub">Get notified before walking into a recently reported incident zone.</string>
+
+    <string name="onboarding_routes_title">Take the Safer Path Home</string>
+    <string name="onboarding_routes_subtitle">Plan walking and SL public transport routes designed to steer clear of active hazards.</string>
+    <string name="onboarding_routes_feat1_title">Safety-Weighted Routing</string>
+    <string name="onboarding_routes_feat1_sub">Compare alternative routes and see how many nearby danger zones are avoided.</string>
+    <string name="onboarding_routes_feat2_title">Live SL Transit &amp; Alerts</string>
+    <string name="onboarding_routes_feat2_sub">Check subway and commuter departures along with real-time station safety disruptions.</string>
+    <string name="onboarding_routes_feat3_title">One-Tap Route Home</string>
+    <string name="onboarding_routes_feat3_sub">Save your Home or Temporary Home in My Page for instant safe navigation from the map.</string>
+
+    <string name="onboarding_tools_title">Discreet Tools When You Need Them</string>
+    <string name="onboarding_tools_subtitle">Keep loved ones updated, exit uncomfortable moments quietly, or alert the community fast.</string>
+    <string name="onboarding_tools_feat1_title">Walk With Me &amp; Safety Timer</string>
+    <string name="onboarding_tools_feat1_sub">Share your live walk with a Guardian code and disarm safely when you arrive.</string>
+    <string name="onboarding_tools_feat2_title">Discreet Fake Call &amp; Shake Trigger</string>
+    <string name="onboarding_tools_feat2_sub">Schedule a realistic incoming call or shake your phone for instant hands-free help.</string>
+    <string name="onboarding_tools_feat3_title">Quick Anonymous Reporting</string>
+    <string name="onboarding_tools_feat3_sub">Pin hazards in seconds—even hands-free with an optional voice memo.</string>
+
+    <string name="onboarding_setup_title">Set Up Your Safety Net</string>
+    <string name="onboarding_setup_subtitle">Enable permissions so Havn can show nearby hazards and alert you in real time. You can adjust these anytime.</string>
+    <string name="onboarding_perm_location_title">Location Access</string>
+    <string name="onboarding_perm_location_sub">Centers the map on you, calculates safe routes, and triggers proximity warnings.</string>
+    <string name="onboarding_perm_notifications_title">Safety Notifications</string>
+    <string name="onboarding_perm_notifications_sub">Delivers proximity alerts, live route updates, and Safety Timer check-in reminders.</string>
+    <string name="onboarding_setup_places_title">Home &amp; Trusted Contacts</string>
+    <string name="onboarding_setup_places_sub">Add your Home for 1-tap safe routing and a Trusted Contact for Walk With Me.</string>
+    <string name="onboarding_setup_places_ready">Your Home address and Trusted Contact are ready.</string>
+    <string name="onboarding_action_enable">Enable</string>
+    <string name="onboarding_action_enabled">Enabled</string>
+    <string name="onboarding_action_setup">Set Up</string>
+    <string name="onboarding_action_ready">Ready</string>
+    <string name="onboarding_emergency_footer">In an immediate emergency, always call 112.</string>
 </resources>

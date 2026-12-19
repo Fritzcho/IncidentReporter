@@ -177,4 +177,67 @@
     <string name="approaching_danger">Närmar dig fara</string>
     <string name="view_details">Visa</string>
     <string name="dismiss">Stäng</string>
+
+    <!-- Onboarding & Tutorial -->
+    <string name="help_and_guide">Hjälp &amp; guide</string>
+    <string name="replay_welcome_tutorial">Visa introduktionen igen</string>
+    <string name="replay_welcome_tutorial_subtitle">Gå igenom Havns funktioner och snabbguide igen</string>
+    <string name="onboarding_skip">Hoppa över</string>
+    <string name="onboarding_continue">Fortsätt</string>
+    <string name="onboarding_previous">Föregående steg</string>
+    <string name="onboarding_start_exploring">Börja utforska</string>
+    <string name="onboarding_done">Klar</string>
+    <string name="onboarding_setup_home_contacts">Ställ in Hem &amp; Kontakter</string>
+    <string name="onboarding_step_progress">Steg %1$d av %2$d</string>
+
+    <string name="onboarding_welcome_title">Välkommen till Havn</string>
+    <string name="onboarding_welcome_subtitle">Känn dig tryggare på varje promenad. Direkt överblick med händelser från Polisen, gemenskapsrapporter och personliga trygghetsverktyg.</string>
+    <string name="onboarding_welcome_feat1_title">Överblick i realtid</string>
+    <string name="onboarding_welcome_feat1_sub">Aktuella polishändelser, användarrapporter och trafikvarningar på samma plats.</string>
+    <string name="onboarding_welcome_feat2_title">Integritet i fokus</string>
+    <string name="onboarding_welcome_feat2_sub">Ditt hem, sparade platser och trygga kontakter lagras enbart på den här telefonen.</string>
+    <string name="onboarding_welcome_feat3_title">Grundläggande trygghet alltid gratis</string>
+    <string name="onboarding_welcome_feat3_sub">Att se larm, planera trygga rutter och rapportera faror kräver aldrig prenumeration.</string>
+
+    <string name="onboarding_map_title">Se vad som händer i närheten</string>
+    <string name="onboarding_map_subtitle">Utforska trygghetssignaler runt omkring dig och slå på eller av kartlager vid behov.</string>
+    <string name="onboarding_map_feat1_title">Polis- och gemenskapslarm</string>
+    <string name="onboarding_map_feat1_sub">Verifierade rapporter från Polisen tillsammans med gemenskapens markeringar. Bekräfta om läget kvarstår eller markera tryggt nu.</string>
+    <string name="onboarding_map_feat2_title">Trygga platser</string>
+    <string name="onboarding_map_feat2_sub">Hitta dygnet-runt-öppna butiker, apotek, polisstationer och bemannade stationer i närheten.</string>
+    <string name="onboarding_map_feat3_title">Automatiska närhetsvarningar</string>
+    <string name="onboarding_map_feat3_sub">Få en varning innan du närmar dig en nyligen rapporterad riskzon.</string>
+
+    <string name="onboarding_routes_title">Välj den tryggare vägen hem</string>
+    <string name="onboarding_routes_subtitle">Planera gång- och SL-resor som undviker aktiva incidenter och otrygga sträckor.</string>
+    <string name="onboarding_routes_feat1_title">Trygghetsvägd ruttplanering</string>
+    <string name="onboarding_routes_feat1_sub">Jämför alternativa rutter och se hur många närliggande riskzoner som undviks.</string>
+    <string name="onboarding_routes_feat2_title">SL-avgångar &amp; trygghetsvarningar</string>
+    <string name="onboarding_routes_feat2_sub">Se avgångar för tunnelbana och pendeltåg tillsammans med aktuella störningar vid stationer.</string>
+    <string name="onboarding_routes_feat3_title">Trygg rutt hem med ett tryck</string>
+    <string name="onboarding_routes_feat3_sub">Spara ditt Hem eller Tillfälligt hem på Min sida för snabb trygg navigering från kartan.</string>
+
+    <string name="onboarding_tools_title">Diskreta verktyg när du behöver dem</string>
+    <string name="onboarding_tools_subtitle">Håll nära och kära uppdaterade, lämna obehagliga situationer diskret eller varna andra på sekunder.</string>
+    <string name="onboarding_tools_feat1_title">Gå med mig &amp; trygghetstimer</string>
+    <string name="onboarding_tools_feat1_sub">Dela din promenad live med en delningskod och avaktivera tryggt när du kommit fram.</string>
+    <string name="onboarding_tools_feat2_title">Diskret fejksamtal &amp; skakfunktion</string>
+    <string name="onboarding_tools_feat2_sub">Schemalägg ett verklighetstroget samtal eller skaka telefonen för snabb hjälp utan att titta på skärmen.</string>
+    <string name="onboarding_tools_feat3_title">Snabb anonym rapportering</string>
+    <string name="onboarding_tools_feat3_sub">Markera en fara på några sekunder – även handsfree med ett valfritt röstmemon.</string>
+
+    <string name="onboarding_setup_title">Ställ in ditt trygghetsnät</string>
+    <string name="onboarding_setup_subtitle">Aktivera behörigheter så att Havn kan visa närliggande faror och varna dig i realtid. Du kan ändra detta när som helst.</string>
+    <string name="onboarding_perm_location_title">Platsåtkomst</string>
+    <string name="onboarding_perm_location_sub">Centrerar kartan på dig, beräknar trygga rutter och aktiverar närhetsvarningar.</string>
+    <string name="onboarding_perm_notifications_title">Trygghetsnotiser</string>
+    <string name="onboarding_perm_notifications_sub">Skickar närhetsvarningar, ruttuppdateringar och påminnelser för din trygghetstimer.</string>
+    <string name="onboarding_setup_places_title">Hem &amp; trygga kontakter</string>
+    <string name="onboarding_setup_places_sub">Lägg till ditt hem för trygg rutt med ett tryck och en trygg kontakt för Gå med mig.</string>
+    <string name="onboarding_setup_places_ready">Din hemadress och trygga kontakt är redo.</string>
+    <string name="onboarding_action_enable">Aktivera</string>
+    <string name="onboarding_action_enabled">Aktiverad</string>
+    <string name="onboarding_action_setup">Ställ in</string>
+    <string name="onboarding_action_ready">Redo</string>
+    <string name="onboarding_emergency_footer">Vid akut nödsituation, ring alltid 112.</string>
 </resources>

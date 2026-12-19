@@ -68,6 +68,7 @@ struct IncidentMapView: View {
     @AppStorage("routeCaution") private var routeCaution: RouteCaution = .balanced
     @AppStorage("preferredTravelMode") private var preferredTravelMode: PreferredTravelMode = .automatic
     @AppStorage("routeAlertsEnabled") private var routeAlertsEnabled = true
+    @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
 
     /// Subway and commuter train stations are shown by default; bus stops and other modes are excluded
     private let visibleTransitModes: Set<TransitMode> = [.metro, .train]
@@ -292,9 +293,19 @@ struct IncidentMapView: View {
             .onDeviceShake {
                 handleShakeTrigger()
             }
+            .onChange(of: hasCompletedOnboarding) { _, completed in
+                if completed {
+                    locationManager.requestLocationAuthorization()
+                    Task {
+                        await NotificationService.shared.requestAuthorization()
+                    }
+                }
+            }
             .task {
-                locationManager.requestLocationAuthorization()
-                await NotificationService.shared.requestAuthorization()
+                if hasCompletedOnboarding {
+                    locationManager.requestLocationAuthorization()
+                    await NotificationService.shared.requestAuthorization()
+                }
 
                 let reference = locationManager.userLocation ?? CLLocation(latitude: 59.3326, longitude: 18.0649)
                 if showPoliceReports {

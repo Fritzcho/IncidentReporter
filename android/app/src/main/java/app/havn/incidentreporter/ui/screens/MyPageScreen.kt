@@ -14,6 +14,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ChevronRight
@@ -436,7 +437,8 @@ fun SafetyPreferencesScreen(
 @Composable
 fun SettingsScreen(
     viewModel: HavnViewModel,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onReplayOnboarding: () -> Unit = {}
 ) {
     val settings by viewModel.settings.collectAsState()
     val allIncidents by viewModel.allIncidents.collectAsState()
@@ -539,6 +541,18 @@ fun SettingsScreen(
                     shape = CircleShape,
                     modifier = Modifier.fillMaxWidth()
                 ) { Text(stringResource(R.string.reload_stockholm_samples)) }
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                ExpressiveSectionHeader(stringResource(R.string.help_and_guide))
+                ExpressiveGroupRow(
+                    title = stringResource(R.string.replay_welcome_tutorial),
+                    subtitle = stringResource(R.string.replay_welcome_tutorial_subtitle),
+                    leadingIcon = Icons.AutoMirrored.Rounded.MenuBook,
+                    shape = expressiveGroupShape(0, 1),
+                    onClick = onReplayOnboarding,
+                    trailing = { Icon(Icons.Rounded.ChevronRight, contentDescription = null) }
+                )
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
