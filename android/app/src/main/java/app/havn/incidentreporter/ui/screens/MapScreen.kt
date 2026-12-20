@@ -14,6 +14,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,6 +23,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -29,7 +31,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AddAlert
 import androidx.compose.material.icons.rounded.Home
@@ -43,10 +44,10 @@ import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -66,11 +67,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.havn.incidentreporter.HavnViewModel
 import app.havn.incidentreporter.R
@@ -178,13 +182,28 @@ fun MapScreen(
             modifier = Modifier.fillMaxSize()
         )
 
+        // Subtle top scrim over satellite imagery so status bar & floating chrome stay crisp
+        if (settings.isSatelliteStyle) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .height(110.dp)
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(Color.Black.copy(alpha = 0.36f), Color.Transparent)
+                        )
+                    )
+            )
+        }
+
         // Material 3 Expressive Floating Top Search Bar + Quick Layer Chips + Prioritized Banner
         Column(
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
                 .statusBarsPadding()
-                .padding(top = 10.dp),
+                .padding(top = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             HavnFloatingSurface(
@@ -196,17 +215,17 @@ fun MapScreen(
                     .padding(horizontal = 16.dp)
             ) {
                 Row(
-                    modifier = Modifier.padding(start = 10.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+                    modifier = Modifier.padding(start = 8.dp, end = 4.dp, top = 5.dp, bottom = 5.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Surface(
                         shape = CircleShape,
                         color = MaterialTheme.colorScheme.primaryContainer,
                         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.size(38.dp)
+                        modifier = Modifier.size(36.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(19.dp))
                         }
                     }
                     Spacer(Modifier.width(12.dp))
@@ -214,6 +233,8 @@ fun MapScreen(
                         text = stringResource(R.string.safe_route_placeholder),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
                     )
                     MapLayersIconButton(
@@ -223,84 +244,90 @@ fun MapScreen(
                 }
             }
 
-            // Quick Filter & Shortcut Pills (Google Maps Android 16 style)
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            // Quick Filter & Shortcut Pills — collapse cleanly during active route guidance
+            AnimatedVisibility(
+                visible = routePlan == null,
+                enter = fadeIn(tween(180)),
+                exit = fadeOut(tween(140))
             ) {
-                val effectiveHome = settings.myPlaces.effectiveHome()
-                if (effectiveHome != null && routePlan == null) {
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    val effectiveHome = settings.myPlaces.effectiveHome()
+                    if (effectiveHome != null) {
+                        item {
+                            AssistChip(
+                                onClick = {
+                                    viewModel.planSafeRoute(
+                                        originName = "My location",
+                                        origin = viewModel.container.locationService.effectiveLocation,
+                                        destinationName = effectiveHome.label,
+                                        destination = effectiveHome.coordinate
+                                    )
+                                },
+                                shape = CircleShape,
+                                label = { Text(effectiveHome.label, fontWeight = FontWeight.SemiBold) },
+                                leadingIcon = { Icon(Icons.Rounded.Home, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                                colors = AssistChipDefaults.assistChipColors(
+                                    containerColor = semantic.floatingSurface
+                                ),
+                                elevation = AssistChipDefaults.elevatedAssistChipElevation(elevation = 4.dp),
+                                border = BorderStroke(1.dp, semantic.floatingBorder)
+                            )
+                        }
+                    }
                     item {
-                        AssistChip(
-                            onClick = {
-                                viewModel.planSafeRoute(
-                                    originName = "My location",
-                                    origin = viewModel.container.locationService.effectiveLocation,
-                                    destinationName = effectiveHome.label,
-                                    destination = effectiveHome.coordinate
-                                )
-                            },
+                        FilterChip(
+                            selected = settings.showSafeHavens,
+                            onClick = { viewModel.setShowSafeHavens(!settings.showSafeHavens) },
                             shape = CircleShape,
-                            label = { Text(effectiveHome.label, fontWeight = FontWeight.SemiBold) },
-                            leadingIcon = { Icon(Icons.Rounded.Home, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                            colors = AssistChipDefaults.assistChipColors(
-                                containerColor = semantic.floatingSurface
+                            label = { Text("Havens") },
+                            leadingIcon = { Icon(Icons.Rounded.VerifiedUser, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                containerColor = semantic.floatingSurface,
+                                selectedContainerColor = semantic.safeContainer,
+                                selectedLabelColor = semantic.onSafeContainer,
+                                selectedLeadingIconColor = semantic.onSafeContainer
                             ),
-                            elevation = AssistChipDefaults.elevatedAssistChipElevation(elevation = 4.dp),
-                            border = BorderStroke(1.dp, semantic.floatingBorder)
+                            elevation = FilterChipDefaults.elevatedFilterChipElevation(elevation = 4.dp),
+                            border = BorderStroke(1.dp, if (settings.showSafeHavens) semantic.safe.copy(alpha = 0.35f) else semantic.floatingBorder)
                         )
                     }
-                }
-                item {
-                    FilterChip(
-                        selected = settings.showSafeHavens,
-                        onClick = { viewModel.setShowSafeHavens(!settings.showSafeHavens) },
-                        shape = CircleShape,
-                        label = { Text("Havens") },
-                        leadingIcon = { Icon(Icons.Rounded.VerifiedUser, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            containerColor = semantic.floatingSurface,
-                            selectedContainerColor = semantic.safeContainer,
-                            selectedLabelColor = semantic.onSafeContainer,
-                            selectedLeadingIconColor = semantic.onSafeContainer
-                        ),
-                        elevation = FilterChipDefaults.elevatedFilterChipElevation(elevation = 4.dp),
-                        border = BorderStroke(1.dp, if (settings.showSafeHavens) semantic.safe.copy(alpha = 0.35f) else semantic.floatingBorder)
-                    )
-                }
-                item {
-                    FilterChip(
-                        selected = settings.showPoliceReports,
-                        onClick = { viewModel.setShowPoliceReports(!settings.showPoliceReports) },
-                        shape = CircleShape,
-                        label = { Text(stringResource(R.string.police)) },
-                        leadingIcon = { Icon(Icons.Rounded.LocalPolice, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            containerColor = semantic.floatingSurface,
-                            selectedContainerColor = semantic.policeContainer,
-                            selectedLabelColor = semantic.onPoliceContainer,
-                            selectedLeadingIconColor = semantic.onPoliceContainer
-                        ),
-                        elevation = FilterChipDefaults.elevatedFilterChipElevation(elevation = 4.dp),
-                        border = BorderStroke(1.dp, if (settings.showPoliceReports) semantic.police.copy(alpha = 0.35f) else semantic.floatingBorder)
-                    )
-                }
-                item {
-                    FilterChip(
-                        selected = settings.showTransitStops,
-                        onClick = { viewModel.setShowTransitStops(!settings.showTransitStops) },
-                        shape = CircleShape,
-                        label = { Text("SL Transit") },
-                        leadingIcon = { Icon(Icons.Rounded.Tram, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            containerColor = semantic.floatingSurface,
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer
-                        ),
-                        elevation = FilterChipDefaults.elevatedFilterChipElevation(elevation = 4.dp),
-                        border = BorderStroke(1.dp, if (settings.showTransitStops) MaterialTheme.colorScheme.primary.copy(alpha = 0.35f) else semantic.floatingBorder)
-                    )
+                    item {
+                        FilterChip(
+                            selected = settings.showPoliceReports,
+                            onClick = { viewModel.setShowPoliceReports(!settings.showPoliceReports) },
+                            shape = CircleShape,
+                            label = { Text(stringResource(R.string.police)) },
+                            leadingIcon = { Icon(Icons.Rounded.LocalPolice, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                containerColor = semantic.floatingSurface,
+                                selectedContainerColor = semantic.policeContainer,
+                                selectedLabelColor = semantic.onPoliceContainer,
+                                selectedLeadingIconColor = semantic.onPoliceContainer
+                            ),
+                            elevation = FilterChipDefaults.elevatedFilterChipElevation(elevation = 4.dp),
+                            border = BorderStroke(1.dp, if (settings.showPoliceReports) semantic.police.copy(alpha = 0.35f) else semantic.floatingBorder)
+                        )
+                    }
+                    item {
+                        FilterChip(
+                            selected = settings.showTransitStops,
+                            onClick = { viewModel.setShowTransitStops(!settings.showTransitStops) },
+                            shape = CircleShape,
+                            label = { Text("SL Transit") },
+                            leadingIcon = { Icon(Icons.Rounded.Tram, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                containerColor = semantic.floatingSurface,
+                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer
+                            ),
+                            elevation = FilterChipDefaults.elevatedFilterChipElevation(elevation = 4.dp),
+                            border = BorderStroke(1.dp, if (settings.showTransitStops) MaterialTheme.colorScheme.primary.copy(alpha = 0.35f) else semantic.floatingBorder)
+                        )
+                    }
                 }
             }
 
@@ -314,54 +341,79 @@ fun MapScreen(
             )
         }
 
-        // Bottom Expressive Action Controls (elevated cleanly above the floating navigation dock)
+        // Balanced Bottom Floating Controls (unified circular geometry, wide-open center map)
         Column(
             modifier = Modifier
-                .align(Alignment.BottomEnd)
+                .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(start = 16.dp, end = 16.dp, bottom = 88.dp),
-            horizontalAlignment = Alignment.End,
+                .padding(start = 16.dp, end = 16.dp, bottom = 86.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            MapCompassSlot(
-                bearingState = cameraBearingState,
-                tiltState = cameraTiltState,
-                onResetNorth = { resetNorthTrigger++ }
-            )
-
-            HavnFloatingSurface(
-                onClick = { recenterTrigger++ },
-                shape = CircleShape,
-                shadowElevation = 6.dp,
-                modifier = Modifier.size(48.dp)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Bottom
             ) {
-                Box(contentAlignment = Alignment.Center) {
+                // Left thumb: Safety Toolkit
+                FloatingActionButton(
+                    onClick = { showToolkitSheet = true },
+                    shape = CircleShape,
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 6.dp),
+                    modifier = Modifier.size(52.dp)
+                ) {
                     Icon(
-                        Icons.Rounded.MyLocation,
-                        contentDescription = stringResource(R.string.recenter_map),
-                        tint = MaterialTheme.colorScheme.primary
+                        Icons.Rounded.Shield,
+                        contentDescription = stringResource(R.string.safety_toolkit),
+                        modifier = Modifier.size(24.dp)
                     )
                 }
-            }
 
-            FloatingActionButton(
-                onClick = { showToolkitSheet = true },
-                shape = RoundedCornerShape(18.dp),
-                containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-            ) {
-                Icon(Icons.Rounded.Shield, contentDescription = stringResource(R.string.safety_toolkit))
-            }
+                // Right thumb: Compact compass (when rotated) + Recenter + Report Danger
+                Column(
+                    horizontalAlignment = Alignment.End,
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    MapCompassSlot(
+                        bearingState = cameraBearingState,
+                        tiltState = cameraTiltState,
+                        onResetNorth = { resetNorthTrigger++ }
+                    )
 
-            ExtendedFloatingActionButton(
-                onClick = { showReportSheet = true },
-                shape = CircleShape,
-                icon = { Icon(Icons.Rounded.AddAlert, contentDescription = null) },
-                text = { Text(stringResource(R.string.report_danger), fontWeight = FontWeight.Bold) },
-                containerColor = semantic.danger,
-                contentColor = semantic.onDanger
-            )
+                    HavnFloatingSurface(
+                        onClick = { recenterTrigger++ },
+                        shape = CircleShape,
+                        shadowElevation = 6.dp,
+                        modifier = Modifier.size(46.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                Icons.Rounded.MyLocation,
+                                contentDescription = stringResource(R.string.recenter_map),
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(22.dp)
+                            )
+                        }
+                    }
+
+                    FloatingActionButton(
+                        onClick = { showReportSheet = true },
+                        shape = CircleShape,
+                        containerColor = semantic.danger,
+                        contentColor = semantic.onDanger,
+                        elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 8.dp),
+                        modifier = Modifier.size(56.dp)
+                    ) {
+                        Icon(
+                            Icons.Rounded.AddAlert,
+                            contentDescription = stringResource(R.string.report_danger),
+                            modifier = Modifier.size(25.dp)
+                        )
+                    }
+                }
+            }
 
             AnimatedVisibility(
                 visible = routePlan != null,
@@ -725,7 +777,7 @@ private fun MapCompassButton(
         onClick = onClick,
         shape = CircleShape,
         shadowElevation = 6.dp,
-        modifier = modifier.size(48.dp)
+        modifier = modifier.size(46.dp)
     ) {
         Box(contentAlignment = Alignment.Center) {
             Canvas(modifier = Modifier.size(26.dp)) {

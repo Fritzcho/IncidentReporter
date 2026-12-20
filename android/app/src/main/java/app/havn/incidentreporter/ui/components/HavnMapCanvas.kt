@@ -358,7 +358,13 @@ fun HavnMapCanvas(
             val boundsBuilder = LatLngBounds.Builder()
             pts.forEach { boundsBuilder.include(MlLatLng(it.latitude, it.longitude)) }
             runCatching {
-                map.animateCamera(CameraUpdateFactory.newLatLngBounds(boundsBuilder.build(), 140), 500)
+                val padH = (48f * density).roundToInt()
+                val padTop = (136f * density).roundToInt()
+                val padBottom = (210f * density).roundToInt()
+                map.animateCamera(
+                    CameraUpdateFactory.newLatLngBounds(boundsBuilder.build(), padH, padTop, padH, padBottom),
+                    500
+                )
             }
         }
     }
