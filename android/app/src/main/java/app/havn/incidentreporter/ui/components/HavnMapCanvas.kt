@@ -24,6 +24,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import app.havn.incidentreporter.model.Incident
 import app.havn.incidentreporter.model.IncidentCategory
 import app.havn.incidentreporter.model.IncidentDecayStatus
@@ -118,11 +120,13 @@ fun HavnMapCanvas(
     activeRoutePlan: SafeRoutePlan?,
     selectedRouteMode: RouteMode,
     recenterTrigger: Int,
+    resetNorthTrigger: Int = 0,
     onIncidentClick: (Incident) -> Unit,
     onSafeHavenClick: (SafeHaven) -> Unit,
     onTransitStopClick: (TransitStopSummary) -> Unit,
     onTransitAlertClick: (TransitSafetyAlert) -> Unit,
     onBoundsChanged: (north: Double, south: Double, east: Double, west: Double) -> Unit,
+    onCameraOrientationChanged: (bearing: Double, tilt: Double) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -141,6 +145,7 @@ fun HavnMapCanvas(
     val latestOnTransitStopClick by rememberUpdatedState(onTransitStopClick)
     val latestOnTransitAlertClick by rememberUpdatedState(onTransitAlertClick)
     val latestOnBoundsChanged by rememberUpdatedState(onBoundsChanged)
+    val latestOnCameraOrientationChanged by rememberUpdatedState(onCameraOrientationChanged)
 
     var mapRef by remember { mutableStateOf<MapLibreMap?>(null) }
     var styleReadyVersion by remember { mutableStateOf(0) }
@@ -166,7 +171,7 @@ fun HavnMapCanvas(
         mapView.getMapAsync { map ->
             mapRef = map
             map.uiSettings.apply {
-                isCompassEnabled = true
+                isCompassEnabled = false
                 isAttributionEnabled = false
                 isLogoEnabled = false
                 isRotateGesturesEnabled = true
@@ -177,7 +182,14 @@ fun HavnMapCanvas(
                 .zoom(13.8)
                 .build()
 
+            map.addOnCameraMoveListener {
+                val pos = map.cameraPosition
+                latestOnCameraOrientationChanged(pos.bearing, pos.tilt)
+            }
+
             map.addOnCameraIdleListener {
+                val pos = map.cameraPosition
+                latestOnCameraOrientationChanged(pos.bearing, pos.tilt)
                 val region = map.projection.visibleRegion.latLngBounds
                 latestOnBoundsChanged(
                     region.latitudeNorth,
@@ -274,6 +286,22 @@ fun HavnMapCanvas(
         }
     }
 
+    LaunchedEffect(mapRef, resetNorthTrigger) {
+        val map = mapRef ?: return@LaunchedEffect
+        if (resetNorthTrigger > 0) {
+            val current = map.cameraPosition
+            map.animateCamera(
+                CameraUpdateFactory.newCameraPosition(
+                    CameraPosition.Builder(current)
+                        .bearing(0.0)
+                        .tilt(0.0)
+                        .build()
+                ),
+                350
+            )
+        }
+    }
+
     LaunchedEffect(mapRef, activeRoutePlan) {
         val map = mapRef ?: return@LaunchedEffect
         val plan = activeRoutePlan ?: return@LaunchedEffect
@@ -287,137 +315,181 @@ fun HavnMapCanvas(
         }
     }
 
-    LaunchedEffect(
-        styleReadyVersion,
-        incidents,
-        ignoredKeys,
-        safeHavens,
-        showSafeHavens,
-        transitStops,
-        visibleTransitSummaries,
-        showTransitStops,
-        transitAlerts,
-        userLocation,
-        activeRoutePlan,
-        selectedRouteMode
-    ) {
+    // 1. Routes
+    LaunchedEffect(styleReadyVersion, activeRoutePlan, selectedRouteMode) {
         val style = mapRef?.style ?: return@LaunchedEffect
         if (!style.isFullyLoaded) return@LaunchedEffect
 
-        // 1. Routes
-        val altFeatures = mutableListOf<Feature>()
-        val mainFeatures = mutableListOf<Feature>()
-        if (activeRoutePlan != null) {
-            if (selectedRouteMode == RouteMode.WALK) {
-                activeRoutePlan.alternatives.forEach { alt ->
-                    if (alt.polyline.size >= 2) {
-                        altFeatures += Feature.fromGeometry(
-                            LineString.fromLngLats(alt.polyline.map { Point.fromLngLat(it.longitude, it.latitude) })
-                        )
+        val (altCollection, mainCollection) = withContext(Dispatchers.Default) {
+            val altFeatures = mutableListOf<Feature>()
+            val mainFeatures = mutableListOf<Feature>()
+            if (activeRoutePlan != null) {
+                if (selectedRouteMode == RouteMode.WALK) {
+                    activeRoutePlan.alternatives.forEach { alt ->
+                        if (alt.polyline.size >= 2) {
+                            altFeatures += Feature.fromGeometry(
+                                LineString.fromLngLats(alt.polyline.map { Point.fromLngLat(it.longitude, it.latitude) })
+                            )
+                        }
                     }
-                }
-                if (activeRoutePlan.recommended.polyline.size >= 2) {
-                    val f = Feature.fromGeometry(
-                        LineString.fromLngLats(activeRoutePlan.recommended.polyline.map { Point.fromLngLat(it.longitude, it.latitude) })
-                    )
-                    f.addStringProperty("color", "#22C55E")
-                    mainFeatures += f
-                }
-            } else {
-                activeRoutePlan.transitTrips.firstOrNull()?.trip?.legs?.forEach { leg ->
-                    if (leg.coordinates.size >= 2) {
+                    if (activeRoutePlan.recommended.polyline.size >= 2) {
                         val f = Feature.fromGeometry(
-                            LineString.fromLngLats(leg.coordinates.map { Point.fromLngLat(it.longitude, it.latitude) })
+                            LineString.fromLngLats(activeRoutePlan.recommended.polyline.map { Point.fromLngLat(it.longitude, it.latitude) })
                         )
-                        val hex = leg.mode?.let { String.format("#%06X", 0xFFFFFF and it.tintColor.toArgb()) } ?: "#22C55E"
-                        f.addStringProperty("color", hex)
+                        f.addStringProperty("color", "#22C55E")
                         mainFeatures += f
                     }
-                }
-            }
-        }
-        style.getSourceAs<GeoJsonSource>(SRC_ROUTE_ALT)?.setGeoJson(FeatureCollection.fromFeatures(altFeatures))
-        style.getSourceAs<GeoJsonSource>(SRC_ROUTE_MAIN)?.setGeoJson(FeatureCollection.fromFeatures(mainFeatures))
-
-        // 2. Safe Havens (per-category gradient circle + bottom green checkmark matching iOS)
-        val havenFeatures = if (showSafeHavens) {
-            safeHavens.map { h ->
-                Feature.fromGeometry(Point.fromLngLat(h.coordinate.longitude, h.coordinate.latitude)).apply {
-                    addStringProperty("id", h.id)
-                    addStringProperty("icon", "ios-haven-${h.category.name}")
-                }
-            }
-        } else emptyList()
-        style.getSourceAs<GeoJsonSource>(SRC_HAVENS)?.setGeoJson(FeatureCollection.fromFeatures(havenFeatures))
-
-        // 3. Transit Stops (nearest with status dot + zoomed-in compact circles matching iOS)
-        val stopFeatures = if (showTransitStops) {
-            val nearestById = transitStops.associateBy { it.id }
-            val combined = (transitStops.map {
-                TransitStopSummary(it.id, it.name, null, it.coordinate, it.modes)
-            } + visibleTransitSummaries).distinctBy { it.id }
-
-            combined.map { s ->
-                val mode = s.modes.firstOrNull() ?: TransitMode.METRO
-                val live = nearestById[s.id]
-                val iconKey = if (live != null) {
-                    val running = live.status() is TransitServiceStatus.Running
-                    "ios-transit-near-${mode.name}-${if (running) "run" else "warn"}"
                 } else {
-                    "ios-transit-mini-${mode.name}"
-                }
-                Feature.fromGeometry(Point.fromLngLat(s.coordinate.longitude, s.coordinate.latitude)).apply {
-                    addNumberProperty("id", s.id)
-                    addStringProperty("icon", iconKey)
+                    activeRoutePlan.transitTrips.firstOrNull()?.trip?.legs?.forEach { leg ->
+                        if (leg.coordinates.size >= 2) {
+                            val f = Feature.fromGeometry(
+                                LineString.fromLngLats(leg.coordinates.map { Point.fromLngLat(it.longitude, it.latitude) })
+                            )
+                            val hex = leg.mode?.let { String.format("#%06X", 0xFFFFFF and it.tintColor.toArgb()) } ?: "#22C55E"
+                            f.addStringProperty("color", hex)
+                            mainFeatures += f
+                        }
+                    }
                 }
             }
-        } else emptyList()
-        style.getSourceAs<GeoJsonSource>(SRC_TRANSIT_STOPS)?.setGeoJson(FeatureCollection.fromFeatures(stopFeatures))
+            FeatureCollection.fromFeatures(altFeatures) to FeatureCollection.fromFeatures(mainFeatures)
+        }
+        style.getSourceAs<GeoJsonSource>(SRC_ROUTE_ALT)?.setGeoJson(altCollection)
+        style.getSourceAs<GeoJsonSource>(SRC_ROUTE_MAIN)?.setGeoJson(mainCollection)
+    }
 
-        // 4. SL Transit Safety Alerts (warning triangle + bottom-right mode badge matching iOS)
-        val alertFeatures = transitAlerts.map { a ->
+    // 2. Safe Havens (per-category gradient circle + bottom green checkmark matching iOS)
+    LaunchedEffect(styleReadyVersion, safeHavens, showSafeHavens) {
+        val style = mapRef?.style ?: return@LaunchedEffect
+        if (!style.isFullyLoaded) return@LaunchedEffect
+
+        val havenCollection = withContext(Dispatchers.Default) {
+            val havenFeatures = if (showSafeHavens) {
+                safeHavens.map { h ->
+                    Feature.fromGeometry(Point.fromLngLat(h.coordinate.longitude, h.coordinate.latitude)).apply {
+                        addStringProperty("id", h.id)
+                        addStringProperty("icon", "ios-haven-${h.category.name}")
+                    }
+                }
+            } else emptyList()
+            FeatureCollection.fromFeatures(havenFeatures)
+        }
+        style.getSourceAs<GeoJsonSource>(SRC_HAVENS)?.setGeoJson(havenCollection)
+    }
+
+    // 3. Transit Stops (nearest with status dot + zoomed-in compact circles matching iOS)
+    LaunchedEffect(styleReadyVersion, transitStops, visibleTransitSummaries, showTransitStops) {
+        val style = mapRef?.style ?: return@LaunchedEffect
+        if (!style.isFullyLoaded) return@LaunchedEffect
+
+        val stopCollection = withContext(Dispatchers.Default) {
+            val stopFeatures = if (showTransitStops) {
+                val nearestById = transitStops.associateBy { it.id }
+                val combined = (transitStops.map {
+                    TransitStopSummary(it.id, it.name, null, it.coordinate, it.modes)
+                } + visibleTransitSummaries).distinctBy { it.id }
+
+                combined.map { s ->
+                    val mode = s.modes.firstOrNull() ?: TransitMode.METRO
+                    val live = nearestById[s.id]
+                    val iconKey = if (live != null) {
+                        val running = live.status() is TransitServiceStatus.Running
+                        "ios-transit-near-${mode.name}-${if (running) "run" else "warn"}"
+                    } else {
+                        "ios-transit-mini-${mode.name}"
+                    }
+                    Feature.fromGeometry(Point.fromLngLat(s.coordinate.longitude, s.coordinate.latitude)).apply {
+                        addNumberProperty("id", s.id)
+                        addStringProperty("icon", iconKey)
+                    }
+                }
+            } else emptyList()
+            FeatureCollection.fromFeatures(stopFeatures)
+        }
+        style.getSourceAs<GeoJsonSource>(SRC_TRANSIT_STOPS)?.setGeoJson(stopCollection)
+    }
+
+    // 4. SL Transit Safety Alerts (warning triangle + bottom-right mode badge matching iOS)
+    LaunchedEffect(styleReadyVersion, transitAlerts, ignoredKeys) {
+        val style = mapRef?.style ?: return@LaunchedEffect
+        if (!style.isFullyLoaded) return@LaunchedEffect
+
+        data class AlertPinSpec(val key: String, val alert: TransitSafetyAlert, val mode: TransitMode, val ignored: Boolean)
+        val specs = transitAlerts.map { a ->
             val ignored = a.ignoreKey in ignoredKeys
             val mode = a.modes.firstOrNull() ?: TransitMode.METRO
             val iconKey = if (ignored) "ios-alert-ignored" else "ios-alert-${a.severity.name}-${mode.name}"
-            if (style.getImage(iconKey) == null) {
-                style.addImage(iconKey, drawIosTransitAlertPin(density, a.severity, mode, ignored = ignored))
-            }
-            Feature.fromGeometry(Point.fromLngLat(a.coordinate.longitude, a.coordinate.latitude)).apply {
-                addStringProperty("id", a.id)
-                addStringProperty("icon", iconKey)
-            }
+            AlertPinSpec(iconKey, a, mode, ignored)
         }
-        style.getSourceAs<GeoJsonSource>(SRC_TRANSIT_ALERTS)?.setGeoJson(FeatureCollection.fromFeatures(alertFeatures))
+        val missingSpecs = specs.distinctBy { it.key }.filter { style.getImage(it.key) == null }
+        val (newImages, alertCollection) = withContext(Dispatchers.Default) {
+            val rendered = missingSpecs.map { spec ->
+                spec.key to drawIosTransitAlertPin(density, spec.alert.severity, spec.mode, ignored = spec.ignored)
+            }
+            val features = specs.map { spec ->
+                Feature.fromGeometry(Point.fromLngLat(spec.alert.coordinate.longitude, spec.alert.coordinate.latitude)).apply {
+                    addStringProperty("id", spec.alert.id)
+                    addStringProperty("icon", spec.key)
+                }
+            }
+            rendered to FeatureCollection.fromFeatures(features)
+        }
+        if (!style.isFullyLoaded) return@LaunchedEffect
+        newImages.forEach { (key, bmp) -> style.addImage(key, bmp) }
+        style.getSourceAs<GeoJsonSource>(SRC_TRANSIT_ALERTS)?.setGeoJson(alertCollection)
+    }
 
-        // 5. Incidents (exact iOS IncidentAnnotationView: category gradient circle, white border,
-        //    top-right white+blue-shield police badge, bottom 8dp severity dot, pulse halo for recent high)
-        val incidentFeatures = incidents.map { inc ->
+    // 5. Incidents (exact iOS IncidentAnnotationView: category gradient circle, white border,
+    //    top-right white+blue-shield police badge, bottom 8dp severity dot, pulse halo for recent high)
+    LaunchedEffect(styleReadyVersion, incidents, ignoredKeys) {
+        val style = mapRef?.style ?: return@LaunchedEffect
+        if (!style.isFullyLoaded) return@LaunchedEffect
+
+        data class IncidentPinSpec(
+            val key: String,
+            val inc: Incident,
+            val pulse: Boolean,
+            val ignored: Boolean,
+            val decay: IncidentDecayStatus
+        )
+        val specs = incidents.map { inc ->
             val ignored = inc.ignoreKey in ignoredKeys
             val decay = inc.decayStatus()
             val pulse = !ignored && decay == IncidentDecayStatus.RECENT && inc.severity == IncidentSeverity.HIGH
             val iconKey = "ios-inc-${inc.category.name}-${inc.severity.name}-${inc.isPoliceReport}-$pulse-$ignored-${decay.name}"
-            if (style.getImage(iconKey) == null) {
-                style.addImage(
-                    iconKey,
-                    drawIosIncidentPin(
-                        density = density,
-                        category = inc.category,
-                        severity = inc.severity,
-                        isPolice = inc.isPoliceReport,
-                        pulseHalo = pulse,
-                        ignored = ignored,
-                        alphaFactor = if (ignored) 0.42f else decay.pinAlpha
-                    )
+            IncidentPinSpec(iconKey, inc, pulse, ignored, decay)
+        }
+        val missingSpecs = specs.distinctBy { it.key }.filter { style.getImage(it.key) == null }
+        val (newImages, incidentCollection) = withContext(Dispatchers.Default) {
+            val rendered = missingSpecs.map { spec ->
+                spec.key to drawIosIncidentPin(
+                    density = density,
+                    category = spec.inc.category,
+                    severity = spec.inc.severity,
+                    isPolice = spec.inc.isPoliceReport,
+                    pulseHalo = spec.pulse,
+                    ignored = spec.ignored,
+                    alphaFactor = if (spec.ignored) 0.42f else spec.decay.pinAlpha
                 )
             }
-            Feature.fromGeometry(Point.fromLngLat(inc.longitude, inc.latitude)).apply {
-                addStringProperty("id", inc.id)
-                addStringProperty("icon", iconKey)
+            val features = specs.map { spec ->
+                Feature.fromGeometry(Point.fromLngLat(spec.inc.longitude, spec.inc.latitude)).apply {
+                    addStringProperty("id", spec.inc.id)
+                    addStringProperty("icon", spec.key)
+                }
             }
+            rendered to FeatureCollection.fromFeatures(features)
         }
-        style.getSourceAs<GeoJsonSource>(SRC_INCIDENTS)?.setGeoJson(FeatureCollection.fromFeatures(incidentFeatures))
+        if (!style.isFullyLoaded) return@LaunchedEffect
+        newImages.forEach { (key, bmp) -> style.addImage(key, bmp) }
+        style.getSourceAs<GeoJsonSource>(SRC_INCIDENTS)?.setGeoJson(incidentCollection)
+    }
 
-        // 6. User Location
+    // 6. User Location
+    LaunchedEffect(styleReadyVersion, userLocation) {
+        val style = mapRef?.style ?: return@LaunchedEffect
+        if (!style.isFullyLoaded) return@LaunchedEffect
+
         val userFeatures = userLocation?.let {
             listOf(Feature.fromGeometry(Point.fromLngLat(it.longitude, it.latitude)))
         } ?: emptyList()

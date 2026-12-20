@@ -2,7 +2,6 @@ package app.havn.incidentreporter.ui.screens
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -14,6 +13,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -56,6 +56,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -63,6 +64,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -124,6 +127,9 @@ fun MapScreen(
     val guardianState by viewModel.guardianState.collectAsState()
 
     var recenterTrigger by remember { mutableIntStateOf(0) }
+    var resetNorthTrigger by remember { mutableIntStateOf(0) }
+    var cameraBearing by remember { mutableDoubleStateOf(0.0) }
+    var cameraTilt by remember { mutableDoubleStateOf(0.0) }
     var selectedIncident by remember { mutableStateOf<Incident?>(null) }
     var selectedHaven by remember { mutableStateOf<SafeHaven?>(null) }
     var selectedTransitStop by remember { mutableStateOf<TransitStop?>(null) }
@@ -158,6 +164,7 @@ fun MapScreen(
             activeRoutePlan = routePlan,
             selectedRouteMode = routeMode,
             recenterTrigger = recenterTrigger,
+            resetNorthTrigger = resetNorthTrigger,
             onIncidentClick = { selectedIncident = it },
             onSafeHavenClick = { selectedHaven = it },
             onTransitStopClick = { summary ->
@@ -165,6 +172,10 @@ fun MapScreen(
             },
             onTransitAlertClick = { selectedTransitAlert = it },
             onBoundsChanged = { n, s, e, w -> viewModel.onMapBoundsChanged(n, s, e, w) },
+            onCameraOrientationChanged = { bearing, tilt ->
+                cameraBearing = bearing
+                cameraTilt = tilt
+            },
             modifier = Modifier.fillMaxSize()
         )
 
@@ -366,16 +377,23 @@ fun MapScreen(
                 .align(Alignment.BottomEnd)
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(start = 16.dp, end = 16.dp, bottom = 88.dp)
-                .animateContentSize(
-                    animationSpec = spring(
-                        dampingRatio = Spring.DampingRatioNoBouncy,
-                        stiffness = Spring.StiffnessMediumLow
-                    )
-                ),
+                .padding(start = 16.dp, end = 16.dp, bottom = 88.dp),
             horizontalAlignment = Alignment.End,
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            val normalizedBearing = ((cameraBearing % 360.0) + 360.0) % 360.0
+            val isOffNorth = (normalizedBearing > 1.0 && normalizedBearing < 359.0) || cameraTilt > 1.0
+            AnimatedVisibility(
+                visible = isOffNorth,
+                enter = scaleIn(spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium)) + fadeIn(tween(180)),
+                exit = scaleOut(tween(150)) + fadeOut(tween(140))
+            ) {
+                MapCompassButton(
+                    bearingDegrees = cameraBearing.toFloat(),
+                    onClick = { resetNorthTrigger++ }
+                )
+            }
+
             HavnFloatingSurface(
                 onClick = { recenterTrigger++ },
                 shape = CircleShape,
@@ -635,5 +653,51 @@ fun MapScreen(
             onStopTracking = viewModel::stopGuardianTracking,
             onDismiss = { showGuardianSheet = false }
         )
+    }
+}
+
+@Composable
+private fun MapCompassButton(
+    bearingDegrees: Float,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val semantic = HavnThemeTokens.semantic
+    val southColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
+    val pivotColor = MaterialTheme.colorScheme.surface
+    val northColor = semantic.danger
+
+    HavnFloatingSurface(
+        onClick = onClick,
+        shape = CircleShape,
+        shadowElevation = 6.dp,
+        modifier = modifier.size(48.dp)
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Canvas(modifier = Modifier.size(26.dp)) {
+                val cx = size.width / 2f
+                val cy = size.height / 2f
+                val halfLen = size.minDimension * 0.44f
+                val halfWidth = size.minDimension * 0.16f
+
+                rotate(degrees = -bearingDegrees) {
+                    val northNeedle = Path().apply {
+                        moveTo(cx, cy - halfLen)
+                        lineTo(cx + halfWidth, cy)
+                        lineTo(cx - halfWidth, cy)
+                        close()
+                    }
+                    val southNeedle = Path().apply {
+                        moveTo(cx, cy + halfLen)
+                        lineTo(cx + halfWidth, cy)
+                        lineTo(cx - halfWidth, cy)
+                        close()
+                    }
+                    drawPath(northNeedle, color = northColor)
+                    drawPath(southNeedle, color = southColor)
+                    drawCircle(color = pivotColor, radius = size.minDimension * 0.065f)
+                }
+            }
+        }
     }
 }
