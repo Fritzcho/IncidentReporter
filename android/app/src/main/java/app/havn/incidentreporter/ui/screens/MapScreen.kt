@@ -53,8 +53,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DoubleState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -104,6 +106,7 @@ fun MapScreen(
     viewModel: HavnViewModel,
     openReportTrigger: Int,
     onRequestBiometricDisarm: () -> Unit,
+    isMapActive: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -117,19 +120,14 @@ fun MapScreen(
     val visibleTransit by viewModel.visibleTransitSummaries.collectAsState()
     val transitAlerts by viewModel.transitAlerts.collectAsState()
     val userLocation by viewModel.userLocation.collectAsState()
-    val approaching by viewModel.approachingIncident.collectAsState()
-    val safetyTimer by viewModel.safetyTimerState.collectAsState()
     val routePlan by viewModel.activeRoutePlan.collectAsState()
     val routeMode by viewModel.selectedRouteMode.collectAsState()
-    val routeUpdate by viewModel.routeUpdateBanner.collectAsState()
-    val isSyncing by viewModel.isSyncing.collectAsState()
-    val voiceMemoState by viewModel.voiceMemoState.collectAsState()
-    val guardianState by viewModel.guardianState.collectAsState()
 
     var recenterTrigger by remember { mutableIntStateOf(0) }
     var resetNorthTrigger by remember { mutableIntStateOf(0) }
-    var cameraBearing by remember { mutableDoubleStateOf(0.0) }
-    var cameraTilt by remember { mutableDoubleStateOf(0.0) }
+    // Keep as un-delegated state holders so 60-120fps camera rotation never recomposes MapScreen
+    val cameraBearingState = remember { mutableDoubleStateOf(0.0) }
+    val cameraTiltState = remember { mutableDoubleStateOf(0.0) }
     var selectedIncident by remember { mutableStateOf<Incident?>(null) }
     var selectedHaven by remember { mutableStateOf<SafeHaven?>(null) }
     var selectedTransitStop by remember { mutableStateOf<TransitStop?>(null) }
@@ -165,6 +163,7 @@ fun MapScreen(
             selectedRouteMode = routeMode,
             recenterTrigger = recenterTrigger,
             resetNorthTrigger = resetNorthTrigger,
+            isMapActive = isMapActive,
             onIncidentClick = { selectedIncident = it },
             onSafeHavenClick = { selectedHaven = it },
             onTransitStopClick = { summary ->
@@ -173,8 +172,8 @@ fun MapScreen(
             onTransitAlertClick = { selectedTransitAlert = it },
             onBoundsChanged = { n, s, e, w -> viewModel.onMapBoundsChanged(n, s, e, w) },
             onCameraOrientationChanged = { bearing, tilt ->
-                cameraBearing = bearing
-                cameraTilt = tilt
+                cameraBearingState.doubleValue = bearing
+                cameraTiltState.doubleValue = tilt
             },
             modifier = Modifier.fillMaxSize()
         )
@@ -217,26 +216,10 @@ fun MapScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f)
                     )
-                    IconButton(onClick = { showLayersSheet = true }) {
-                        AnimatedContent(
-                            targetState = isSyncing,
-                            transitionSpec = {
-                                (fadeIn(tween(180)) + scaleIn(initialScale = 0.85f)) togetherWith
-                                    (fadeOut(tween(140)) + scaleOut(targetScale = 0.85f))
-                            },
-                            label = "mapSyncIcon"
-                        ) { syncing ->
-                            if (syncing) {
-                                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                            } else {
-                                Icon(
-                                    Icons.Rounded.Layers,
-                                    contentDescription = stringResource(R.string.map_layers),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
-                    }
+                    MapLayersIconButton(
+                        viewModel = viewModel,
+                        onClick = { showLayersSheet = true }
+                    )
                 }
             }
 
@@ -321,54 +304,14 @@ fun MapScreen(
                 }
             }
 
-            // Prioritized Banner: Escalated SOS > Approaching Danger > Route Update > Active Timer
-            val activeBannerKind = when {
-                safetyTimer.phase == SafetyTimerPhase.ESCALATED -> "escalated"
-                approaching != null -> "approaching"
-                routeUpdate != null -> "route_update"
-                safetyTimer.phase != SafetyTimerPhase.IDLE -> "timer"
-                else -> "none"
-            }
-            AnimatedContent(
-                targetState = activeBannerKind,
-                transitionSpec = {
-                    (slideInVertically(spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMediumLow)) { -it / 2 } + fadeIn(tween(220))) togetherWith
-                        (slideOutVertically(tween(180)) { -it / 2 } + fadeOut(tween(160)))
-                },
-                modifier = Modifier.padding(horizontal = 16.dp),
-                label = "mapPriorityBanner"
-            ) { bannerKind ->
-                when (bannerKind) {
-                    "escalated", "timer" -> {
-                        ActiveSafetyTimerBanner(
-                            state = safetyTimer,
-                            onOpenSheet = { showTimerSheet = true },
-                            onAddFiveMinutes = { viewModel.container.safetyTimerService.addFiveMinutes() },
-                            onShare = {
-                                val intent = viewModel.container.safetyTimerService.buildShareWalkSmsIntent(
-                                    settings.myPlaces.contacts.firstOrNull(),
-                                    viewModel.container.locationService.effectiveLocation
-                                )
-                                runCatching { context.startActivity(intent) }
-                            },
-                            onDisarm = onRequestBiometricDisarm
-                        )
-                    }
-                    "approaching" -> approaching?.let { appState ->
-                        ApproachingIncidentBanner(
-                            state = appState,
-                            onViewDetails = { selectedIncident = appState.incident },
-                            onDismiss = { viewModel.container.locationService.dismissApproachingBanner() }
-                        )
-                    }
-                    "route_update" -> routeUpdate?.let { update ->
-                        RouteUpdateBanner(
-                            update = update,
-                            onDismiss = { viewModel.dismissRouteUpdateBanner() }
-                        )
-                    }
-                }
-            }
+            // Prioritized Banner isolated in its own scope so 1s timer ticks never recompose the map
+            MapPriorityBannerSlot(
+                viewModel = viewModel,
+                primaryContact = settings.myPlaces.contacts.firstOrNull(),
+                onOpenTimerSheet = { showTimerSheet = true },
+                onSelectIncident = { selectedIncident = it },
+                onRequestBiometricDisarm = onRequestBiometricDisarm
+            )
         }
 
         // Bottom Expressive Action Controls (elevated cleanly above the floating navigation dock)
@@ -381,18 +324,11 @@ fun MapScreen(
             horizontalAlignment = Alignment.End,
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            val normalizedBearing = ((cameraBearing % 360.0) + 360.0) % 360.0
-            val isOffNorth = (normalizedBearing > 1.0 && normalizedBearing < 359.0) || cameraTilt > 1.0
-            AnimatedVisibility(
-                visible = isOffNorth,
-                enter = scaleIn(spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium)) + fadeIn(tween(180)),
-                exit = scaleOut(tween(150)) + fadeOut(tween(140))
-            ) {
-                MapCompassButton(
-                    bearingDegrees = cameraBearing.toFloat(),
-                    onClick = { resetNorthTrigger++ }
-                )
-            }
+            MapCompassSlot(
+                bearingState = cameraBearingState,
+                tiltState = cameraTiltState,
+                onResetNorth = { resetNorthTrigger++ }
+            )
 
             HavnFloatingSurface(
                 onClick = { recenterTrigger++ },
@@ -447,6 +383,7 @@ fun MapScreen(
     // MARK: - Modal Bottom Sheets
 
     selectedIncident?.let { inc ->
+        val voiceMemoState by viewModel.voiceMemoState.collectAsState()
         var userVote by remember(inc.id) { mutableStateOf<String?>(null) }
         LaunchedEffect(inc.id) {
             userVote = viewModel.container.prefs.getIncidentVote(inc.id)
@@ -540,6 +477,7 @@ fun MapScreen(
     }
 
     if (showReportSheet) {
+        val voiceMemoState by viewModel.voiceMemoState.collectAsState()
         ReportIncidentSheet(
             currentLocation = viewModel.container.locationService.effectiveLocation,
             isSignedIn = viewModel.container.supabaseService.isSignedInNonAnonymous,
@@ -594,6 +532,7 @@ fun MapScreen(
     }
 
     if (showTimerSheet) {
+        val safetyTimer by viewModel.safetyTimerState.collectAsState()
         SafetyTimerSheet(
             state = safetyTimer,
             defaultDisplayName = settings.walkDisplayName,
@@ -647,6 +586,7 @@ fun MapScreen(
     }
 
     if (showGuardianSheet) {
+        val guardianState by viewModel.guardianState.collectAsState()
         GuardianTrackSheet(
             state = guardianState,
             onStartTracking = viewModel::startGuardianTracking,
@@ -657,8 +597,122 @@ fun MapScreen(
 }
 
 @Composable
+private fun MapLayersIconButton(
+    viewModel: HavnViewModel,
+    onClick: () -> Unit
+) {
+    val isSyncing by viewModel.isSyncing.collectAsState()
+    IconButton(onClick = onClick) {
+        AnimatedContent(
+            targetState = isSyncing,
+            transitionSpec = {
+                (fadeIn(tween(180)) + scaleIn(initialScale = 0.85f)) togetherWith
+                    (fadeOut(tween(140)) + scaleOut(targetScale = 0.85f))
+            },
+            label = "mapSyncIcon"
+        ) { syncing ->
+            if (syncing) {
+                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+            } else {
+                Icon(
+                    Icons.Rounded.Layers,
+                    contentDescription = stringResource(R.string.map_layers),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MapPriorityBannerSlot(
+    viewModel: HavnViewModel,
+    primaryContact: app.havn.incidentreporter.model.TrustedContact?,
+    onOpenTimerSheet: () -> Unit,
+    onSelectIncident: (Incident) -> Unit,
+    onRequestBiometricDisarm: () -> Unit
+) {
+    val context = LocalContext.current
+    val safetyTimer by viewModel.safetyTimerState.collectAsState()
+    val approaching by viewModel.approachingIncident.collectAsState()
+    val routeUpdate by viewModel.routeUpdateBanner.collectAsState()
+
+    val activeBannerKind = when {
+        safetyTimer.phase == SafetyTimerPhase.ESCALATED -> "escalated"
+        approaching != null -> "approaching"
+        routeUpdate != null -> "route_update"
+        safetyTimer.phase != SafetyTimerPhase.IDLE -> "timer"
+        else -> "none"
+    }
+    AnimatedContent(
+        targetState = activeBannerKind,
+        transitionSpec = {
+            (slideInVertically(spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMediumLow)) { -it / 2 } + fadeIn(tween(220))) togetherWith
+                (slideOutVertically(tween(180)) { -it / 2 } + fadeOut(tween(160)))
+        },
+        modifier = Modifier.padding(horizontal = 16.dp),
+        label = "mapPriorityBanner"
+    ) { bannerKind ->
+        when (bannerKind) {
+            "escalated", "timer" -> {
+                ActiveSafetyTimerBanner(
+                    state = safetyTimer,
+                    onOpenSheet = onOpenTimerSheet,
+                    onAddFiveMinutes = { viewModel.container.safetyTimerService.addFiveMinutes() },
+                    onShare = {
+                        val intent = viewModel.container.safetyTimerService.buildShareWalkSmsIntent(
+                            primaryContact,
+                            viewModel.container.locationService.effectiveLocation
+                        )
+                        runCatching { context.startActivity(intent) }
+                    },
+                    onDisarm = onRequestBiometricDisarm
+                )
+            }
+            "approaching" -> approaching?.let { appState ->
+                ApproachingIncidentBanner(
+                    state = appState,
+                    onViewDetails = { onSelectIncident(appState.incident) },
+                    onDismiss = { viewModel.container.locationService.dismissApproachingBanner() }
+                )
+            }
+            "route_update" -> routeUpdate?.let { update ->
+                RouteUpdateBanner(
+                    update = update,
+                    onDismiss = { viewModel.dismissRouteUpdateBanner() }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MapCompassSlot(
+    bearingState: DoubleState,
+    tiltState: DoubleState,
+    onResetNorth: () -> Unit
+) {
+    val isOffNorth by remember {
+        derivedStateOf {
+            val normalizedBearing = ((bearingState.doubleValue % 360.0) + 360.0) % 360.0
+            (normalizedBearing > 1.0 && normalizedBearing < 359.0) || tiltState.doubleValue > 1.0
+        }
+    }
+    AnimatedVisibility(
+        visible = isOffNorth,
+        enter = scaleIn(spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium)) + fadeIn(tween(180)),
+        exit = scaleOut(tween(150)) + fadeOut(tween(140))
+    ) {
+        MapCompassButton(
+            bearingProvider = { bearingState.doubleValue.toFloat() },
+            onClick = onResetNorth
+        )
+    }
+}
+
+@Composable
 private fun MapCompassButton(
-    bearingDegrees: Float,
+    bearingProvider: () -> Float,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -680,7 +734,7 @@ private fun MapCompassButton(
                 val halfLen = size.minDimension * 0.44f
                 val halfWidth = size.minDimension * 0.16f
 
-                rotate(degrees = -bearingDegrees) {
+                rotate(degrees = -bearingProvider()) {
                     val northNeedle = Path().apply {
                         moveTo(cx, cy - halfLen)
                         lineTo(cx + halfWidth, cy)

@@ -12,8 +12,8 @@ import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
@@ -299,24 +299,31 @@ private fun HavnRootNavigation(
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
+    val isMapActive = currentDestination == null ||
+        currentDestination.hierarchy.any { it.route == "map" }
     val showBottomBar = destinations.any { dest ->
         currentDestination?.hierarchy?.any { it.route == dest.route } == true
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
+        // Keep MapScreen & its MapLibre GL surface mounted across tab switches so switching
+        // Map ↔ Alerts ↔ My Page is instant with zero OpenGL teardown or style/tile reloads.
+        MapScreen(
+            viewModel = viewModel,
+            openReportTrigger = openReportTrigger,
+            onRequestBiometricDisarm = onRequestBiometricDisarm,
+            isMapActive = isMapActive
+        )
+
         NavHost(
             navController = navController,
             startDestination = "map",
             modifier = Modifier.fillMaxSize(),
-            enterTransition = { fadeIn(tween(200)) },
-            exitTransition = { fadeOut(tween(160)) }
+            enterTransition = { fadeIn(tween(180)) },
+            exitTransition = { fadeOut(tween(140)) }
         ) {
             composable("map") {
-                MapScreen(
-                    viewModel = viewModel,
-                    openReportTrigger = openReportTrigger,
-                    onRequestBiometricDisarm = onRequestBiometricDisarm
-                )
+                // Rendered persistently below NavHost
             }
             composable("alerts") {
                 AlertsScreen(viewModel = viewModel)
@@ -382,14 +389,7 @@ private fun HavnRootNavigation(
                 shadowElevation = 10.dp
             ) {
                 Row(
-                    modifier = Modifier
-                        .animateContentSize(
-                            animationSpec = spring(
-                                dampingRatio = Spring.DampingRatioNoBouncy,
-                                stiffness = Spring.StiffnessMedium
-                            )
-                        )
-                        .padding(horizontal = 8.dp, vertical = 6.dp),
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -404,6 +404,11 @@ private fun HavnRootNavigation(
                             targetValue = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                             animationSpec = tween(220),
                             label = "navPillContent"
+                        )
+                        val horizontalPadding by animateDpAsState(
+                            targetValue = if (selected) 18.dp else 14.dp,
+                            animationSpec = tween(180),
+                            label = "navPillPadding"
                         )
                         Surface(
                             shape = CircleShape,
@@ -421,7 +426,7 @@ private fun HavnRootNavigation(
                         ) {
                             Row(
                                 modifier = Modifier.padding(
-                                    horizontal = if (selected) 18.dp else 14.dp,
+                                    horizontal = horizontalPadding,
                                     vertical = 10.dp
                                 ),
                                 verticalAlignment = Alignment.CenterVertically

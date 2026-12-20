@@ -76,7 +76,6 @@ fun AlertsScreen(
     val settings by viewModel.settings.collectAsState()
     val userLocation by viewModel.userLocation.collectAsState()
     val isSyncing by viewModel.isSyncing.collectAsState()
-    val voiceMemoState by viewModel.voiceMemoState.collectAsState()
 
     var selectedTab by remember { mutableIntStateOf(0) } // 0 = Community, 1 = Police
     var searchQuery by remember { mutableStateOf("") }
@@ -84,8 +83,8 @@ fun AlertsScreen(
 
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
-    val cutoffMs = System.currentTimeMillis() - settings.timeFilter.hours * 3_600_000L
     val filtered = remember(allIncidents, selectedTab, searchQuery, settings.timeFilter) {
+        val cutoffMs = System.currentTimeMillis() - settings.timeFilter.hours * 3_600_000L
         val q = searchQuery.trim().lowercase()
         allIncidents.filter { inc ->
             inc.timestampEpochMs >= cutoffMs &&
@@ -258,7 +257,11 @@ fun AlertsScreen(
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                             modifier = Modifier.navigationBarsPadding()
                         ) {
-                            itemsIndexed(filtered, key = { _, item -> item.id }) { _, incident ->
+                            itemsIndexed(
+                                items = filtered,
+                                key = { _, item -> item.id },
+                                contentType = { _, _ -> "incident_card" }
+                            ) { _, incident ->
                                 val dist = userLocation?.distanceMetersTo(incident.coordinate)?.toInt()
                                 IncidentListCard(
                                     incident = incident,
@@ -276,6 +279,7 @@ fun AlertsScreen(
     }
 
     selectedIncident?.let { inc ->
+        val voiceMemoState by viewModel.voiceMemoState.collectAsState()
         var userVote by remember(inc.id) { mutableStateOf<String?>(null) }
         LaunchedEffect(inc.id) {
             userVote = viewModel.container.prefs.getIncidentVote(inc.id)

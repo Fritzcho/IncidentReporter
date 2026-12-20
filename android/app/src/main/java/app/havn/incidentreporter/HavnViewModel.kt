@@ -27,6 +27,7 @@ import app.havn.incidentreporter.model.TransitSafetyAlert
 import app.havn.incidentreporter.model.TransitStop
 import app.havn.incidentreporter.model.TransitStopSummary
 import app.havn.incidentreporter.model.TrustedContact
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,9 +35,11 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.UUID
 
@@ -102,6 +105,7 @@ class HavnViewModel(val container: AppContainer) : ViewModel() {
 
     private var guardianPollJob: Job? = null
     private var routeMonitorJob: Job? = null
+    private var boundsJob: Job? = null
 
     /** Filtered incidents respecting time window and police layer toggle. */
     val visibleMapIncidents: StateFlow<List<Incident>> = combine(allIncidents, settings) { list, s ->
@@ -109,7 +113,9 @@ class HavnViewModel(val container: AppContainer) : ViewModel() {
         list.filter { inc ->
             inc.timestampEpochMs >= cutoffMs && (s.showPoliceReports || !inc.isPoliceReport)
         }
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     init {
         bootstrap()
@@ -118,15 +124,17 @@ class HavnViewModel(val container: AppContainer) : ViewModel() {
 
     private fun bootstrap() {
         viewModelScope.launch {
-            seedStockholmSamplesIfNeeded()
+            withContext(Dispatchers.IO) {
+                seedStockholmSamplesIfNeeded()
+            }
             container.supabaseService.restoreAndEnsureSession()
-            syncAllSources(force = true)
-            refreshTransitNearUser()
+            launch { syncAllSources(force = true) }
+            launch { refreshTransitNearUser() }
         }
     }
 
     private fun observeLocationSideEffects() {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.Default) {
             combine(userLocation, visibleMapIncidents, settings) { loc, incidents, s ->
                 Triple(loc, incidents, s)
             }.collect { (loc, incidents, s) ->
@@ -181,8 +189,16 @@ class HavnViewModel(val container: AppContainer) : ViewModel() {
 
     fun onMapBoundsChanged(north: Double, south: Double, east: Double, west: Double) {
         if (!settings.value.showTransitStops) return
-        viewModelScope.launch {
-            _visibleTransitSummaries.value = container.slTransitService.stopsInBounds(north, south, east, west)
+        boundsJob?.cancel()
+        boundsJob = viewModelScope.launch {
+            delay(180L)
+            val stops = withContext(Dispatchers.Default) {
+                container.slTransitService.stopsInBounds(north, south, east, west)
+            }
+            val current = _visibleTransitSummaries.value
+            if (current.size != stops.size || current.zip(stops).any { (a, b) -> a.id != b.id }) {
+                _visibleTransitSummaries.value = stops
+            }
         }
     }
 

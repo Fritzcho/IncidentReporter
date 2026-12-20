@@ -121,6 +121,7 @@ fun HavnMapCanvas(
     selectedRouteMode: RouteMode,
     recenterTrigger: Int,
     resetNorthTrigger: Int = 0,
+    isMapActive: Boolean = true,
     onIncidentClick: (Incident) -> Unit,
     onSafeHavenClick: (SafeHaven) -> Unit,
     onTransitStopClick: (TransitStopSummary) -> Unit,
@@ -139,6 +140,7 @@ fun HavnMapCanvas(
     val latestTransitAlerts by rememberUpdatedState(transitAlerts)
     val latestTransitStops by rememberUpdatedState(transitStops)
     val latestTransitSummaries by rememberUpdatedState(visibleTransitSummaries)
+    val latestIsMapActive by rememberUpdatedState(isMapActive)
 
     val latestOnIncidentClick by rememberUpdatedState(onIncidentClick)
     val latestOnHavenClick by rememberUpdatedState(onSafeHavenClick)
@@ -149,16 +151,31 @@ fun HavnMapCanvas(
 
     var mapRef by remember { mutableStateOf<MapLibreMap?>(null) }
     var styleReadyVersion by remember { mutableStateOf(0) }
+    // Track registered image keys in Kotlin so we never call style.getImage() (which copies a Bitmap over JNI)
+    val registeredImageKeys = remember { HashSet<String>() }
+    // Cache static SafeHaven & Transit pin bitmaps across style switches (light/dark/satellite)
+    val staticPinBitmaps = remember(density) { HashMap<String, Bitmap>() }
+    var lastReportedBearing by remember { mutableStateOf(0.0) }
+    var lastReportedTilt by remember { mutableStateOf(0.0) }
 
     val mapView = remember {
         MapView(context).apply { onCreate(null) }
+    }
+
+    // Pause MapLibre's GL render loop when the user is on Alerts / My Page / Settings
+    LaunchedEffect(mapView, isMapActive) {
+        if (isMapActive) {
+            mapView.onResume()
+        } else {
+            mapView.onPause()
+        }
     }
 
     DisposableEffect(lifecycleOwner, mapView) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
                 Lifecycle.Event.ON_START -> mapView.onStart()
-                Lifecycle.Event.ON_RESUME -> mapView.onResume()
+                Lifecycle.Event.ON_RESUME -> if (latestIsMapActive) mapView.onResume()
                 Lifecycle.Event.ON_PAUSE -> mapView.onPause()
                 Lifecycle.Event.ON_STOP -> mapView.onStop()
                 else -> Unit
@@ -166,7 +183,7 @@ fun HavnMapCanvas(
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         mapView.onStart()
-        mapView.onResume()
+        if (latestIsMapActive) mapView.onResume()
 
         mapView.getMapAsync { map ->
             mapRef = map
@@ -184,12 +201,22 @@ fun HavnMapCanvas(
 
             map.addOnCameraMoveListener {
                 val pos = map.cameraPosition
-                latestOnCameraOrientationChanged(pos.bearing, pos.tilt)
+                if (kotlin.math.abs(pos.bearing - lastReportedBearing) >= 0.5 ||
+                    kotlin.math.abs(pos.tilt - lastReportedTilt) >= 0.5
+                ) {
+                    lastReportedBearing = pos.bearing
+                    lastReportedTilt = pos.tilt
+                    latestOnCameraOrientationChanged(pos.bearing, pos.tilt)
+                }
             }
 
             map.addOnCameraIdleListener {
                 val pos = map.cameraPosition
-                latestOnCameraOrientationChanged(pos.bearing, pos.tilt)
+                if (pos.bearing != lastReportedBearing || pos.tilt != lastReportedTilt) {
+                    lastReportedBearing = pos.bearing
+                    lastReportedTilt = pos.tilt
+                    latestOnCameraOrientationChanged(pos.bearing, pos.tilt)
+                }
                 val region = map.projection.visibleRegion.latLngBounds
                 latestOnBoundsChanged(
                     region.latitudeNorth,
@@ -256,16 +283,37 @@ fun HavnMapCanvas(
 
     LaunchedEffect(mapRef, isSatelliteStyle, isDark) {
         val map = mapRef ?: return@LaunchedEffect
+        // Pre-render static SafeHaven & Transit bitmaps off the main thread once per density
+        val preRenderedStatic = withContext(Dispatchers.Default) {
+            if (staticPinBitmaps.isEmpty()) {
+                val built = HashMap<String, Bitmap>()
+                SafeHavenCategory.entries.forEach { cat ->
+                    built["ios-haven-${cat.name}"] = drawIosSafeHavenPin(density, cat)
+                }
+                TransitMode.entries.forEach { mode ->
+                    built["ios-transit-near-${mode.name}-run"] = drawIosTransitNearPin(density, mode, isRunning = true)
+                    built["ios-transit-near-${mode.name}-warn"] = drawIosTransitNearPin(density, mode, isRunning = false)
+                    built["ios-transit-mini-${mode.name}"] = drawIosTransitMiniPin(density, mode)
+                }
+                built
+            } else {
+                emptyMap()
+            }
+        }
+        if (preRenderedStatic.isNotEmpty()) {
+            staticPinBitmaps.putAll(preRenderedStatic)
+        }
         val builder = when {
             isSatelliteStyle -> Style.Builder().fromJson(STYLE_SATELLITE_JSON)
             isDark -> Style.Builder().fromUri(STYLE_DARK_VECTOR)
             else -> Style.Builder().fromUri(STYLE_LIGHT_VECTOR)
         }
         map.setStyle(builder) { style ->
+            registeredImageKeys.clear()
             if (isDark && !isSatelliteStyle) {
                 applySlateGreyDarkPalette(style)
             }
-            registerMapImagesAndLayers(style, isDark, density)
+            registerMapImagesAndLayers(style, isDark, staticPinBitmaps, registeredImageKeys)
             styleReadyVersion++
         }
     }
@@ -414,15 +462,16 @@ fun HavnMapCanvas(
         val style = mapRef?.style ?: return@LaunchedEffect
         if (!style.isFullyLoaded) return@LaunchedEffect
 
-        data class AlertPinSpec(val key: String, val alert: TransitSafetyAlert, val mode: TransitMode, val ignored: Boolean)
-        val specs = transitAlerts.map { a ->
-            val ignored = a.ignoreKey in ignoredKeys
-            val mode = a.modes.firstOrNull() ?: TransitMode.METRO
-            val iconKey = if (ignored) "ios-alert-ignored" else "ios-alert-${a.severity.name}-${mode.name}"
-            AlertPinSpec(iconKey, a, mode, ignored)
-        }
-        val missingSpecs = specs.distinctBy { it.key }.filter { style.getImage(it.key) == null }
+        val knownKeysSnapshot = HashSet(registeredImageKeys)
         val (newImages, alertCollection) = withContext(Dispatchers.Default) {
+            data class AlertPinSpec(val key: String, val alert: TransitSafetyAlert, val mode: TransitMode, val ignored: Boolean)
+            val specs = transitAlerts.map { a ->
+                val ignored = a.ignoreKey in ignoredKeys
+                val mode = a.modes.firstOrNull() ?: TransitMode.METRO
+                val iconKey = if (ignored) "ios-alert-ignored" else "ios-alert-${a.severity.name}-${mode.name}"
+                AlertPinSpec(iconKey, a, mode, ignored)
+            }
+            val missingSpecs = specs.distinctBy { it.key }.filter { it.key !in knownKeysSnapshot }
             val rendered = missingSpecs.map { spec ->
                 spec.key to drawIosTransitAlertPin(density, spec.alert.severity, spec.mode, ignored = spec.ignored)
             }
@@ -435,7 +484,10 @@ fun HavnMapCanvas(
             rendered to FeatureCollection.fromFeatures(features)
         }
         if (!style.isFullyLoaded) return@LaunchedEffect
-        newImages.forEach { (key, bmp) -> style.addImage(key, bmp) }
+        newImages.forEach { (key, bmp) ->
+            style.addImage(key, bmp)
+            registeredImageKeys.add(key)
+        }
         style.getSourceAs<GeoJsonSource>(SRC_TRANSIT_ALERTS)?.setGeoJson(alertCollection)
     }
 
@@ -445,22 +497,24 @@ fun HavnMapCanvas(
         val style = mapRef?.style ?: return@LaunchedEffect
         if (!style.isFullyLoaded) return@LaunchedEffect
 
-        data class IncidentPinSpec(
-            val key: String,
-            val inc: Incident,
-            val pulse: Boolean,
-            val ignored: Boolean,
-            val decay: IncidentDecayStatus
-        )
-        val specs = incidents.map { inc ->
-            val ignored = inc.ignoreKey in ignoredKeys
-            val decay = inc.decayStatus()
-            val pulse = !ignored && decay == IncidentDecayStatus.RECENT && inc.severity == IncidentSeverity.HIGH
-            val iconKey = "ios-inc-${inc.category.name}-${inc.severity.name}-${inc.isPoliceReport}-$pulse-$ignored-${decay.name}"
-            IncidentPinSpec(iconKey, inc, pulse, ignored, decay)
-        }
-        val missingSpecs = specs.distinctBy { it.key }.filter { style.getImage(it.key) == null }
+        val knownKeysSnapshot = HashSet(registeredImageKeys)
         val (newImages, incidentCollection) = withContext(Dispatchers.Default) {
+            data class IncidentPinSpec(
+                val key: String,
+                val inc: Incident,
+                val pulse: Boolean,
+                val ignored: Boolean,
+                val decay: IncidentDecayStatus
+            )
+            val nowMs = System.currentTimeMillis()
+            val specs = incidents.map { inc ->
+                val ignored = inc.ignoreKey in ignoredKeys
+                val decay = inc.decayStatus(nowMs)
+                val pulse = !ignored && decay == IncidentDecayStatus.RECENT && inc.severity == IncidentSeverity.HIGH
+                val iconKey = "ios-inc-${inc.category.name}-${inc.severity.name}-${inc.isPoliceReport}-$pulse-$ignored-${decay.name}"
+                IncidentPinSpec(iconKey, inc, pulse, ignored, decay)
+            }
+            val missingSpecs = specs.distinctBy { it.key }.filter { it.key !in knownKeysSnapshot }
             val rendered = missingSpecs.map { spec ->
                 spec.key to drawIosIncidentPin(
                     density = density,
@@ -481,7 +535,10 @@ fun HavnMapCanvas(
             rendered to FeatureCollection.fromFeatures(features)
         }
         if (!style.isFullyLoaded) return@LaunchedEffect
-        newImages.forEach { (key, bmp) -> style.addImage(key, bmp) }
+        newImages.forEach { (key, bmp) ->
+            style.addImage(key, bmp)
+            registeredImageKeys.add(key)
+        }
         style.getSourceAs<GeoJsonSource>(SRC_INCIDENTS)?.setGeoJson(incidentCollection)
     }
 
@@ -616,15 +673,16 @@ private fun applySlateGreyDarkPalette(style: Style) {
     }
 }
 
-private fun registerMapImagesAndLayers(style: Style, isDark: Boolean, density: Float) {
-    // Pre-register Safe Haven & Transit Stop pins matching iOS SwiftUI views
-    SafeHavenCategory.entries.forEach { cat ->
-        style.addImage("ios-haven-${cat.name}", drawIosSafeHavenPin(density, cat))
-    }
-    TransitMode.entries.forEach { mode ->
-        style.addImage("ios-transit-near-${mode.name}-run", drawIosTransitNearPin(density, mode, isRunning = true))
-        style.addImage("ios-transit-near-${mode.name}-warn", drawIosTransitNearPin(density, mode, isRunning = false))
-        style.addImage("ios-transit-mini-${mode.name}", drawIosTransitMiniPin(density, mode))
+private fun registerMapImagesAndLayers(
+    style: Style,
+    isDark: Boolean,
+    staticPinBitmaps: Map<String, Bitmap>,
+    registeredImageKeys: MutableSet<String>
+) {
+    // Register pre-rendered Safe Haven & Transit Stop pins (drawn off main thread)
+    staticPinBitmaps.forEach { (key, bmp) ->
+        style.addImage(key, bmp)
+        registeredImageKeys.add(key)
     }
 
     listOf(
