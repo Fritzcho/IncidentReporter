@@ -9,9 +9,13 @@ import app.havn.incidentreporter.model.TransitStopSummary
 import app.havn.incidentreporter.model.TransitTrip
 import app.havn.incidentreporter.model.TripLeg
 import app.havn.incidentreporter.model.TripStop
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
@@ -125,79 +129,86 @@ class SLTransitService {
     @Volatile
     private var lastDeviationsFetchMs: Long = 0L
 
+    private val sitesLoadMutex = Mutex()
+
     suspend fun loadSites(): List<TransitStopSummary> {
         cachedSites?.let { return it }
-        return coroutineScope {
-            val sitesDeferred = async {
-                val req = Request.Builder()
-                    .url("https://transport.integration.sl.se/v1/sites?expand=true")
-                    .get()
-                    .build()
-                HttpClientProvider.executeString(req).getOrNull()?.let { body ->
-                    runCatching { HttpClientProvider.json.decodeFromString<List<SlSiteDto>>(body) }.getOrNull()
-                } ?: emptyList()
-            }
-            val stopPointsDeferred = async {
-                val req = Request.Builder()
-                    .url("https://transport.integration.sl.se/v1/stop-points")
-                    .get()
-                    .build()
-                HttpClientProvider.executeString(req).getOrNull()?.let { body ->
-                    runCatching { HttpClientProvider.json.decodeFromString<List<SlStopPointDto>>(body) }.getOrNull()
-                } ?: emptyList()
-            }
+        return sitesLoadMutex.withLock {
+            cachedSites?.let { return@withLock it }
+            withContext(Dispatchers.Default) {
+                coroutineScope {
+                    val sitesDeferred = async {
+                        val req = Request.Builder()
+                            .url("https://transport.integration.sl.se/v1/sites?expand=true")
+                            .get()
+                            .build()
+                        HttpClientProvider.executeString(req).getOrNull()?.let { body ->
+                            runCatching { HttpClientProvider.json.decodeFromString<List<SlSiteDto>>(body) }.getOrNull()
+                        } ?: emptyList()
+                    }
+                    val stopPointsDeferred = async {
+                        val req = Request.Builder()
+                            .url("https://transport.integration.sl.se/v1/stop-points")
+                            .get()
+                            .build()
+                        HttpClientProvider.executeString(req).getOrNull()?.let { body ->
+                            runCatching { HttpClientProvider.json.decodeFromString<List<SlStopPointDto>>(body) }.getOrNull()
+                        } ?: emptyList()
+                    }
 
-            val sites = sitesDeferred.await()
-            val stopPoints = stopPointsDeferred.await()
+                    val sites = sitesDeferred.await()
+                    val stopPoints = stopPointsDeferred.await()
 
-            val areaModeMap = mutableMapOf<Int, TransitMode>()
-            for (sp in stopPoints) {
-                val area = sp.stopArea ?: continue
-                val mode = TransitMode.fromStopAreaType(area.type) ?: continue
-                areaModeMap[area.id] = mode
-            }
+                    val areaModeMap = HashMap<Int, TransitMode>(stopPoints.size)
+                    for (sp in stopPoints) {
+                        val area = sp.stopArea ?: continue
+                        val mode = TransitMode.fromStopAreaType(area.type) ?: continue
+                        areaModeMap[area.id] = mode
+                    }
 
-            val areaToSite = mutableMapOf<Int, TransitStopSummary>()
-            val summaries = sites.mapNotNull { site ->
-                val lat = site.lat ?: return@mapNotNull null
-                val lon = site.lon ?: return@mapNotNull null
-                val modes = site.stopAreas
-                    .mapNotNull { areaModeMap[it] }
-                    .distinct()
-                    .sortedBy { it.ordinal }
-                    .ifEmpty { listOf(TransitMode.BUS) }
-                val summary = TransitStopSummary(
-                    id = site.id,
-                    name = site.name,
-                    note = site.note,
-                    coordinate = LatLng(lat, lon),
-                    modes = modes
-                )
-                for (areaId in site.stopAreas) {
-                    areaToSite[areaId] = summary
+                    val areaToSite = HashMap<Int, TransitStopSummary>(sites.size)
+                    val summaries = sites.mapNotNull { site ->
+                        val lat = site.lat ?: return@mapNotNull null
+                        val lon = site.lon ?: return@mapNotNull null
+                        val modes = site.stopAreas
+                            .mapNotNull { areaModeMap[it] }
+                            .distinct()
+                            .sortedBy { it.ordinal }
+                            .ifEmpty { listOf(TransitMode.BUS) }
+                        val summary = TransitStopSummary(
+                            id = site.id,
+                            name = site.name,
+                            note = site.note,
+                            coordinate = LatLng(lat, lon),
+                            modes = modes
+                        )
+                        for (areaId in site.stopAreas) {
+                            areaToSite[areaId] = summary
+                        }
+                        summary
+                    }
+
+                    if (summaries.isNotEmpty()) {
+                        cachedSites = summaries
+                        cachedStopAreaToSite = areaToSite
+                    }
+                    summaries
                 }
-                summary
             }
-
-            if (summaries.isNotEmpty()) {
-                cachedSites = summaries
-                cachedStopAreaToSite = areaToSite
-            }
-            summaries
         }
     }
 
-    suspend fun fetchDepartures(siteId: Int): List<TransitDeparture> {
+    suspend fun fetchDepartures(siteId: Int): List<TransitDeparture> = withContext(Dispatchers.Default) {
         val req = Request.Builder()
             .url("https://transport.integration.sl.se/v1/sites/$siteId/departures?forecast=1200")
             .get()
             .build()
-        val body = HttpClientProvider.executeString(req).getOrNull() ?: return emptyList()
+        val body = HttpClientProvider.executeString(req).getOrNull() ?: return@withContext emptyList()
         val dto = runCatching {
             HttpClientProvider.json.decodeFromString<SlDeparturesResponseDto>(body)
-        }.getOrNull() ?: return emptyList()
+        }.getOrNull() ?: return@withContext emptyList()
 
-        return dto.departures.mapNotNull { dep ->
+        dto.departures.mapNotNull { dep ->
             if (dep.state.equals("CANCELLED", ignoreCase = true)) return@mapNotNull null
             val scheduledMs = parseStockholmLocalTime(dep.scheduled) ?: return@mapNotNull null
             val expectedMs = dep.expected?.let { parseStockholmLocalTime(it) } ?: scheduledMs
@@ -229,7 +240,7 @@ class SLTransitService {
     suspend fun nearestStops(
         center: LatLng,
         wantedModes: Set<TransitMode> = TransitMode.defaultVisibleModes
-    ): List<TransitStop> {
+    ): List<TransitStop> = withContext(Dispatchers.Default) {
         val allSites = loadSites()
         val candidates = allSites
             .filter { site -> site.modes.any { it in wantedModes } }
@@ -255,7 +266,7 @@ class SLTransitService {
                 }
             }
         }
-        return result
+        result
     }
 
     suspend fun stopsInBounds(
@@ -264,9 +275,9 @@ class SLTransitService {
         east: Double,
         west: Double,
         modes: Set<TransitMode> = TransitMode.defaultVisibleModes
-    ): List<TransitStopSummary> {
-        if ((north - south) > 0.04) return emptyList()
-        return loadSites()
+    ): List<TransitStopSummary> = withContext(Dispatchers.Default) {
+        if ((north - south) > 0.04) return@withContext emptyList()
+        loadSites()
             .filter { s ->
                 s.coordinate.latitude in south..north &&
                     s.coordinate.longitude in west..east &&
@@ -275,20 +286,20 @@ class SLTransitService {
             .take(150)
     }
 
-    suspend fun fetchSafetyAlerts(force: Boolean = false): List<TransitSafetyAlert> {
+    suspend fun fetchSafetyAlerts(force: Boolean = false): List<TransitSafetyAlert> = withContext(Dispatchers.Default) {
         val now = System.currentTimeMillis()
         if (!force && now - lastDeviationsFetchMs < 60_000L && cachedDeviations.isNotEmpty()) {
-            return cachedDeviations
+            return@withContext cachedDeviations
         }
         loadSites()
         val req = Request.Builder()
             .url("https://deviations.integration.sl.se/v1/messages?future=false")
             .get()
             .build()
-        val body = HttpClientProvider.executeString(req).getOrNull() ?: return cachedDeviations
+        val body = HttpClientProvider.executeString(req).getOrNull() ?: return@withContext cachedDeviations
         val items = runCatching {
             HttpClientProvider.json.decodeFromString<List<SlDeviationDto>>(body)
-        }.getOrNull() ?: return cachedDeviations
+        }.getOrNull() ?: return@withContext cachedDeviations
 
         val alerts = mutableListOf<TransitSafetyAlert>()
         for (item in items) {
@@ -323,10 +334,10 @@ class SLTransitService {
         }
         cachedDeviations = alerts
         lastDeviationsFetchMs = now
-        return alerts
+        alerts
     }
 
-    suspend fun fetchTransitTrips(origin: LatLng, destination: LatLng): List<TransitTrip> {
+    suspend fun fetchTransitTrips(origin: LatLng, destination: LatLng): List<TransitTrip> = withContext(Dispatchers.Default) {
         val orig = String.format(Locale.US, "%.5f:%.5f:WGS84[dd.ddddd]", origin.longitude, origin.latitude)
         val dest = String.format(Locale.US, "%.5f:%.5f:WGS84[dd.ddddd]", destination.longitude, destination.latitude)
         val url = "https://journeyplanner.integration.sl.se/v2/trips" +
@@ -335,12 +346,12 @@ class SLTransitService {
             "&calc_number_of_trips=3"
 
         val req = Request.Builder().url(url).get().build()
-        val body = HttpClientProvider.executeString(req).getOrNull() ?: return emptyList()
+        val body = HttpClientProvider.executeString(req).getOrNull() ?: return@withContext emptyList()
         val root = runCatching { HttpClientProvider.json.parseToJsonElement(body).jsonObject }.getOrNull()
-            ?: return emptyList()
-        val journeys = root["journeys"]?.jsonArray ?: return emptyList()
+            ?: return@withContext emptyList()
+        val journeys = root["journeys"]?.jsonArray ?: return@withContext emptyList()
 
-        return journeys.mapNotNull { jEl ->
+        journeys.mapNotNull { jEl ->
             val rawLegs = jEl.jsonObject["legs"]?.jsonArray ?: return@mapNotNull null
             val parsedLegs = rawLegs.mapIndexedNotNull { idx, legEl -> parseJourneyLeg(idx, legEl.jsonObject) }
             val merged = mergeConsecutiveWalkLegs(parsedLegs)

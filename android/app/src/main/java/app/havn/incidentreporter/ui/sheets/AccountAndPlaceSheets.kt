@@ -8,23 +8,25 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
@@ -40,6 +42,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import app.havn.incidentreporter.R
@@ -48,7 +51,10 @@ import app.havn.incidentreporter.model.PremiumFeature
 import app.havn.incidentreporter.model.SavedPlace
 import app.havn.incidentreporter.model.SubscriptionTier
 import app.havn.incidentreporter.model.TrustedContact
+import app.havn.incidentreporter.ui.components.ExpressiveGroupRow
+import app.havn.incidentreporter.ui.components.HavnBottomSheet
 import app.havn.incidentreporter.ui.components.MembershipBadge
+import app.havn.incidentreporter.ui.components.expressiveGroupShape
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -67,12 +73,13 @@ fun AuthSheet(
     var error by remember { mutableStateOf<String?>(null) }
     var isLoading by remember { mutableStateOf(false) }
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    HavnBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
-                .padding(bottom = 28.dp),
+                .padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
@@ -102,6 +109,7 @@ fun AuthSheet(
                     value = displayName,
                     onValueChange = { displayName = it },
                     label = { Text(stringResource(R.string.your_display_name)) },
+                    shape = RoundedCornerShape(16.dp),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -110,6 +118,7 @@ fun AuthSheet(
                 value = email,
                 onValueChange = { email = it },
                 label = { Text(stringResource(R.string.email_label)) },
+                shape = RoundedCornerShape(16.dp),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -118,6 +127,7 @@ fun AuthSheet(
                 onValueChange = { password = it },
                 label = { Text(stringResource(R.string.password_label)) },
                 visualTransformation = PasswordVisualTransformation(),
+                shape = RoundedCornerShape(16.dp),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -135,9 +145,11 @@ fun AuthSheet(
                     }
                 },
                 enabled = !isLoading && email.isNotBlank() && password.length >= 6,
+                shape = CircleShape,
+                contentPadding = PaddingValues(vertical = 14.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(stringResource(if (isSignUp) R.string.sign_up else R.string.sign_in))
+                Text(stringResource(if (isSignUp) R.string.sign_up else R.string.sign_in), fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -157,35 +169,36 @@ fun MembershipSheet(
     var accessCode by remember { mutableStateOf("") }
     var message by remember { mutableStateOf<String?>(null) }
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    HavnBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
-                .padding(bottom = 28.dp),
+                .padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(stringResource(R.string.havn_plus_access), style = MaterialTheme.typography.titleLarge)
             MembershipBadge(tier = tier, organizationName = organizationName)
 
-            PremiumFeature.entries.forEach { feature ->
-                ListItem(
-                    headlineContent = { Text(feature.title) },
-                    supportingContent = { Text(feature.subtitle) },
-                    leadingContent = {
-                        Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    }
-                )
+            val features = PremiumFeature.entries
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                features.forEachIndexed { idx, feature ->
+                    ExpressiveGroupRow(
+                        title = feature.title,
+                        subtitle = feature.subtitle,
+                        leadingIcon = Icons.Rounded.CheckCircle,
+                        shape = expressiveGroupShape(idx, features.size)
+                    )
+                }
             }
-
-            HorizontalDivider()
 
             OutlinedTextField(
                 value = accessCode,
                 onValueChange = { accessCode = it.uppercase() },
                 label = { Text(stringResource(R.string.org_code_label)) },
                 supportingText = { Text("Demo codes: UPPSALA2026 or KAROLINSKA2026") },
+                shape = RoundedCornerShape(16.dp),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -202,9 +215,11 @@ fun MembershipSheet(
                     }
                 },
                 enabled = accessCode.isNotBlank(),
+                shape = CircleShape,
+                contentPadding = PaddingValues(vertical = 14.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(stringResource(R.string.redeem_code))
+                Text(stringResource(R.string.redeem_code), fontWeight = FontWeight.Bold)
             }
 
             if (isSignedIn) {
@@ -213,6 +228,8 @@ fun MembershipSheet(
                         onSignOut()
                         onDismiss()
                     },
+                    shape = CircleShape,
+                    contentPadding = PaddingValues(vertical = 13.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(stringResource(R.string.sign_out))
@@ -234,23 +251,27 @@ fun PlacePickerSheet(
     var label by remember { mutableStateOf(defaultLabel) }
     var query by remember { mutableStateOf("") }
     var results by remember { mutableStateOf<List<PlaceSearchResult>>(emptyList()) }
+    var isSearching by remember { mutableStateOf(false) }
 
     LaunchedEffect(query) {
         if (query.trim().length >= 2) {
+            isSearching = true
             delay(350L)
             results = onSearchPlaces(query)
+            isSearching = false
         } else {
+            isSearching = false
             results = emptyList()
         }
     }
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    HavnBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
-                .padding(bottom = 28.dp),
+                .padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(title, style = MaterialTheme.typography.titleLarge)
@@ -258,6 +279,7 @@ fun PlacePickerSheet(
                 value = label,
                 onValueChange = { label = it },
                 label = { Text("Label (e.g. Home, Work, Gym)") },
+                shape = RoundedCornerShape(16.dp),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -266,28 +288,38 @@ fun PlacePickerSheet(
                 onValueChange = { query = it },
                 label = { Text(stringResource(R.string.address_hint)) },
                 leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                trailingIcon = {
+                    if (isSearching) {
+                        CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                    }
+                },
+                shape = RoundedCornerShape(16.dp),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
-            results.forEach { res ->
-                ListItem(
-                    headlineContent = { Text(res.shortName) },
-                    supportingContent = { Text(res.displayName, maxLines = 1) },
-                    leadingContent = { Icon(Icons.Rounded.Place, contentDescription = null) },
-                    trailingContent = {
-                        FilledTonalButton(onClick = {
-                            onPicked(
-                                SavedPlace(
-                                    label = label.ifBlank { res.shortName },
-                                    address = res.shortName,
-                                    latitude = res.coordinate.latitude,
-                                    longitude = res.coordinate.longitude
+            if (results.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    results.forEachIndexed { idx, res ->
+                        ExpressiveGroupRow(
+                            title = res.shortName,
+                            subtitle = res.displayName,
+                            leadingIcon = Icons.Rounded.Place,
+                            shape = expressiveGroupShape(idx, results.size),
+                            onClick = {
+                                onPicked(
+                                    SavedPlace(
+                                        label = label.ifBlank { res.shortName },
+                                        address = res.shortName,
+                                        latitude = res.coordinate.latitude,
+                                        longitude = res.coordinate.longitude
+                                    )
                                 )
-                            )
-                            onDismiss()
-                        }) { Text(stringResource(R.string.save)) }
+                                onDismiss()
+                            },
+                            trailing = { Icon(Icons.Rounded.ChevronRight, contentDescription = null) }
+                        )
                     }
-                )
+                }
             }
         }
     }
@@ -302,12 +334,12 @@ fun TrustedContactSheet(
     var name by remember { mutableStateOf("") }
     var phone by remember { mutableStateOf("") }
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    HavnBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp)
-                .padding(bottom = 28.dp),
+                .padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(stringResource(R.string.add_trusted_contact), style = MaterialTheme.typography.titleLarge)
@@ -315,6 +347,7 @@ fun TrustedContactSheet(
                 value = name,
                 onValueChange = { name = it },
                 label = { Text("Name") },
+                shape = RoundedCornerShape(16.dp),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -322,11 +355,17 @@ fun TrustedContactSheet(
                 value = phone,
                 onValueChange = { phone = it },
                 label = { Text("Phone number") },
+                shape = RoundedCornerShape(16.dp),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                OutlinedButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
+                OutlinedButton(
+                    onClick = onDismiss,
+                    shape = CircleShape,
+                    contentPadding = PaddingValues(vertical = 13.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
                     Text(stringResource(R.string.cancel))
                 }
                 Button(
@@ -335,9 +374,11 @@ fun TrustedContactSheet(
                         onDismiss()
                     },
                     enabled = name.isNotBlank() && phone.isNotBlank(),
+                    shape = CircleShape,
+                    contentPadding = PaddingValues(vertical = 13.dp),
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text(stringResource(R.string.save))
+                    Text(stringResource(R.string.save), fontWeight = FontWeight.Bold)
                 }
             }
         }

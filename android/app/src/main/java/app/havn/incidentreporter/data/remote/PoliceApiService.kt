@@ -5,6 +5,8 @@ import app.havn.incidentreporter.model.Incident
 import app.havn.incidentreporter.model.IncidentCategory
 import app.havn.incidentreporter.model.IncidentSeverity
 import app.havn.incidentreporter.model.LatLng
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import okhttp3.Request
 import java.time.OffsetDateTime
@@ -46,9 +48,9 @@ class PoliceApiService(private val incidentDao: IncidentDao) {
     suspend fun syncWithDatabase(
         referenceLocation: LatLng = LatLng.STOCKHOLM_CENTER,
         force: Boolean = false
-    ): Int {
+    ): Int = withContext(Dispatchers.Default) {
         val now = System.currentTimeMillis()
-        if (!force && now - lastSyncMs < 15_000L) return 0
+        if (!force && now - lastSyncMs < 15_000L) return@withContext 0
         lastSyncMs = now
 
         val effectiveCenter = if (
@@ -62,10 +64,15 @@ class PoliceApiService(private val incidentDao: IncidentDao) {
             .get()
             .build()
 
-        val body = HttpClientProvider.executeString(request).getOrNull() ?: return 0
+        val body = HttpClientProvider.executeString(request).getOrNull() ?: return@withContext 0
         val events = runCatching {
             HttpClientProvider.json.decodeFromString<List<PoliceEventDto>>(body)
-        }.getOrNull() ?: return 0
+        }.getOrNull() ?: return@withContext 0
+
+        // Load existing incidents once (1 DB query instead of N queries inside the loop)
+        val existingByExternalId = withContext(Dispatchers.IO) {
+            incidentDao.getAll()
+        }.mapNotNull { inc -> inc.externalId?.let { it to inc } }.toMap()
 
         val cutoffMs = now - 48L * 3_600_000L
         val toUpsert = mutableListOf<Incident>()
@@ -81,7 +88,7 @@ class PoliceApiService(private val incidentDao: IncidentDao) {
             if (coord.distanceMetersTo(effectiveCenter) > 50_000.0) continue
 
             val externalId = "polisen-${event.id}"
-            val existing = incidentDao.findByExternalId(externalId)
+            val existing = existingByExternalId[externalId]
             val detailText = buildString {
                 append(event.summary.trim())
                 append("\n\nKälla: Polisen.se (${event.location?.name.orEmpty()})")
@@ -108,9 +115,11 @@ class PoliceApiService(private val incidentDao: IncidentDao) {
         }
 
         if (toUpsert.isNotEmpty()) {
-            incidentDao.upsertAll(toUpsert)
+            withContext(Dispatchers.IO) {
+                incidentDao.upsertAll(toUpsert)
+            }
         }
-        return toUpsert.size
+        toUpsert.size
     }
 
     private fun isAdministrativeNotice(event: PoliceEventDto): Boolean {

@@ -331,6 +331,9 @@ fun MapScreen(
                 }
             }
 
+            // Route planning loading pill (isolated scope so it never recomposes the map)
+            MapRoutePlanningPill(viewModel = viewModel)
+
             // Prioritized Banner isolated in its own scope so 1s timer ticks never recompose the map
             MapPriorityBannerSlot(
                 viewModel = viewModel,
@@ -645,6 +648,34 @@ fun MapScreen(
             onStopTracking = viewModel::stopGuardianTracking,
             onDismiss = { showGuardianSheet = false }
         )
+    }
+}
+
+@Composable
+private fun MapRoutePlanningPill(viewModel: HavnViewModel) {
+    val isPlanning by viewModel.isPlanningRoute.collectAsState()
+    AnimatedVisibility(
+        visible = isPlanning,
+        enter = slideInVertically(tween(180)) { -it / 2 } + fadeIn(tween(180)),
+        exit = slideOutVertically(tween(150)) { -it / 2 } + fadeOut(tween(140)),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            HavnFloatingSurface(shape = CircleShape, shadowElevation = 6.dp) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                    Text(
+                        text = stringResource(R.string.safest_route),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+        }
     }
 }
 

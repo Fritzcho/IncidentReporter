@@ -127,9 +127,17 @@ class HavnViewModel(val container: AppContainer) : ViewModel() {
             withContext(Dispatchers.IO) {
                 seedStockholmSamplesIfNeeded()
             }
-            container.supabaseService.restoreAndEnsureSession()
-            launch { syncAllSources(force = true) }
-            launch { refreshTransitNearUser() }
+            // Let initial UI frames & map tiles settle before heavy network syncs
+            delay(300L)
+            launch {
+                container.supabaseService.restoreAndEnsureSession()
+                syncAllSources(force = true)
+            }
+            launch {
+                if (settings.value.showTransitStops) {
+                    refreshTransitNearUser()
+                }
+            }
         }
     }
 

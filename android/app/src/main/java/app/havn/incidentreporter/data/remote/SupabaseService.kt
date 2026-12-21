@@ -9,9 +9,11 @@ import app.havn.incidentreporter.model.LatLng
 import app.havn.incidentreporter.model.OrganizationRedemptionResult
 import app.havn.incidentreporter.model.SubscriptionTier
 import app.havn.incidentreporter.model.UserProfile
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
@@ -300,14 +302,14 @@ class SupabaseService(
 
     // MARK: - Incidents Sync & Publish
 
-    suspend fun fetchRemoteIncidents(hoursAgo: Int = 48): Int {
+    suspend fun fetchRemoteIncidents(hoursAgo: Int = 48): Int = withContext(Dispatchers.Default) {
         val cutoffIso = Instant.now().minus(hoursAgo.toLong(), ChronoUnit.HOURS).toString()
         val url = "${SupabaseConfig.PROJECT_URL}/rest/v1/incidents?select=*&created_at=gte.$cutoffIso&order=created_at.desc&limit=100"
         val req = authorizedRequest(url).get().build()
-        val body = HttpClientProvider.executeString(req).getOrNull() ?: return 0
+        val body = HttpClientProvider.executeString(req).getOrNull() ?: return@withContext 0
         val items = runCatching {
             HttpClientProvider.json.decodeFromString<List<SupabaseIncidentDto>>(body)
-        }.getOrNull() ?: return 0
+        }.getOrNull() ?: return@withContext 0
 
         val mapped = items.map { dto ->
             val ts = dto.createdAt?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() }
@@ -331,9 +333,11 @@ class SupabaseService(
             )
         }
         if (mapped.isNotEmpty()) {
-            incidentDao.upsertAll(mapped)
+            withContext(Dispatchers.IO) {
+                incidentDao.upsertAll(mapped)
+            }
         }
-        return mapped.size
+        mapped.size
     }
 
     suspend fun publishIncident(incident: Incident, localAudioFile: File? = null): Boolean {

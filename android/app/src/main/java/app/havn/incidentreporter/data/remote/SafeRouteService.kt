@@ -6,8 +6,10 @@ import app.havn.incidentreporter.model.SafeRoute
 import app.havn.incidentreporter.model.SafeRoutePlan
 import app.havn.incidentreporter.model.ScoredTransitTrip
 import app.havn.incidentreporter.model.WalkingStep
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.jsonArray
@@ -39,7 +41,7 @@ class SafeRouteService(
         destination: LatLng,
         dangers: List<RouteDanger>,
         nowMs: Long = System.currentTimeMillis()
-    ): SafeRoutePlan? = coroutineScope {
+    ): SafeRoutePlan? = withContext(Dispatchers.Default) { coroutineScope {
         val walkDeferred = async { fetchOsrmWalkingRoutes(listOf(origin, destination), alternatives = true) }
         val transitDeferred = async { slTransitService.fetchTransitTrips(origin, destination) }
 
@@ -92,7 +94,7 @@ class SafeRouteService(
             alternatives = alternatives,
             transitTrips = transitTrips
         )
-    }
+    } }
 
     internal fun scoreRoute(
         route: RawWalkRoute,
@@ -196,9 +198,9 @@ class SafeRouteService(
     /**
      * Nominatim OpenStreetMap place/address search biased around Stockholm / user location.
      */
-    suspend fun searchPlaces(query: String, biasCenter: LatLng = LatLng.STOCKHOLM_CENTER): List<PlaceSearchResult> {
+    suspend fun searchPlaces(query: String, biasCenter: LatLng = LatLng.STOCKHOLM_CENTER): List<PlaceSearchResult> = withContext(Dispatchers.Default) {
         val trimmed = query.trim()
-        if (trimmed.length < 2) return emptyList()
+        if (trimmed.length < 2) return@withContext emptyList()
         val encoded = URLEncoder.encode(trimmed, "UTF-8")
         val viewbox = String.format(
             Locale.US,
@@ -214,11 +216,11 @@ class SafeRouteService(
             .header("User-Agent", "Havn-Android/1.0")
             .get()
             .build()
-        val body = HttpClientProvider.executeString(req).getOrNull() ?: return emptyList()
+        val body = HttpClientProvider.executeString(req).getOrNull() ?: return@withContext emptyList()
         val arr = runCatching { HttpClientProvider.json.parseToJsonElement(body).jsonArray }.getOrNull()
-            ?: return emptyList()
+            ?: return@withContext emptyList()
 
-        return arr.mapNotNull { el ->
+        arr.mapNotNull { el ->
             val obj = el.jsonObject
             val lat = obj["lat"]?.jsonPrimitive?.content?.toDoubleOrNull() ?: return@mapNotNull null
             val lon = obj["lon"]?.jsonPrimitive?.content?.toDoubleOrNull() ?: return@mapNotNull null

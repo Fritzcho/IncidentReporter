@@ -2,7 +2,6 @@ package app.havn.incidentreporter.ui.screens
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -11,6 +10,7 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -65,6 +65,7 @@ import app.havn.incidentreporter.model.Incident
 import app.havn.incidentreporter.model.IncidentTimeFilter
 import app.havn.incidentreporter.ui.components.IncidentListCard
 import app.havn.incidentreporter.ui.sheets.IncidentDetailSheet
+import app.havn.incidentreporter.ui.theme.HavnThemeTokens
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -72,6 +73,7 @@ fun AlertsScreen(
     viewModel: HavnViewModel,
     modifier: Modifier = Modifier
 ) {
+    val semantic = HavnThemeTokens.semantic
     val allIncidents by viewModel.allIncidents.collectAsState()
     val settings by viewModel.settings.collectAsState()
     val userLocation by viewModel.userLocation.collectAsState()
@@ -137,108 +139,117 @@ fun AlertsScreen(
             )
         }
     ) { innerPadding ->
-        Column(
+        PullToRefreshBox(
+            isRefreshing = isSyncing,
+            onRefresh = { viewModel.syncAllSources(force = true) },
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // Material 3 Expressive filled tonal pill Search Bar
-            Surface(
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                modifier = Modifier.fillMaxWidth()
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .navigationBarsPadding(),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 110.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp)
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Icon(
-                        Icons.Rounded.Search,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Box(modifier = Modifier.weight(1f)) {
-                        if (searchQuery.isEmpty()) {
-                            Text(
-                                text = stringResource(R.string.search_alerts_hint),
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        BasicTextField(
-                            value = searchQuery,
-                            onValueChange = { searchQuery = it },
-                            singleLine = true,
-                            textStyle = MaterialTheme.typography.bodyLarge.copy(
-                                color = MaterialTheme.colorScheme.onSurface
-                            ),
-                            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    }
-                    AnimatedVisibility(
-                        visible = searchQuery.isNotEmpty(),
-                        enter = scaleIn(tween(160)) + fadeIn(tween(160)),
-                        exit = scaleOut(tween(120)) + fadeOut(tween(120))
+                item(key = "search_bar", contentType = "search_bar") {
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        border = BorderStroke(1.dp, semantic.cardBorder),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        IconButton(
-                            onClick = { searchQuery = "" },
-                            modifier = Modifier.size(32.dp)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Icon(
-                                Icons.Rounded.Close,
-                                contentDescription = "Clear",
-                                modifier = Modifier.size(18.dp)
+                                Icons.Rounded.Search,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                            Box(modifier = Modifier.weight(1f)) {
+                                if (searchQuery.isEmpty()) {
+                                    Text(
+                                        text = stringResource(R.string.search_alerts_hint),
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                BasicTextField(
+                                    value = searchQuery,
+                                    onValueChange = { searchQuery = it },
+                                    singleLine = true,
+                                    textStyle = MaterialTheme.typography.bodyLarge.copy(
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    ),
+                                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+                            AnimatedVisibility(
+                                visible = searchQuery.isNotEmpty(),
+                                enter = scaleIn(tween(160)) + fadeIn(tween(160)),
+                                exit = scaleOut(tween(120)) + fadeOut(tween(120))
+                            ) {
+                                IconButton(
+                                    onClick = { searchQuery = "" },
+                                    modifier = Modifier.size(32.dp)
+                                ) {
+                                    Icon(
+                                        Icons.Rounded.Close,
+                                        contentDescription = "Clear",
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                            }
                         }
                     }
                 }
-            }
 
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                SegmentedButton(
-                    selected = selectedTab == 0,
-                    onClick = { selectedTab = 0 },
-                    shape = SegmentedButtonDefaults.itemShape(0, 2)
-                ) { Text(stringResource(R.string.community)) }
-                SegmentedButton(
-                    selected = selectedTab == 1,
-                    onClick = { selectedTab = 1 },
-                    shape = SegmentedButtonDefaults.itemShape(1, 2)
-                ) { Text(stringResource(R.string.police)) }
-            }
-
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                IncidentTimeFilter.entries.forEach { filter ->
-                    item {
-                        FilterChip(
-                            selected = settings.timeFilter == filter,
-                            onClick = { viewModel.setTimeFilter(filter) },
-                            shape = CircleShape,
-                            label = { Text(stringResource(filter.labelRes)) }
-                        )
+                item(key = "source_tabs", contentType = "source_tabs") {
+                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                        SegmentedButton(
+                            selected = selectedTab == 0,
+                            onClick = { selectedTab = 0 },
+                            shape = SegmentedButtonDefaults.itemShape(0, 2)
+                        ) { Text(stringResource(R.string.community)) }
+                        SegmentedButton(
+                            selected = selectedTab == 1,
+                            onClick = { selectedTab = 1 },
+                            shape = SegmentedButtonDefaults.itemShape(1, 2)
+                        ) { Text(stringResource(R.string.police)) }
                     }
                 }
-            }
 
-            PullToRefreshBox(
-                isRefreshing = isSyncing,
-                onRefresh = { viewModel.syncAllSources(force = true) },
-                modifier = Modifier.fillMaxSize()
-            ) {
-                Crossfade(
-                    targetState = filtered.isEmpty(),
-                    animationSpec = tween(220),
-                    label = "alertsEmptyCrossfade"
-                ) { isEmpty ->
-                    if (isEmpty) {
-                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                item(key = "time_filters", contentType = "time_filters") {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        IncidentTimeFilter.entries.forEach { filter ->
+                            item(key = filter.name) {
+                                FilterChip(
+                                    selected = settings.timeFilter == filter,
+                                    onClick = { viewModel.setTimeFilter(filter) },
+                                    shape = CircleShape,
+                                    label = { Text(stringResource(filter.labelRes)) }
+                                )
+                            }
+                        }
+                    }
+                }
+
+                if (filtered.isEmpty()) {
+                    item(key = "empty_state", contentType = "empty_state") {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .fillParentMaxHeight(0.55f),
+                            contentAlignment = Alignment.Center
+                        ) {
                             Column(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -251,27 +262,21 @@ fun AlertsScreen(
                                 )
                             }
                         }
-                    } else {
-                        LazyColumn(
-                            contentPadding = PaddingValues(bottom = 110.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
-                            modifier = Modifier.navigationBarsPadding()
-                        ) {
-                            itemsIndexed(
-                                items = filtered,
-                                key = { _, item -> item.id },
-                                contentType = { _, _ -> "incident_card" }
-                            ) { _, incident ->
-                                val dist = userLocation?.distanceMetersTo(incident.coordinate)?.toInt()
-                                IncidentListCard(
-                                    incident = incident,
-                                    distanceMeters = dist,
-                                    isIgnored = incident.ignoreKey in settings.ignoredIncidentKeys,
-                                    onClick = { selectedIncident = incident },
-                                    modifier = Modifier.animateItem()
-                                )
-                            }
-                        }
+                    }
+                } else {
+                    itemsIndexed(
+                        items = filtered,
+                        key = { _, item -> item.id },
+                        contentType = { _, _ -> "incident_card" }
+                    ) { _, incident ->
+                        val dist = userLocation?.distanceMetersTo(incident.coordinate)?.toInt()
+                        IncidentListCard(
+                            incident = incident,
+                            distanceMeters = dist,
+                            isIgnored = incident.ignoreKey in settings.ignoredIncidentKeys,
+                            onClick = { selectedIncident = incident },
+                            modifier = Modifier.animateItem()
+                        )
                     }
                 }
             }

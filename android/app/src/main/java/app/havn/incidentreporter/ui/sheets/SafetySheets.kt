@@ -14,6 +14,9 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,12 +25,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Call
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.LocalTaxi
 import androidx.compose.material.icons.rounded.PersonPinCircle
 import androidx.compose.material.icons.rounded.PhoneInTalk
+import androidx.compose.material.icons.rounded.ShareLocation
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Sos
 import androidx.compose.material3.Button
@@ -37,9 +44,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
@@ -70,8 +75,12 @@ import app.havn.incidentreporter.model.TaxiProvider
 import app.havn.incidentreporter.model.TrustedContact
 import app.havn.incidentreporter.service.SafetyTimerPhase
 import app.havn.incidentreporter.service.SafetyTimerUiState
+import app.havn.incidentreporter.ui.components.ExpressiveGroupRow
+import app.havn.incidentreporter.ui.components.ExpressiveSectionHeader
 import app.havn.incidentreporter.ui.components.GuardianTrackMapCanvas
+import app.havn.incidentreporter.ui.components.HavnBottomSheet
 import app.havn.incidentreporter.ui.components.WalkShareCard
+import app.havn.incidentreporter.ui.components.expressiveGroupShape
 import app.havn.incidentreporter.ui.theme.HavnThemeTokens
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -83,49 +92,64 @@ fun SafetyToolkitSheet(
     onOpenGuardianTrack: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    val semantic = HavnThemeTokens.semantic
+    HavnBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .padding(bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
                 text = stringResource(R.string.safety_toolkit),
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
+                style = MaterialTheme.typography.titleLarge
             )
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.safety_timer_title)) },
-                supportingContent = { Text(stringResource(R.string.safety_timer_subtitle)) },
-                leadingContent = { Icon(Icons.Rounded.Shield, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-                modifier = Modifier.fillMaxWidth(),
-                trailingContent = { FilledTonalButton(onClick = onOpenSafetyTimer) { Text("Open") } }
-            )
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.fake_call_title)) },
-                supportingContent = { Text(stringResource(R.string.fake_call_subtitle)) },
-                leadingContent = { Icon(Icons.Rounded.PhoneInTalk, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-                trailingContent = { FilledTonalButton(onClick = onOpenFakeCall) { Text("Open") } }
-            )
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.call_taxi_title)) },
-                supportingContent = { Text(stringResource(R.string.call_taxi_subtitle)) },
-                leadingContent = { Icon(Icons.Rounded.LocalTaxi, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-                trailingContent = { FilledTonalButton(onClick = onOpenTaxi) { Text("Open") } }
-            )
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.guardian_track_title)) },
-                supportingContent = { Text(stringResource(R.string.guardian_track_subtitle)) },
-                leadingContent = { Icon(Icons.Rounded.PersonPinCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-                trailingContent = { FilledTonalButton(onClick = onOpenGuardianTrack) { Text("Open") } }
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                ExpressiveGroupRow(
+                    title = stringResource(R.string.safety_timer_title),
+                    subtitle = stringResource(R.string.safety_timer_subtitle),
+                    leadingIcon = Icons.Rounded.Shield,
+                    shape = expressiveGroupShape(0, 4),
+                    onClick = onOpenSafetyTimer,
+                    trailing = { Icon(Icons.Rounded.ChevronRight, contentDescription = null) }
+                )
+                ExpressiveGroupRow(
+                    title = stringResource(R.string.fake_call_title),
+                    subtitle = stringResource(R.string.fake_call_subtitle),
+                    leadingIcon = Icons.Rounded.PhoneInTalk,
+                    leadingContainerColor = semantic.partnerContainer,
+                    leadingContentColor = semantic.onPartnerContainer,
+                    shape = expressiveGroupShape(1, 4),
+                    onClick = onOpenFakeCall,
+                    trailing = { Icon(Icons.Rounded.ChevronRight, contentDescription = null) }
+                )
+                ExpressiveGroupRow(
+                    title = stringResource(R.string.call_taxi_title),
+                    subtitle = stringResource(R.string.call_taxi_subtitle),
+                    leadingIcon = Icons.Rounded.LocalTaxi,
+                    leadingContainerColor = semantic.cautionContainer,
+                    leadingContentColor = semantic.onCautionContainer,
+                    shape = expressiveGroupShape(2, 4),
+                    onClick = onOpenTaxi,
+                    trailing = { Icon(Icons.Rounded.ChevronRight, contentDescription = null) }
+                )
+                ExpressiveGroupRow(
+                    title = stringResource(R.string.guardian_track_title),
+                    subtitle = stringResource(R.string.guardian_track_subtitle),
+                    leadingIcon = Icons.Rounded.PersonPinCircle,
+                    leadingContainerColor = semantic.safeContainer,
+                    leadingContentColor = semantic.onSafeContainer,
+                    shape = expressiveGroupShape(3, 4),
+                    onClick = onOpenGuardianTrack,
+                    trailing = { Icon(Icons.Rounded.ChevronRight, contentDescription = null) }
+                )
+            }
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun SafetyTimerSheet(
     state: SafetyTimerUiState,
@@ -148,13 +172,13 @@ fun SafetyTimerSheet(
     var shareLive by remember { mutableStateOf(defaultShareLive) }
     var displayName by remember { mutableStateOf(defaultDisplayName) }
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    HavnBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
-                .padding(bottom = 28.dp),
+                .padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Text(stringResource(R.string.safety_timer_title), style = MaterialTheme.typography.titleLarge)
@@ -166,27 +190,37 @@ fun SafetyTimerSheet(
             ) { isIdle ->
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     if (isIdle) {
-                        Text(stringResource(R.string.duration_label), style = MaterialTheme.typography.labelLarge)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            durations.forEach { mins ->
-                                FilterChip(
-                                    selected = selectedDuration == mins,
-                                    onClick = { selectedDuration = mins },
-                                    label = { Text("$mins min") }
-                                )
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            ExpressiveSectionHeader(stringResource(R.string.duration_label))
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                durations.forEach { mins ->
+                                    FilterChip(
+                                        selected = selectedDuration == mins,
+                                        onClick = { selectedDuration = mins },
+                                        shape = CircleShape,
+                                        label = { Text("$mins min") }
+                                    )
+                                }
                             }
                         }
                         OutlinedTextField(
                             value = destination,
                             onValueChange = { destination = it },
                             label = { Text(stringResource(R.string.destination_note_hint)) },
+                            shape = RoundedCornerShape(16.dp),
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
                         )
-                        ListItem(
-                            headlineContent = { Text(stringResource(R.string.share_live_walk)) },
-                            supportingContent = { Text("Generate a HAVN-XXXX guardian code") },
-                            trailingContent = { Switch(checked = shareLive, onCheckedChange = { shareLive = it }) }
+                        ExpressiveGroupRow(
+                            title = stringResource(R.string.share_live_walk),
+                            subtitle = "Generate a HAVN-XXXX guardian code",
+                            leadingIcon = Icons.Rounded.ShareLocation,
+                            leadingContainerColor = semantic.safeContainer,
+                            leadingContentColor = semantic.onSafeContainer,
+                            trailing = { Switch(checked = shareLive, onCheckedChange = { shareLive = it }) }
                         )
                         AnimatedVisibility(
                             visible = shareLive,
@@ -197,6 +231,7 @@ fun SafetyTimerSheet(
                                 value = displayName,
                                 onValueChange = { displayName = it },
                                 label = { Text(stringResource(R.string.your_display_name)) },
+                                shape = RoundedCornerShape(16.dp),
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -210,11 +245,18 @@ fun SafetyTimerSheet(
                         }
                         Button(
                             onClick = { onStartTimer(selectedDuration, destination, shareLive, displayName) },
+                            shape = CircleShape,
+                            contentPadding = PaddingValues(vertical = 14.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text(stringResource(R.string.start_walk_timer))
+                            Text(stringResource(R.string.start_walk_timer), fontWeight = FontWeight.Bold)
                         }
-                        OutlinedButton(onClick = onOpenGuardianTrack, modifier = Modifier.fillMaxWidth()) {
+                        OutlinedButton(
+                            onClick = onOpenGuardianTrack,
+                            shape = CircleShape,
+                            contentPadding = PaddingValues(vertical = 13.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
                             Text(stringResource(R.string.guardian_track_title))
                         }
                     } else {
@@ -257,18 +299,25 @@ fun SafetyTimerSheet(
 
                         Button(
                             onClick = onDisarmWithBiometrics,
+                            shape = CircleShape,
+                            contentPadding = PaddingValues(vertical = 14.dp),
                             modifier = Modifier.fillMaxWidth(),
                             colors = ButtonDefaults.buttonColors(containerColor = semantic.safe, contentColor = semantic.onSafe)
                         ) {
-                            Text(stringResource(R.string.im_safe_disarm))
+                            Text(stringResource(R.string.im_safe_disarm), fontWeight = FontWeight.Bold)
                         }
 
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                            FilledTonalButton(onClick = onAddFiveMinutes, modifier = Modifier.weight(1f)) {
+                            FilledTonalButton(
+                                onClick = onAddFiveMinutes,
+                                shape = CircleShape,
+                                modifier = Modifier.weight(1f)
+                            ) {
                                 Text(stringResource(R.string.add_five_minutes))
                             }
                             FilledTonalButton(
                                 onClick = onSendSosSms,
+                                shape = CircleShape,
                                 modifier = Modifier.weight(1f),
                                 colors = ButtonDefaults.filledTonalButtonColors(
                                     containerColor = semantic.dangerContainer,
@@ -287,7 +336,7 @@ fun SafetyTimerSheet(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun FakeCallLauncherSheet(
     defaultCaller: String,
@@ -299,21 +348,26 @@ fun FakeCallLauncherSheet(
     var callerName by remember { mutableStateOf(defaultCaller) }
     var selectedDelay by remember { mutableIntStateOf(0) }
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    HavnBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
-                .padding(bottom = 28.dp),
+                .padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Text(stringResource(R.string.fake_call_title), style = MaterialTheme.typography.titleLarge)
 
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
                 presets.forEach { preset ->
                     FilterChip(
                         selected = callerName == preset,
                         onClick = { callerName = preset },
+                        shape = CircleShape,
                         label = { Text(preset) }
                     )
                 }
@@ -323,19 +377,22 @@ fun FakeCallLauncherSheet(
                 value = callerName,
                 onValueChange = { callerName = it },
                 label = { Text(stringResource(R.string.caller_name)) },
+                shape = RoundedCornerShape(16.dp),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
 
-            Text(stringResource(R.string.delay_label), style = MaterialTheme.typography.labelLarge)
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                delays.forEachIndexed { idx, sec ->
-                    SegmentedButton(
-                        selected = selectedDelay == sec,
-                        onClick = { selectedDelay = sec },
-                        shape = SegmentedButtonDefaults.itemShape(idx, delays.size)
-                    ) {
-                        Text(if (sec == 0) "Now" else "${sec}s")
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                ExpressiveSectionHeader(stringResource(R.string.delay_label))
+                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                    delays.forEachIndexed { idx, sec ->
+                        SegmentedButton(
+                            selected = selectedDelay == sec,
+                            onClick = { selectedDelay = sec },
+                            shape = SegmentedButtonDefaults.itemShape(idx, delays.size)
+                        ) {
+                            Text(if (sec == 0) "Now" else "${sec}s")
+                        }
                     }
                 }
             }
@@ -345,11 +402,13 @@ fun FakeCallLauncherSheet(
                     onTriggerCall(callerName, selectedDelay)
                     onDismiss()
                 },
+                shape = CircleShape,
+                contentPadding = PaddingValues(vertical = 14.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Icon(Icons.Rounded.PhoneInTalk, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.trigger_fake_call))
+                Text(stringResource(R.string.trigger_fake_call), fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -359,32 +418,29 @@ fun FakeCallLauncherSheet(
 @Composable
 fun TaxiLauncherSheet(onDismiss: () -> Unit) {
     val context = LocalContext.current
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    val providers = TaxiProvider.stockholm
+    HavnBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .padding(bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
                 text = stringResource(R.string.call_taxi_title),
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
+                style = MaterialTheme.typography.titleLarge
             )
-            TaxiProvider.stockholm.forEach { provider ->
-                ListItem(
-                    headlineContent = { Text(provider.name) },
-                    supportingContent = { Text(provider.subtitle) },
-                    leadingContent = {
-                        Icon(
-                            imageVector = if (provider.action is TaxiAction.Phone) Icons.Rounded.Call else Icons.Rounded.LocalTaxi,
-                            contentDescription = null,
-                            tint = provider.accentColor
-                        )
-                    },
-                    trailingContent = {
-                        FilledTonalButton(onClick = {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                providers.forEachIndexed { idx, provider ->
+                    ExpressiveGroupRow(
+                        title = provider.name,
+                        subtitle = provider.subtitle,
+                        leadingIcon = if (provider.action is TaxiAction.Phone) Icons.Rounded.Call else Icons.Rounded.LocalTaxi,
+                        leadingContainerColor = provider.accentColor.copy(alpha = 0.16f),
+                        leadingContentColor = provider.accentColor,
+                        shape = expressiveGroupShape(idx, providers.size),
+                        onClick = {
                             when (val action = provider.action) {
                                 is TaxiAction.Phone -> {
                                     context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:${action.e164}")))
@@ -396,11 +452,10 @@ fun TaxiLauncherSheet(onDismiss: () -> Unit) {
                                         .onFailure { runCatching { context.startActivity(fallback) } }
                                 }
                             }
-                        }) {
-                            Text(if (provider.action is TaxiAction.Phone) "Call" else "Open")
-                        }
-                    }
-                )
+                        },
+                        trailing = { Icon(Icons.Rounded.ChevronRight, contentDescription = null) }
+                    )
+                }
             }
         }
     }
@@ -417,12 +472,13 @@ fun GuardianTrackSheet(
     val context = LocalContext.current
     var codeInput by remember { mutableStateOf(state.shareCodeInput) }
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    HavnBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
-                .padding(bottom = 28.dp),
+                .padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(stringResource(R.string.guardian_track_title), style = MaterialTheme.typography.titleLarge)
@@ -432,11 +488,16 @@ fun GuardianTrackSheet(
                     value = codeInput,
                     onValueChange = { codeInput = it.uppercase() },
                     label = { Text("Share code (e.g. HAVN-A7K2)") },
+                    shape = RoundedCornerShape(16.dp),
                     singleLine = true,
                     modifier = Modifier.weight(1f)
                 )
-                Button(onClick = { onStartTracking(codeInput) }) {
-                    Text("Track")
+                Button(
+                    onClick = { onStartTracking(codeInput) },
+                    shape = CircleShape,
+                    contentPadding = PaddingValues(horizontal = 18.dp, vertical = 14.dp)
+                ) {
+                    Text("Track", fontWeight = FontWeight.Bold)
                 }
             }
 
@@ -456,7 +517,7 @@ fun GuardianTrackSheet(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(220.dp)
-                        .clip(MaterialTheme.shapes.medium)
+                        .clip(RoundedCornerShape(20.dp))
                 )
 
                 val statusLabel = when (walk.status) {
@@ -479,10 +540,15 @@ fun GuardianTrackSheet(
                                 val uri = Uri.parse("geo:${loc.latitude},${loc.longitude}?q=${loc.latitude},${loc.longitude}(${Uri.encode(walk.userDisplayName)})")
                                 runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
                             },
+                            shape = CircleShape,
                             modifier = Modifier.weight(1f)
                         ) { Text("Open in Maps") }
                     }
-                    OutlinedButton(onClick = onStopTracking, modifier = Modifier.weight(1f)) {
+                    OutlinedButton(
+                        onClick = onStopTracking,
+                        shape = CircleShape,
+                        modifier = Modifier.weight(1f)
+                    ) {
                         Text("Stop")
                     }
                 }

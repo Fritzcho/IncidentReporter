@@ -1,7 +1,10 @@
 package app.havn.incidentreporter.ui.sheets
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,24 +13,30 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Directions
+import androidx.compose.material.icons.rounded.LocalPolice
 import androidx.compose.material.icons.rounded.LocalTaxi
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Tram
+import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,12 +58,17 @@ import app.havn.incidentreporter.model.SafeHaven
 import app.havn.incidentreporter.model.TransitSafetyAlert
 import app.havn.incidentreporter.model.TransitStop
 import app.havn.incidentreporter.ui.components.CommunityVerificationCard
+import app.havn.incidentreporter.ui.components.ExpressiveGroupRow
+import app.havn.incidentreporter.ui.components.ExpressiveSectionHeader
+import app.havn.incidentreporter.ui.components.HavnBottomSheet
 import app.havn.incidentreporter.ui.components.PoliceBadge
 import app.havn.incidentreporter.ui.components.SeverityBadge
 import app.havn.incidentreporter.ui.components.TransitLineBadge
 import app.havn.incidentreporter.ui.components.TransitStatusBadge
 import app.havn.incidentreporter.ui.components.VoiceMemoBadge
 import app.havn.incidentreporter.ui.components.VoiceMemoPlayerCard
+import app.havn.incidentreporter.ui.components.expressiveGroupShape
+import app.havn.incidentreporter.ui.theme.HavnThemeTokens
 import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
@@ -72,26 +86,35 @@ fun IncidentDetailSheet(
     onToggleIgnore: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    val semantic = HavnThemeTokens.semantic
+    HavnBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
-                .padding(bottom = 28.dp),
+                .padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    imageVector = incident.category.icon,
-                    contentDescription = null,
-                    tint = incident.category.tintColor,
-                    modifier = Modifier.size(32.dp)
-                )
-                Column(modifier = Modifier.weight(1f)) {
+                Surface(
+                    shape = CircleShape,
+                    color = incident.category.tintColor.copy(alpha = 0.16f),
+                    contentColor = incident.category.tintColor,
+                    modifier = Modifier.size(48.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = incident.category.icon,
+                            contentDescription = null,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                }
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(incident.title, style = MaterialTheme.typography.titleLarge)
                     Text(
                         text = stringResource(incident.category.labelRes),
@@ -101,7 +124,7 @@ fun IncidentDetailSheet(
                 }
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 SeverityBadge(incident.severity)
                 if (incident.isPoliceReport) PoliceBadge()
                 if (incident.hasVoiceMemo) VoiceMemoBadge()
@@ -116,7 +139,18 @@ fun IncidentDetailSheet(
             }
 
             if (incident.details.isNotBlank()) {
-                Text(incident.details, style = MaterialTheme.typography.bodyMedium)
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    border = BorderStroke(1.dp, semantic.cardBorder),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = incident.details,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(14.dp)
+                    )
+                }
             }
 
             CommunityVerificationCard(
@@ -127,17 +161,50 @@ fun IncidentDetailSheet(
                 onVoteSafeNow = onVoteSafeNow
             )
 
-            HorizontalDivider()
-
-            MetadataRow("Source", incident.reportedBy)
-            MetadataRow("Reported", DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(incident.timestampEpochMs)))
-            MetadataRow(
-                "Coordinates",
-                String.format(Locale.US, "%.4f, %.4f", incident.latitude, incident.longitude)
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                ExpressiveGroupRow(
+                    title = "Source",
+                    shape = expressiveGroupShape(0, 3),
+                    trailing = {
+                        Text(
+                            incident.reportedBy,
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                )
+                ExpressiveGroupRow(
+                    title = "Reported",
+                    shape = expressiveGroupShape(1, 3),
+                    trailing = {
+                        Text(
+                            DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
+                                .format(Date(incident.timestampEpochMs)),
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                )
+                ExpressiveGroupRow(
+                    title = "Coordinates",
+                    shape = expressiveGroupShape(2, 3),
+                    trailing = {
+                        Text(
+                            String.format(Locale.US, "%.4f, %.4f", incident.latitude, incident.longitude),
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                )
+            }
 
             OutlinedButton(
                 onClick = onToggleIgnore,
+                shape = CircleShape,
+                contentPadding = PaddingValues(vertical = 13.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Icon(
@@ -159,33 +226,65 @@ fun SafeHavenDetailSheet(
     onNavigateHere: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    val semantic = HavnThemeTokens.semantic
+    HavnBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp)
-                .padding(bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Icon(haven.category.icon, contentDescription = null, tint = haven.category.tintColor, modifier = Modifier.size(30.dp))
-                Column(modifier = Modifier.weight(1f)) {
+                Surface(
+                    shape = CircleShape,
+                    color = haven.category.tintColor.copy(alpha = 0.16f),
+                    contentColor = haven.category.tintColor,
+                    modifier = Modifier.size(48.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(haven.category.icon, contentDescription = null, modifier = Modifier.size(24.dp))
+                    }
+                }
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(haven.name, style = MaterialTheme.typography.titleLarge)
                     Text(haven.category.displayName, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            Text(haven.address, style = MaterialTheme.typography.bodyMedium)
-            if (haven.isOpen24Hours) {
-                Text(stringResource(R.string.open_24_hours), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                border = BorderStroke(1.dp, semantic.cardBorder),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(haven.address, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                    if (haven.isOpen24Hours) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Icon(Icons.Rounded.Schedule, contentDescription = null, tint = semantic.safe, modifier = Modifier.size(16.dp))
+                            Text(
+                                text = stringResource(R.string.open_24_hours),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = semantic.safe
+                            )
+                        }
+                    }
+                    if (haven.note.isNotBlank()) {
+                        Text(haven.note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
             }
-            if (haven.note.isNotBlank()) {
-                Text(haven.note, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Spacer(Modifier.height(4.dp))
-            Button(onClick = onNavigateHere, modifier = Modifier.fillMaxWidth()) {
+
+            Button(
+                onClick = onNavigateHere,
+                shape = CircleShape,
+                contentPadding = PaddingValues(vertical = 14.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
                 Icon(Icons.Rounded.Directions, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.navigate_here))
+                Text(stringResource(R.string.navigate_here), fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -200,59 +299,131 @@ fun TransitStopDetailSheet(
     onCallTaxi: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val semantic = HavnThemeTokens.semantic
     var liveStop by remember(stop.id) { mutableStateOf(stop) }
+    var isLoadingDepartures by remember(stop.id) { mutableStateOf(stop.departures.isEmpty()) }
     LaunchedEffect(stop.id) {
+        isLoadingDepartures = true
         liveStop = onRefresh()
+        isLoadingDepartures = false
     }
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    HavnBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
-                .padding(bottom = 28.dp),
+                .padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(liveStop.name, style = MaterialTheme.typography.titleLarge)
-            TransitStatusBadge(status = liveStop.status())
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.size(46.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(Icons.Rounded.Tram, contentDescription = null, modifier = Modifier.size(22.dp))
+                    }
+                }
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(liveStop.name, style = MaterialTheme.typography.titleLarge)
+                    TransitStatusBadge(status = liveStop.status())
+                }
+            }
 
-            Text(stringResource(R.string.transit_departures), style = MaterialTheme.typography.titleSmall)
+            ExpressiveSectionHeader(stringResource(R.string.transit_departures))
 
             val upcoming = liveStop.departures.take(8)
-            if (upcoming.isEmpty()) {
-                Text(
-                    text = "No upcoming departures reported right now.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            } else {
-                upcoming.forEach { dep ->
+            if (isLoadingDepartures && upcoming.isEmpty()) {
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    border = BorderStroke(1.dp, semantic.cardBorder),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 4.dp),
+                            .padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        TransitLineBadge(dep.mode, dep.line)
-                        Text(dep.destination, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                        CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                         Text(
-                            text = dep.countdownText(),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold
+                            text = "Loading live departures…",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+                    }
+                }
+            } else if (upcoming.isEmpty()) {
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    border = BorderStroke(1.dp, semantic.cardBorder),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = "No upcoming departures reported right now.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(16.dp)
+                    )
+                }
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    upcoming.forEachIndexed { idx, dep ->
+                        Surface(
+                            shape = expressiveGroupShape(idx, upcoming.size),
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            border = BorderStroke(1.dp, semantic.cardBorder),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                TransitLineBadge(dep.mode, dep.line)
+                                Text(
+                                    dep.destination,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Text(
+                                    text = dep.countdownText(),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
                     }
                 }
             }
 
-            Spacer(Modifier.height(6.dp))
-            Button(onClick = onSafeRouteHere, modifier = Modifier.fillMaxWidth()) {
+            Spacer(Modifier.height(4.dp))
+            Button(
+                onClick = onSafeRouteHere,
+                shape = CircleShape,
+                contentPadding = PaddingValues(vertical = 14.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
                 Icon(Icons.Rounded.Directions, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.navigate_here))
+                Text(stringResource(R.string.navigate_here), fontWeight = FontWeight.Bold)
             }
-            FilledTonalButton(onClick = onCallTaxi, modifier = Modifier.fillMaxWidth()) {
+            FilledTonalButton(
+                onClick = onCallTaxi,
+                shape = CircleShape,
+                contentPadding = PaddingValues(vertical = 13.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
                 Icon(Icons.Rounded.LocalTaxi, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.call_taxi_instead))
@@ -269,25 +440,54 @@ fun TransitAlertDetailSheet(
     onToggleIgnore: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    val semantic = HavnThemeTokens.semantic
+    HavnBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp)
-                .padding(bottom = 28.dp),
+                .padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(stringResource(R.string.transit_alert_title), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-            Text(alert.header, style = MaterialTheme.typography.titleLarge)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Surface(
+                    shape = CircleShape,
+                    color = semantic.warningContainer,
+                    contentColor = semantic.onWarningContainer,
+                    modifier = Modifier.size(46.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(Icons.Rounded.Warning, contentDescription = null, modifier = Modifier.size(22.dp))
+                    }
+                }
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(stringResource(R.string.transit_alert_title), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                    Text(alert.header, style = MaterialTheme.typography.titleLarge)
+                }
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 SeverityBadge(alert.severity)
                 Text(alert.stopName, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            alert.affectedLines?.takeIf { it.isNotBlank() }?.let {
-                Text("Lines: $it", style = MaterialTheme.typography.labelMedium)
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                border = BorderStroke(1.dp, semantic.cardBorder),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    alert.affectedLines?.takeIf { it.isNotBlank() }?.let {
+                        Text("Lines: $it", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                    }
+                    Text(alert.details, style = MaterialTheme.typography.bodyMedium)
+                }
             }
-            Text(alert.details, style = MaterialTheme.typography.bodyMedium)
-            OutlinedButton(onClick = onToggleIgnore, modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(
+                onClick = onToggleIgnore,
+                shape = CircleShape,
+                contentPadding = PaddingValues(vertical = 13.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
                 Text(stringResource(if (isIgnored) R.string.restore_danger else R.string.ignore_danger))
             }
         }
@@ -305,63 +505,71 @@ fun MapLayersSheet(
     onTimeFilterChanged: (IncidentTimeFilter) -> Unit,
     onDismiss: () -> Unit
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    val semantic = HavnThemeTokens.semantic
+    HavnBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp)
-                .padding(bottom = 28.dp),
+                .padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Text(stringResource(R.string.map_layers), style = MaterialTheme.typography.titleLarge)
 
-            Text(stringResource(R.string.map_style_label), style = MaterialTheme.typography.labelLarge)
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                SegmentedButton(
-                    selected = !settings.isSatelliteStyle,
-                    onClick = { onSatelliteChanged(false) },
-                    shape = SegmentedButtonDefaults.itemShape(0, 2)
-                ) { Text(stringResource(R.string.map_style_standard)) }
-                SegmentedButton(
-                    selected = settings.isSatelliteStyle,
-                    onClick = { onSatelliteChanged(true) },
-                    shape = SegmentedButtonDefaults.itemShape(1, 2)
-                ) { Text(stringResource(R.string.map_style_satellite)) }
-            }
-
-            Text(stringResource(R.string.time_window), style = MaterialTheme.typography.labelLarge)
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                IncidentTimeFilter.entries.forEachIndexed { idx, filter ->
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                ExpressiveSectionHeader(stringResource(R.string.map_style_label))
+                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                     SegmentedButton(
-                        selected = settings.timeFilter == filter,
-                        onClick = { onTimeFilterChanged(filter) },
-                        shape = SegmentedButtonDefaults.itemShape(idx, IncidentTimeFilter.entries.size)
-                    ) { Text(filter.rawValue) }
+                        selected = !settings.isSatelliteStyle,
+                        onClick = { onSatelliteChanged(false) },
+                        shape = SegmentedButtonDefaults.itemShape(0, 2)
+                    ) { Text(stringResource(R.string.map_style_standard)) }
+                    SegmentedButton(
+                        selected = settings.isSatelliteStyle,
+                        onClick = { onSatelliteChanged(true) },
+                        shape = SegmentedButtonDefaults.itemShape(1, 2)
+                    ) { Text(stringResource(R.string.map_style_satellite)) }
                 }
             }
 
-            HorizontalDivider()
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                ExpressiveSectionHeader(stringResource(R.string.time_window))
+                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                    IncidentTimeFilter.entries.forEachIndexed { idx, filter ->
+                        SegmentedButton(
+                            selected = settings.timeFilter == filter,
+                            onClick = { onTimeFilterChanged(filter) },
+                            shape = SegmentedButtonDefaults.itemShape(idx, IncidentTimeFilter.entries.size)
+                        ) { Text(filter.rawValue) }
+                    }
+                }
+            }
 
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.layer_police)) },
-                trailingContent = { Switch(checked = settings.showPoliceReports, onCheckedChange = onPoliceChanged) }
-            )
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.layer_safe_havens)) },
-                trailingContent = { Switch(checked = settings.showSafeHavens, onCheckedChange = onSafeHavensChanged) }
-            )
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.layer_transit)) },
-                trailingContent = { Switch(checked = settings.showTransitStops, onCheckedChange = onTransitChanged) }
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                ExpressiveSectionHeader("Visible Overlays")
+                ExpressiveGroupRow(
+                    title = stringResource(R.string.layer_police),
+                    leadingIcon = Icons.Rounded.LocalPolice,
+                    leadingContainerColor = semantic.policeContainer,
+                    leadingContentColor = semantic.onPoliceContainer,
+                    shape = expressiveGroupShape(0, 3),
+                    trailing = { Switch(checked = settings.showPoliceReports, onCheckedChange = onPoliceChanged) }
+                )
+                ExpressiveGroupRow(
+                    title = stringResource(R.string.layer_safe_havens),
+                    leadingIcon = Icons.Rounded.VerifiedUser,
+                    leadingContainerColor = semantic.safeContainer,
+                    leadingContentColor = semantic.onSafeContainer,
+                    shape = expressiveGroupShape(1, 3),
+                    trailing = { Switch(checked = settings.showSafeHavens, onCheckedChange = onSafeHavensChanged) }
+                )
+                ExpressiveGroupRow(
+                    title = stringResource(R.string.layer_transit),
+                    leadingIcon = Icons.Rounded.Tram,
+                    shape = expressiveGroupShape(2, 3),
+                    trailing = { Switch(checked = settings.showTransitStops, onCheckedChange = onTransitChanged) }
+                )
+            }
         }
-    }
-}
-
-@Composable
-private fun MetadataRow(label: String, value: String) {
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
     }
 }
