@@ -140,8 +140,6 @@ fun HavnMapCanvas(
     val latestTransitAlerts by rememberUpdatedState(transitAlerts)
     val latestTransitStops by rememberUpdatedState(transitStops)
     val latestTransitSummaries by rememberUpdatedState(visibleTransitSummaries)
-    val latestIsMapActive by rememberUpdatedState(isMapActive)
-
     val latestOnIncidentClick by rememberUpdatedState(onIncidentClick)
     val latestOnHavenClick by rememberUpdatedState(onSafeHavenClick)
     val latestOnTransitStopClick by rememberUpdatedState(onTransitStopClick)
@@ -162,20 +160,14 @@ fun HavnMapCanvas(
         MapView(context).apply { onCreate(null) }
     }
 
-    // Pause MapLibre's GL render loop when the user is on Alerts / My Page / Settings
-    LaunchedEffect(mapView, isMapActive) {
-        if (isMapActive) {
-            mapView.onResume()
-        } else {
-            mapView.onPause()
-        }
-    }
-
+    // Note: Do NOT call mapView.onPause()/onResume() on tab switches — those block the UI thread
+    // waiting for MapLibre's GL thread to synchronize (causing 50-150ms transition stalls).
+    // MapLibre is demand-driven and renders 0 frames when idle behind another tab.
     DisposableEffect(lifecycleOwner, mapView) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
                 Lifecycle.Event.ON_START -> mapView.onStart()
-                Lifecycle.Event.ON_RESUME -> if (latestIsMapActive) mapView.onResume()
+                Lifecycle.Event.ON_RESUME -> mapView.onResume()
                 Lifecycle.Event.ON_PAUSE -> mapView.onPause()
                 Lifecycle.Event.ON_STOP -> mapView.onStop()
                 else -> Unit
@@ -183,7 +175,7 @@ fun HavnMapCanvas(
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         mapView.onStart()
-        if (latestIsMapActive) mapView.onResume()
+        mapView.onResume()
 
         mapView.getMapAsync { map ->
             mapRef = map

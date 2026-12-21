@@ -405,11 +405,6 @@ private fun HavnRootNavigation(
                             animationSpec = tween(220),
                             label = "navPillContent"
                         )
-                        val horizontalPadding by animateDpAsState(
-                            targetValue = if (selected) 18.dp else 14.dp,
-                            animationSpec = tween(180),
-                            label = "navPillPadding"
-                        )
                         Surface(
                             shape = CircleShape,
                             color = pillBg,
@@ -425,32 +420,21 @@ private fun HavnRootNavigation(
                                 }
                         ) {
                             Row(
-                                modifier = Modifier.padding(
-                                    horizontal = horizontalPadding,
-                                    vertical = 10.dp
-                                ),
-                                verticalAlignment = Alignment.CenterVertically
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(7.dp)
                             ) {
                                 Icon(
                                     imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
                                     contentDescription = stringResource(dest.labelRes),
-                                    modifier = Modifier.size(22.dp)
+                                    modifier = Modifier.size(20.dp)
                                 )
-                                AnimatedVisibility(
-                                    visible = selected,
-                                    enter = expandHorizontally(spring(stiffness = Spring.StiffnessMedium)) + fadeIn(tween(180)),
-                                    exit = shrinkHorizontally(tween(160)) + fadeOut(tween(120))
-                                ) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Spacer(Modifier.width(8.dp))
-                                        Text(
-                                            text = stringResource(dest.labelRes),
-                                            style = MaterialTheme.typography.labelLarge,
-                                            fontWeight = FontWeight.Bold,
-                                            maxLines = 1
-                                        )
-                                    }
-                                }
+                                Text(
+                                    text = stringResource(dest.labelRes),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                    maxLines = 1
+                                )
                             }
                         }
                     }
